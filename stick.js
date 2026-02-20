@@ -14,6 +14,14 @@
  *   data-stick-swap="beforeend"          fetch insertion mode (default: innerHTML)
  *   data-stick-loading="Loading…"        button label while fetch is in-flight
  *   data-stick-headers='{"Authorization":"Bearer token"}' fetch headers (JSON)
+ *   data-stick-json='{"key":"{{value}}"}' send JSON body instead of FormData
+ *
+ * Target selectors (data-stick-target):
+ *   "#id"            querySelector (default)
+ *   "next"           el.nextElementSibling
+ *   "prev"           el.previousElementSibling
+ *   "parent"         el.parentElement
+ *   "closest:sel"    el.closest(sel)
  *
  * Param interpolation — use element properties inside param:
  *   {{value}}   el.value            (input, select, textarea)
@@ -33,6 +41,7 @@
  *   Stick.add('name', (el, param, event, target) => { ... })
  *
  * API:
+ *   Stick.version          semver string
  *   Stick.add(name, fn)    register handler (chainable)
  *   Stick.handlers         read-only map of registered handler names → fns
  *   Stick.init(root?)      scan and bind [data-stick] elements (chainable)
@@ -50,6 +59,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
+  const VERSION  = '2.0.0';
   const handlers = {};
 
   // ── helpers ────────────────────────────────────────────────────────
@@ -95,9 +105,22 @@
     return s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
   }
 
+  // Resolve data-stick-target to an Element
+  // Supports: "#sel" | "next" | "prev" | "parent" | "closest:sel"
+  function resolveTarget(sel, el) {
+    if (!sel)                    return el;
+    if (sel === 'next')          return el.nextElementSibling;
+    if (sel === 'prev')          return el.previousElementSibling;
+    if (sel === 'parent')        return el.parentElement;
+    if (sel.startsWith('closest:')) return el.closest(sel.slice(8));
+    return document.querySelector(sel);
+  }
+
   // ── core ──────────────────────────────────────────────────────────
 
   const Stick = {
+    version: VERSION,
+
     add(name, fn) {
       handlers[name] = fn;
       return this;
@@ -123,7 +146,7 @@
       el.setAttribute('data-stick-bound', '');
 
       const targetSel  = el.dataset.stickTarget;
-      const target     = targetSel ? document.querySelector(targetSel) : el;
+      const target     = resolveTarget(targetSel, el);
       if (targetSel && !target) console.warn(`[Stick] target not found: "${targetSel}"`);
 
       const once        = 'stickOnce'    in el.dataset;
@@ -254,8 +277,16 @@
       if (errorEl) errorEl.hidden = true;
 
       try {
-        const body = method === 'GET' ? undefined
-          : new FormData(el.closest('form') || el);
+        let body;
+        if (method !== 'GET') {
+          const jsonTpl = el.dataset.stickJson;
+          if (jsonTpl) {
+            body = interpolate(jsonTpl, el);
+            headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+          } else {
+            body = new FormData(el.closest('form') || el);
+          }
+        }
         const res  = await fetch(param, { method, body, headers });
         if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
         const text = await res.text();

@@ -6,6 +6,9 @@ export type StickHandler = (
 ) => void | Promise<void>;
 
 export interface StickInstance {
+  /** Semver string, e.g. "2.0.0" */
+  readonly version: string;
+
   /** Register a named handler. Chainable. */
   add(name: string, fn: StickHandler): this;
 
