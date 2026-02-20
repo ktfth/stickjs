@@ -6,6 +6,8 @@
   <title>Stick.js — demo</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ensure hidden attribute always hides — overrides flex/grid display from author styles */
+    [hidden] { display: none !important; }
     body { font-family: system-ui, sans-serif; max-width: 740px; margin: 0 auto; padding: 2rem 1.5rem 6rem; line-height: 1.7; color: #222; }
     h1  { font-size: 2rem; margin-bottom: .2rem; }
     h1 em { color: #e7056b; font-style: normal; }
@@ -34,11 +36,11 @@
     .tab  { padding: .5rem 1.1rem; border: none; background: none; cursor: pointer;
             font-size: .85rem; color: #888; border-bottom: 2px solid transparent; margin-bottom: -2px; }
     .tab.active { color: #e7056b; border-bottom-color: #e7056b; font-weight: 600; }
-    .tab-panel  { display: none; padding: .8rem 0; font-size: .87rem; }
-    .tab-panel.active { display: block; }
+    .tab-panel  { padding: .8rem 0; font-size: .87rem; }
+    .row.active { background: #e6fff3; border-radius: 5px; padding-left: .5rem; }
     /* Dialog */
     dialog { border: none; border-radius: 10px; padding: 2rem; box-shadow: 0 8px 40px rgba(0,0,0,.18);
-             max-width: 360px; width: 90%; }
+             max-width: 360px; width: 90%; margin: auto; }
     dialog::backdrop { background: rgba(0,0,0,.4); }
     dialog h3 { margin-bottom: .5rem; }
     dialog p  { font-size: .88rem; color: #555; margin-bottom: 1.2rem; }
@@ -68,11 +70,18 @@
     .notif { display: flex; justify-content: space-between; align-items: center;
              background: #fef3cd; border: 1px solid #fcd96a; border-radius: 5px;
              padding: .5rem .8rem; font-size: .85rem; margin: .3rem 0; }
+    /* Dark theme */
+    body[data-theme="dark"] { background: #1a1a2e; color: #ddd; }
+    body[data-theme="dark"] pre { background: #222; border-color: #333; color: #ccc; }
+    body[data-theme="dark"] code { background: #333; }
+    body[data-theme="dark"] .box { border-color: #444; color: #bbb; }
+    body[data-theme="dark"] button { background: #2a2a3e; border-color: #555; color: #ddd; }
+    body[data-theme="dark"] button:hover { background: #333; }
   </style>
 </head>
 <body>
 
-<h1><em>Stick.js</em> <span style="font-size:1rem;color:#aaa;font-weight:400">v2.6.0</span></h1>
+<h1><em>Stick.js</em> <span style="font-size:1rem;color:#aaa;font-weight:400">v2.9.0</span></h1>
 <p class="tagline">
   <code>data-stick="event:handler:param"</code> — declarative behavior, zero dependencies.<br>
   <a href="stick.js">stick.js</a> · <a href="README.md">docs</a> · <a href="test/stick.test.html">tests</a> · <a href="llms.txt">llms.txt</a>
@@ -152,8 +161,6 @@ Stick.use({
 </div>
 <div class="row">
   <button data-stick="click:toggle-class:active"
-          data-stick-2="click:set-text:parent got active class"
-          data-stick-target-2="parent"
           data-stick-target="closest:.row">Toggle parent .row active</button>
 </div>
 
@@ -293,7 +300,9 @@ Stick.use({
         data-stick-2="change:store:theme-demo:{{value}}"&gt;&lt;/select&gt;</code></pre>
 <p style="font-size:.85rem;color:#555;margin-bottom:.4rem">Select a value — it will be remembered across page reloads:</p>
 <select data-stick="ready:restore:theme-demo"
-        data-stick-2="change:store:theme-demo:{{value}}">
+        data-stick-2="change:store:theme-demo:{{value}}"
+        data-stick-3="ready:set-data:theme:{{value}}"   data-stick-target-3="body"
+        data-stick-4="change:set-data:theme:{{value}}"  data-stick-target-4="body">
   <option value="light">Light</option>
   <option value="dark">Dark</option>
   <option value="system">System</option>
@@ -348,7 +357,6 @@ Stick.use(MyPlugin);</code></pre>
 <p style="font-size:.85rem;color:#555">Fires when element scrolls into view. Perfect for lazy-loading.</p>
 <div data-stick="intersect:animate:pop"
      data-stick-2="intersect:set-text:👋 I entered the viewport!"
-     data-stick-once
      class="box" style="text-align:center;padding:1.5rem;font-size:1.1rem">
   Scroll here to trigger…
 </div>
