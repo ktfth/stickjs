@@ -20,6 +20,7 @@ Annotate any HTML element with `data-stick="event:handler:param"` to attach beha
 data-stick="event:handler:param"
 data-stick-target="selector"       — apply to another element
 data-stick-2="event:handler:param" — stack a second behavior (up to data-stick-5)
+data-stick-target-2="#other"       — per-slot target for data-stick-2 (also -3, -4, -5)
 data-stick-once                    — remove listener after first fire
 data-stick-debounce="300"          — debounce N ms
 data-stick-throttle="300"          — throttle N ms
@@ -68,6 +69,7 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | set-value      | target.value = param                                 |
 | clear          | target.textContent = ""                              |
 | set-attr       | target.setAttribute(name, value) — param: "name:val" |
+| set-style      | target.style[prop] = value — param: "property:value" |
 | remove-attr    | target.removeAttribute(param)                        |
 | focus          | target.focus()                                       |
 | scroll-to      | target.scrollIntoView({ behavior: "smooth" })        |
@@ -85,6 +87,7 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | log            | console.log(param)                                   |
 | alert          | window.alert(param)                                  |
 | dispatch       | target.dispatchEvent(new CustomEvent(param, { bubbles: true, detail: { source: el } })) |
+| emit           | alias for dispatch                                   |
 | store          | localStorage.setItem(key, value) — param: "key:value"|
 | restore        | localStorage.getItem(param) → set target value/text  |
 | fetch          | fetch(param) → inject response into target           |

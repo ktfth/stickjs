@@ -325,6 +325,106 @@ suite('data-stick-once', () => {
   });
 });
 
+suite('resolveTarget — relative selectors', () => {
+  test('"next" resolves to nextElementSibling', () => {
+    let captured;
+    Stick.add('_tgt', (el, p, e, t) => { captured = t; });
+    const wrap = document.createElement('div');
+    const btn  = document.createElement('button');
+    const sib  = document.createElement('span');
+    btn.dataset.stick = 'click:_tgt:';
+    btn.dataset.stickTarget = 'next';
+    wrap.appendChild(btn);
+    wrap.appendChild(sib);
+    document.getElementById('fixture').appendChild(wrap);
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(captured === sib, 'target should be nextElementSibling');
+  });
+
+  test('"parent" resolves to parentElement', () => {
+    let captured;
+    Stick.add('_tgt-parent', (el, p, e, t) => { captured = t; });
+    const wrap = document.createElement('div');
+    const btn  = document.createElement('button');
+    btn.dataset.stick = 'click:_tgt-parent:';
+    btn.dataset.stickTarget = 'parent';
+    wrap.appendChild(btn);
+    document.getElementById('fixture').appendChild(wrap);
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(captured === wrap, 'target should be parentElement');
+  });
+
+  test('"closest:div" resolves via .closest()', () => {
+    let captured;
+    Stick.add('_tgt-closest', (el, p, e, t) => { captured = t; });
+    const outer = document.createElement('div');
+    outer.className = 'outer';
+    const btn = document.createElement('button');
+    btn.dataset.stick = 'click:_tgt-closest:';
+    btn.dataset.stickTarget = 'closest:div';
+    outer.appendChild(btn);
+    document.getElementById('fixture').appendChild(outer);
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(captured === outer, 'target should be closest div');
+  });
+});
+
+suite('Per-slot targets (data-stick-target-2)', () => {
+  test('data-stick-2 uses data-stick-target-2', () => {
+    const targets = [];
+    Stick.add('_slot-a', (el, p, e, t) => { targets.push(t); });
+    Stick.add('_slot-b', (el, p, e, t) => { targets.push(t); });
+    const wrap  = document.createElement('div');
+    const tgt1  = document.createElement('span');
+    const tgt2  = document.createElement('em');
+    tgt1.id = '_tgt1-' + Date.now();
+    tgt2.id = '_tgt2-' + Date.now();
+    document.getElementById('fixture').appendChild(tgt1);
+    document.getElementById('fixture').appendChild(tgt2);
+    const btn = document.createElement('button');
+    btn.dataset.stick        = 'click:_slot-a:';
+    btn.dataset.stickTarget  = '#' + tgt1.id;
+    btn.dataset.stick2       = 'click:_slot-b:';
+    btn.dataset.stickTarget2 = '#' + tgt2.id;
+    wrap.appendChild(btn);
+    document.getElementById('fixture').appendChild(wrap);
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(targets[0] === tgt1, 'slot 1 should target tgt1');
+    assert(targets[1] === tgt2, 'slot 2 should target tgt2');
+  });
+});
+
+suite('Built-in: set-style', () => {
+  test('sets an inline style property', () => {
+    const t = el('<div></div>');
+    Stick.handlers['set-style'](null, 'color:red', null, t);
+    eq(t.style.color, 'red');
+  });
+});
+
+suite('Built-in: emit (alias for dispatch)', () => {
+  test('emit fires a CustomEvent', () => {
+    const t = el('<div></div>');
+    document.getElementById('fixture').appendChild(t);
+    const trigger = el('<button></button>');
+    let fired = false;
+    t.addEventListener('test-emit', () => { fired = true; });
+    Stick.handlers['emit'](trigger, 'test-emit', null, t);
+    assert(fired, 'emit should dispatch the event');
+  });
+});
+
+suite('Stick.version', () => {
+  test('exposes a version string', () => {
+    assert(typeof Stick.version === 'string', 'version should be a string');
+    assert(Stick.version.length > 0, 'version should not be empty');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 let total = 0, passed = 0;

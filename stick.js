@@ -6,6 +6,7 @@
  *   data-stick="event:handler:param"
  *   data-stick-target="#selector"        apply handler to another element
  *   data-stick-2="event:handler:param"   stack behaviors (up to data-stick-5)
+ *   data-stick-target-2="#other"         per-slot target for data-stick-2
  *   data-stick-once                      remove listener after first run
  *   data-stick-debounce="300"            debounce handler by N ms
  *   data-stick-throttle="300"           throttle handler by N ms
@@ -145,16 +146,24 @@
       if (el.hasAttribute('data-stick-bound')) return;
       el.setAttribute('data-stick-bound', '');
 
-      const targetSel  = el.dataset.stickTarget;
-      const target     = resolveTarget(targetSel, el);
-      if (targetSel && !target) console.warn(`[Stick] target not found: "${targetSel}"`);
-
       const once        = 'stickOnce'    in el.dataset;
       const confirmMsg  = el.dataset.stickConfirm;
       const debounceMs  = parseInt(el.dataset.stickDebounce,  10) || 0;
       const throttleMs  = parseInt(el.dataset.stickThrottle,  10) || 0;
 
-      ['stick', 'stick2', 'stick3', 'stick4', 'stick5'].forEach((key) => {
+      // Slot keys and their per-slot target attribute names
+      // data-stick      → data-stick-target   (or data-stick-target-1)
+      // data-stick-2    → data-stick-target-2
+      // data-stick-3    → data-stick-target-3  …
+      const slots = [
+        { key: 'stick',  targetKey: 'stickTarget' },
+        { key: 'stick2', targetKey: 'stickTarget2' },
+        { key: 'stick3', targetKey: 'stickTarget3' },
+        { key: 'stick4', targetKey: 'stickTarget4' },
+        { key: 'stick5', targetKey: 'stickTarget5' },
+      ];
+
+      slots.forEach(({ key, targetKey }) => {
         const value = el.dataset[key];
         if (!value) return;
 
@@ -167,6 +176,11 @@
           console.warn(`[Stick] unknown handler: "${handler}"`);
           return;
         }
+
+        // Per-slot target: data-stick-target-N, fall back to shared data-stick-target
+        const targetSel = el.dataset[targetKey] || el.dataset.stickTarget;
+        const target    = resolveTarget(targetSel, el);
+        if (targetSel && !target) console.warn(`[Stick] target not found: "${targetSel}"`);
 
         if (event === 'intersect') {
           const io = new IntersectionObserver((entries, obs) => {
@@ -229,6 +243,7 @@
     .add('clear',        (el, p, e, t) => { t.textContent = ''; })
     .add('set-attr',     (el, p, e, t) => { const [a, ...v] = p.split(':'); t.setAttribute(a, v.join(':')); })
     .add('remove-attr',  (el, p, e, t) => { t.removeAttribute(p); })
+    .add('set-style',    (el, p, e, t) => { const [prop, ...v] = p.split(':'); t.style[prop] = v.join(':'); })
     .add('focus',        (el, p, e, t) => { t.focus(); })
     .add('scroll-to',    (el, p, e, t) => { t.scrollIntoView({ behavior: 'smooth' }); })
     .add('copy',         (el, p)       => { navigator.clipboard?.writeText(p || el.textContent.trim()); })
@@ -248,6 +263,9 @@
     .add('alert',        (el, p)       => { window.alert(p); })
     // Dispatch a custom event — lets components talk without shared state
     .add('dispatch',     (el, p, e, t) => {
+      t.dispatchEvent(new CustomEvent(p, { bubbles: true, detail: { source: el } }));
+    })
+    .add('emit', (el, p, e, t) => {   // alias for dispatch
       t.dispatchEvent(new CustomEvent(p, { bubbles: true, detail: { source: el } }));
     })
     // LocalStorage

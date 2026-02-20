@@ -1,0 +1,6 @@
+node_modules/
+stick.min.js
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
