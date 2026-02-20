@@ -40,6 +40,7 @@
  *   {{checked}} el.checked (true/false)
  *   {{index}}   el's index among parent's children
  *   {{length}}  el.children.length
+ *   {{chars}}   el.value.length (or textContent.length)
  *   {{data-*}}  any data attribute, e.g. {{data-id}}
  *   {{attr}}    any attribute, e.g. {{href}}, {{src}}
  *
@@ -58,6 +59,7 @@
  *   Stick.add(name, fn)    register handler (chainable)
  *   Stick.remove(name)     unregister handler (chainable)
  *   Stick.use(plugin)      register a plugin: fn(stick) | { install } | { name: fn }
+ *   Stick.debug(true?)     enable verbose console logging (dev mode)
  *   Stick.unbind(el)       remove all listeners and reset data-stick-bound (chainable)
  *   Stick.handlers         read-only map of registered handler names → fns
  *   Stick.init(root?)      scan and bind [data-stick] elements (chainable)
@@ -75,9 +77,10 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION     = '2.5.0';
+  const VERSION     = '2.6.0';
   const handlers    = {};
   const listenerMap = new WeakMap(); // el → [{event, fn, options}]
+  let   _debug      = false;
 
   // ── helpers ────────────────────────────────────────────────────────
 
@@ -115,6 +118,7 @@
       if (key === 'checked') return String(el.checked ?? false);
       if (key === 'index')   return el.parentElement ? String([...el.parentElement.children].indexOf(el)) : '0';
       if (key === 'length')  return String(el.children?.length ?? 0);
+      if (key === 'chars')   return String(el.value != null ? el.value.length : el.textContent.length);
       if (key.startsWith('data-')) return el.dataset[toCamel(key.slice(5))] ?? '';
       return el.getAttribute(key) ?? '';
     });
@@ -164,6 +168,9 @@
       }
       return this;
     },
+
+    /** Enable/disable verbose console logging. Chainable. */
+    debug(on = true) { _debug = !!on; return this; },
 
     // Remove all event listeners from el and reset its bound state
     unbind(el) {
@@ -236,8 +243,11 @@
         const targets   = resolveTargets(targetSel, el);
         if (targetSel && targets.length === 0) console.warn(`[Stick] target not found: "${targetSel}"`);
 
+        if (_debug) console.log(`[Stick:bind] ${event}:${handler}:${param}`, el, '→ targets', targets);
+
         if (event === 'ready') {
           const resolved = interpolate(param, el);
+          if (_debug) console.log(`[Stick:ready] ${handler}`, el, 'param=', resolved);
           targets.forEach(t => handlers[handler](el, resolved, { type: 'ready' }, t));
           return;
         }
@@ -262,6 +272,7 @@
           if (alwaysStop)    e.stopPropagation();
           if (confirmMsg && !window.confirm(confirmMsg)) return;
           const resolved = interpolate(param, el);
+          if (_debug) console.log(`[Stick:fire] ${event}:${handler}`, el, 'param=', resolved, 'targets=', targets);
           targets.forEach(t => handlers[handler](el, resolved, e, t));
         };
 

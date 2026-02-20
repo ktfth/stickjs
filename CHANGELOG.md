@@ -2,6 +2,16 @@
 
 All notable changes to Stick.js will be documented here.
 
+## [2.6.0] — 2026-02-20
+
+### Added (iter 17)
+- `{{chars}}` interpolation — `el.value.length` (character counter for inputs/textareas)
+- `Stick.debug(true?)` — enable verbose console logging (bind + fire events); chainable
+- Comprehensive demo rewrite (`index.html`) — 16 sections covering every major feature:
+  tabs with siblings, native dialog, checkboxes, counters, clone-template,
+  animate, store+ready, dispatch, plugin system, multi-target, intersect, observe()
+- 4 new browser tests for `{{chars}}` and `Stick.debug()`
+
 ## [2.5.0] — 2026-02-20
 
 ### Added (iter 16)

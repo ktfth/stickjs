@@ -6,248 +6,382 @@
   <title>Stick.js — demo</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem 6rem; line-height: 1.7; color: #222; }
-    h1 { font-size: 2rem; margin-bottom: .25rem; } h1 em { color: #e7056b; font-style: normal; }
-    .tagline { color: #666; margin-bottom: 2.5rem; }
-    h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: #999; margin: 2.5rem 0 .75rem; border-bottom: 1px solid #eee; padding-bottom: .3rem; }
-    h3 { font-size: .95rem; margin: 1.25rem 0 .3rem; color: #444; }
-    pre { background: #f6f6f6; border-radius: 4px; padding: .8rem 1rem; font-size: .8rem; overflow-x: auto; margin: .4rem 0 .6rem; }
-    code { font-size: .88em; background: #f0f0f0; padding: 0 .3em; border-radius: 2px; }
-    button { cursor: pointer; padding: .4rem .9rem; border: 1px solid #ccc; border-radius: 4px; background: #fff; font-size: .88rem; }
+    body { font-family: system-ui, sans-serif; max-width: 740px; margin: 0 auto; padding: 2rem 1.5rem 6rem; line-height: 1.7; color: #222; }
+    h1  { font-size: 2rem; margin-bottom: .2rem; }
+    h1 em { color: #e7056b; font-style: normal; }
+    .tagline { color: #666; margin-bottom: 2.5rem; font-size: .95rem; }
+    h2  { font-size: .82rem; text-transform: uppercase; letter-spacing: .1em; color: #aaa;
+          margin: 2.8rem 0 .65rem; border-bottom: 1px solid #eee; padding-bottom: .3rem; }
+    h3  { font-size: .92rem; margin: 1.2rem 0 .25rem; color: #444; font-weight: 600; }
+    pre { background: #f7f7f7; border-radius: 5px; padding: .7rem 1rem; font-size: .78rem;
+          overflow-x: auto; margin: .3rem 0 .6rem; color: #333; border: 1px solid #eee; }
+    code { font-size: .85em; background: #f0f0f0; padding: 0 .3em; border-radius: 3px; }
+    button { cursor: pointer; padding: .38rem .85rem; border: 1px solid #ccc; border-radius: 5px;
+             background: #fff; font-size: .85rem; transition: background .12s; }
     button:hover { background: #f5f5f5; }
-    button.danger { background: #e7056b; color: #fff; border-color: #e7056b; }
-    input, select, textarea { padding: .4rem .7rem; border: 1px solid #ccc; border-radius: 4px; font-size: .88rem; width: 100%; max-width: 340px; }
-    .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .4rem 0; }
-    .box { border: 1px dashed #ddd; border-radius: 4px; padding: .7rem 1rem; margin: .4rem 0; min-height: 2.4rem; }
-    .chip { display: inline-block; padding: .2rem .7rem; border-radius: 99px; background: #eee; font-size: .8rem; }
+    button.primary { background: #e7056b; color: #fff; border-color: #e7056b; }
+    button.primary:hover { background: #c8044f; }
+    input, select, textarea { padding: .38rem .7rem; border: 1px solid #ccc; border-radius: 5px;
+                              font-size: .85rem; width: 100%; max-width: 320px; }
+    .row  { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .45rem 0; }
+    .box  { border: 1px dashed #ddd; border-radius: 5px; padding: .65rem 1rem; margin: .4rem 0;
+            min-height: 2.2rem; font-size: .87rem; color: #444; }
+    .chip { display: inline-block; padding: .2rem .75rem; border-radius: 99px;
+            background: #eee; font-size: .8rem; transition: background .15s, color .15s; }
     .chip.active { background: #2ecc71; color: #fff; }
-    .chip.open   { background: #3498db; color: #fff; }
-    .post-card { border: 1px solid #eee; border-radius: 4px; padding: .65rem .9rem; margin: .3rem 0; }
-    .post-card h4 { font-size: .88rem; text-transform: capitalize; }
-    .post-card p  { font-size: .8rem; color: #666; margin-top: .2rem; }
-    #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #222; color: #fff;
-      padding: .55rem 1.1rem; border-radius: 4px; font-size: .82rem;
-      opacity: 0; transition: opacity .2s; pointer-events: none; }
-    #toast.show { opacity: 1; }
+    /* Tabs */
+    .tabs { display: flex; gap: 0; border-bottom: 2px solid #eee; }
+    .tab  { padding: .5rem 1.1rem; border: none; background: none; cursor: pointer;
+            font-size: .85rem; color: #888; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .tab.active { color: #e7056b; border-bottom-color: #e7056b; font-weight: 600; }
+    .tab-panel  { display: none; padding: .8rem 0; font-size: .87rem; }
+    .tab-panel.active { display: block; }
+    /* Dialog */
+    dialog { border: none; border-radius: 10px; padding: 2rem; box-shadow: 0 8px 40px rgba(0,0,0,.18);
+             max-width: 360px; width: 90%; }
+    dialog::backdrop { background: rgba(0,0,0,.4); }
+    dialog h3 { margin-bottom: .5rem; }
+    dialog p  { font-size: .88rem; color: #555; margin-bottom: 1.2rem; }
+    /* Counter */
+    .counter { display: flex; align-items: center; gap: .5rem; }
+    .counter span { font-size: 1.4rem; font-weight: bold; min-width: 2.5rem; text-align: center; }
+    /* Progress / char counter */
+    .chars-meta { font-size: .78rem; color: #999; margin-top: .2rem; }
+    /* Animate */
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60%  { transform: translateX(-8px); }
+      40%,80%  { transform: translateX(8px); }
+    }
+    @keyframes pop {
+      0%  { transform: scale(1); }
+      50% { transform: scale(1.35); }
+      100%{ transform: scale(1); }
+    }
+    .shake { animation: shake .4s ease; }
+    .pop   { animation: pop .3s ease; }
+    /* Accordion */
+    .accordion-item { border: 1px solid #eee; border-radius: 6px; margin: .35rem 0; }
+    .accordion-item summary { padding: .6rem .9rem; cursor: pointer; font-size: .87rem; font-weight: 600; }
+    .accordion-item p { padding: .5rem .9rem .8rem; font-size: .85rem; color: #555; }
+    /* Notification strip */
+    .notif { display: flex; justify-content: space-between; align-items: center;
+             background: #fef3cd; border: 1px solid #fcd96a; border-radius: 5px;
+             padding: .5rem .8rem; font-size: .85rem; margin: .3rem 0; }
   </style>
 </head>
 <body>
 
-<h1><em>Stick.js</em></h1>
+<h1><em>Stick.js</em> <span style="font-size:1rem;color:#aaa;font-weight:400">v2.6.0</span></h1>
 <p class="tagline">
   <code>data-stick="event:handler:param"</code> — declarative behavior, zero dependencies.<br>
-  <a href="stick.js">stick.js</a> · <a href="README.md">docs</a>
+  <a href="stick.js">stick.js</a> · <a href="README.md">docs</a> · <a href="test/stick.test.html">tests</a> · <a href="llms.txt">llms.txt</a>
 </p>
 
-<!-- stick.js non-deferred: readyState is 'loading' when it runs,
-     so it queues init on DOMContentLoaded, giving the next <script>
-     block time to register custom handlers first. -->
+<!-- stick.js non-deferred so handlers registered in the next <script> are ready before DOMContentLoaded -->
 <script src="stick.js"></script>
 <script>
-  // Register AFTER stick.js (Stick is defined), BEFORE DOMContentLoaded
-  // so Stick.init() sees these handlers when it fires.
-
-  function card(d) {
-    return `<div class="post-card">
-      <h4>${d.title || d.name || JSON.stringify(d)}</h4>
-      ${d.body ? `<p>${d.body.slice(0, 120)}…</p>` : ''}
-    </div>`;
-  }
-
-  Stick.add('fetch-post', async (el, param, e, target) => {
-    const prev = el.textContent;
-    el.textContent = 'Loading…'; el.setAttribute('aria-busy', 'true');
-    try {
-      const res  = await fetch(param);
-      const data = await res.json();
-      const html = Array.isArray(data) ? data.slice(0, 3).map(card).join('') : card(data);
-      if (el.dataset.stickSwap === 'beforeend') target.insertAdjacentHTML('beforeend', html);
-      else target.innerHTML = html;
-    } catch (err) { target.textContent = `Error: ${err.message}`; }
-    finally { el.textContent = prev; el.removeAttribute('aria-busy'); }
-  });
-
-  Stick.add('shout', (el, param) => { el.textContent = param.toUpperCase() + '!!!'; });
+// Register custom handlers before DOMContentLoaded fires
+Stick.use({
+  // Show a toast notification
+  'toast': (el, p) => {
+    const t = document.getElementById('toast');
+    t.textContent = p || 'Done!';
+    t.hidden = false;
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => { t.hidden = true; }, 2000);
+  },
+});
 </script>
 
-<!-- ═══════════════════ Visibility ══════════════════════════════════ -->
-<h2>Visibility</h2>
+<!-- ═══ 1. CORE SYNTAX ═══════════════════════════════════════════════ -->
+<h2>1 — Core syntax</h2>
 
 <h3>show / hide / toggle</h3>
-<pre><code>&lt;button data-stick="click:show"   data-stick-target="#panel"&gt;Show&lt;/button&gt;
-&lt;button data-stick="click:hide"   data-stick-target="#panel"&gt;Hide&lt;/button&gt;
-&lt;button data-stick="click:toggle" data-stick-target="#panel"&gt;Toggle&lt;/button&gt;</code></pre>
+<pre><code>&lt;button data-stick="click:toggle" data-stick-target="#panel"&gt;Toggle&lt;/button&gt;</code></pre>
 <div class="row">
-  <button data-stick="click:show"   data-stick-target="#panel">Show</button>
-  <button data-stick="click:hide"   data-stick-target="#panel">Hide</button>
-  <button data-stick="click:toggle" data-stick-target="#panel">Toggle</button>
+  <button data-stick="click:show"   data-stick-target="#core-panel">Show</button>
+  <button data-stick="click:hide"   data-stick-target="#core-panel">Hide</button>
+  <button data-stick="click:toggle" data-stick-target="#core-panel">Toggle</button>
 </div>
-<div id="panel" class="box" hidden>I'm the panel — shown and hidden declaratively.</div>
+<div id="core-panel" class="box" hidden>Panel visible!</div>
 
 <h3>toggle-class</h3>
-<pre><code>&lt;button data-stick="click:toggle-class:active" data-stick-target="#badge"&gt;Toggle active&lt;/button&gt;</code></pre>
+<pre><code>&lt;button data-stick="click:toggle-class:active" data-stick-target="#badge"&gt;</code></pre>
 <div class="row">
-  <button data-stick="click:toggle-class:active" data-stick-target="#badge">Toggle active</button>
-  <button data-stick="click:toggle-class:open"   data-stick-target="#badge">Toggle open</button>
-  <span id="badge" class="chip">badge</span>
+  <button data-stick="click:toggle-class:active" data-stick-target="#core-badge">Toggle active</button>
+  <span id="core-badge" class="chip">badge</span>
 </div>
 
-<!-- ═══════════════════ {{Interpolation}} ═══════════════════════════ -->
-<h2>{{interpolation}} — dynamic params</h2>
+<!-- ═══ 2. INTERPOLATION ══════════════════════════════════════════════ -->
+<h2>2 — {{interpolation}} — dynamic params resolved at event time</h2>
 
-<h3>Mirror input value in real time</h3>
+<h3>Mirror input → <code>{{value}}</code></h3>
 <pre><code>&lt;input data-stick="input:set-text:{{value}}" data-stick-target="#mirror"&gt;</code></pre>
 <div class="row">
-  <input data-stick="input:set-text:{{value}}" data-stick-target="#mirror" placeholder="Type here…">
-  <span id="mirror" style="color:#999">← mirrors here</span>
+  <input data-stick="input:set-text:{{value}}" data-stick-target="#mirror2" placeholder="Type here…">
+  <span id="mirror2" style="color:#999">mirrors here</span>
 </div>
 
-<h3>Log selected option</h3>
-<pre><code>&lt;select data-stick="change:log:you picked: {{value}}"&gt;</code></pre>
-<select data-stick="change:log:you picked: {{value}}">
-  <option>Option A</option><option>Option B</option><option>Option C</option>
-</select>
-<p style="font-size:.8rem;color:#999;margin-top:.3rem">Open DevTools console.</p>
+<h3>Character counter — <code>{{chars}}</code></h3>
+<pre><code>&lt;textarea data-stick="input:set-text:{{chars}}/280" data-stick-target="#char-count"&gt;&lt;/textarea&gt;</code></pre>
+<textarea data-stick="input:set-text:{{chars}}/280" data-stick-target="#char-count"
+          placeholder="Type to count characters…" rows="3" style="max-width:100%"></textarea>
+<div class="chars-meta" id="char-count">0/280</div>
 
-<!-- ═══════════════════ Fetch ════════════════════════════════════════ -->
-<h2>fetch — load &amp; inject HTML</h2>
-<p style="font-size:.88rem;color:#555;margin-bottom:.5rem">
-  Designed for servers returning HTML partials (Rails, Django, Laravel…). Demo uses a JSON API for illustration.
-</p>
+<h3>List item index — <code>{{index}}</code></h3>
+<pre><code>&lt;li data-stick="click:dispatch:item-click:{{index}}"&gt;</code></pre>
+<ul style="list-style:none;padding:0;margin:.4rem 0">
+  <li class="box" style="margin:.25rem 0;cursor:pointer"
+      data-stick="click:toast:Clicked item {{index}} (id={{data-id}})"
+      data-id="101">Item A (click me)</li>
+  <li class="box" style="margin:.25rem 0;cursor:pointer"
+      data-stick="click:toast:Clicked item {{index}} (id={{data-id}})"
+      data-id="102">Item B (click me)</li>
+  <li class="box" style="margin:.25rem 0;cursor:pointer"
+      data-stick="click:toast:Clicked item {{index}} (id={{data-id}})"
+      data-id="103">Item C (click me)</li>
+</ul>
 
-<h3>GET — load a post</h3>
-<pre><code>&lt;button data-stick="click:fetch:/api/posts/1"
-        data-stick-target="#post-box"
-        data-stick-loading="Loading…"&gt;Load post&lt;/button&gt;</code></pre>
-<button data-stick="click:fetch-post:https://jsonplaceholder.typicode.com/posts/1"
-        data-stick-target="#post-box"
-        data-stick-loading="Loading…">Load post</button>
-<div id="post-box" class="box" style="font-size:.85rem">Click to load.</div>
-
-<h3>POST with confirm + swap beforeend</h3>
-<pre><code>&lt;button data-stick="click:fetch:/api/items"
-        data-stick-method="POST"
-        data-stick-target="#items"
-        data-stick-swap="beforeend"
-        data-stick-confirm="Add item?"&gt;Add&lt;/button&gt;</code></pre>
-<button data-stick="click:fetch-post:https://jsonplaceholder.typicode.com/posts/{{data-next}}"
-        data-stick-target="#items"
-        data-stick-swap="beforeend"
-        data-stick-confirm="Load next post?"
-        data-next="2"
-        id="load-more">Load more</button>
-<div id="items" class="box" style="font-size:.85rem">Items append here.</div>
-
-<!-- ═══════════════════ Debounce ═════════════════════════════════════ -->
-<h2>data-stick-debounce</h2>
-<pre><code>&lt;input data-stick="input:set-text:{{value}}"
-       data-stick-target="#debounced"
-       data-stick-debounce="500"&gt;</code></pre>
-<input data-stick="input:set-text:{{value}}"
-       data-stick-target="#debounced"
-       data-stick-debounce="500"
-       placeholder="Type fast — updates after 500ms pause">
-<div id="debounced" class="box">Debounced value appears here.</div>
-
-<!-- ═══════════════════ Multiple behaviors ═══════════════════════════ -->
-<h2>Stacked behaviors — data-stick-2, data-stick-3…</h2>
-<pre><code>&lt;button
-  data-stick="click:toggle-class:active"  data-stick-target="#stack-out"
-  data-stick-2="click:set-text:toggled!" data-stick-target-2="#stack-out"&gt;Stack&lt;/button&gt;</code></pre>
-<button data-stick="click:toggle-class:active"
-        data-stick-2="click:log:stacked click fired"
-        data-stick-3="click:set-text:toggled!"
-        data-stick-target="#stack-out">Stack 3 behaviors</button>
-<div id="stack-out" class="box">Result here.</div>
-
-<!-- ═══════════════════ dispatch ════════════════════════════════════ -->
-<h2>dispatch — decoupled custom events</h2>
-<pre><code>&lt;button data-stick="click:dispatch:item-selected" data-stick-target="#listener"&gt;Fire&lt;/button&gt;
-&lt;!-- anywhere: --&gt;
-el.addEventListener('item-selected', e =&gt; console.log(e.detail.source));</code></pre>
-<button data-stick="click:dispatch:demo-fired" data-stick-target="#dispatch-box">Fire custom event</button>
-<div id="dispatch-box" class="box">Waiting…</div>
-
-<!-- ═══════════════════ store / restore ═════════════════════════════ -->
-<h2>store / restore — localStorage</h2>
-<pre><code>&lt;input data-stick="input:store:my-key:{{value}}"&gt;
-&lt;button data-stick="click:restore:my-key" data-stick-target="#out"&gt;Restore&lt;/button&gt;</code></pre>
+<!-- ═══ 3. TARGET SELECTORS ══════════════════════════════════════════ -->
+<h2>3 — Target selectors</h2>
+<pre><code>data-stick-target="next | prev | parent | closest:sel | self | siblings | all:.cls | #id"</code></pre>
 <div class="row">
-  <input data-stick="input:store:stick-demo:{{value}}" placeholder="Type to store…">
-  <button data-stick="click:restore:stick-demo" data-stick-target="#restored">Restore</button>
+  <button data-stick="click:toggle" data-stick-target="next">Toggle next sibling</button>
+  <div class="box" style="margin:0">I'm the next sibling</div>
 </div>
-<div id="restored" class="box">Stored value appears here.</div>
+<div class="row">
+  <button data-stick="click:toggle-class:active"
+          data-stick-2="click:set-text:parent got active class"
+          data-stick-target-2="parent"
+          data-stick-target="closest:.row">Toggle parent .row active</button>
+</div>
 
-<!-- ═══════════════════ once ════════════════════════════════════════ -->
-<h2>data-stick-once — run once</h2>
-<pre><code>&lt;button data-stick="click:set-text:Done!" data-stick-target="#once-out" data-stick-once&gt;</code></pre>
-<button data-stick="click:set-text:Fired once — listener removed."
-        data-stick-target="#once-out"
-        data-stick-once>Click me (fires once)</button>
+<!-- ═══ 4. MODIFIERS ═════════════════════════════════════════════════ -->
+<h2>4 — Modifiers</h2>
+
+<h3>data-stick-debounce</h3>
+<div class="row">
+  <input data-stick="input:set-text:{{value}}" data-stick-target="#debounced-out"
+         data-stick-debounce="500" placeholder="Type fast — updates after 500ms pause">
+</div>
+<div id="debounced-out" class="box">Debounced output here.</div>
+
+<h3>data-stick-once — fires exactly once</h3>
+<button data-stick="click:set-text:Fired once — listener gone."
+        data-stick-target="#once-out" data-stick-once>Fire once</button>
 <div id="once-out" class="box">Waiting…</div>
 
-<!-- ═══════════════════ scroll / copy / focus ════════════════════════ -->
-<h2>scroll-to · copy · focus</h2>
-<div class="row">
-  <button data-stick="click:scroll-to" data-stick-target="#intersect-section">Scroll to bottom ↓</button>
-  <button data-stick="click:copy:https://github.com/kaiquekandykoga/Stickjs">Copy repo URL</button>
-  <button data-stick="click:focus" data-stick-target="input[placeholder='Type here…']">Focus mirror input ↑</button>
+<h3>data-stick-confirm — confirmation gate</h3>
+<button data-stick="click:remove:" data-stick-target="#confirm-target"
+        data-stick-confirm="Remove this element?">Remove element (with confirm)</button>
+<div id="confirm-target" class="box">I will be removed.</div>
+
+<h3>data-stick-key — keyboard filter</h3>
+<pre><code>&lt;input data-stick="keydown:toast:Enter pressed!" data-stick-key="Enter"&gt;</code></pre>
+<input data-stick="keydown:toast:Enter pressed!" data-stick-key="Enter"
+       placeholder="Press Enter to trigger toast">
+
+<!-- ═══ 5. MULTI-TARGET ═══════════════════════════════════════════════ -->
+<h2>5 — Multi-target: siblings &amp; all:sel</h2>
+
+<h3>Tab interface — siblings target</h3>
+<pre><code>&lt;!-- Click: add-class on self, remove-class on siblings --&gt;
+&lt;button class="tab active"
+  data-stick="click:add-class:active"
+  data-stick-2="click:remove-class:active" data-stick-target-2="siblings"
+  data-stick-3="click:show" data-stick-target-3="#tab-a"
+  data-stick-4="click:hide" data-stick-target-4="all:.tab-panel"&gt;Tab A&lt;/button&gt;</code></pre>
+
+<nav class="tabs">
+  <button class="tab active"
+    data-stick="click:add-class:active"
+    data-stick-2="click:remove-class:active" data-stick-target-2="siblings"
+    data-stick-3="click:hide:"               data-stick-target-3="all:.tab-panel"
+    data-stick-4="click:show:"              data-stick-target-4="#tab-a">Tab A</button>
+  <button class="tab"
+    data-stick="click:add-class:active"
+    data-stick-2="click:remove-class:active" data-stick-target-2="siblings"
+    data-stick-3="click:hide:"               data-stick-target-3="all:.tab-panel"
+    data-stick-4="click:show:"              data-stick-target-4="#tab-b">Tab B</button>
+  <button class="tab"
+    data-stick="click:add-class:active"
+    data-stick-2="click:remove-class:active" data-stick-target-2="siblings"
+    data-stick-3="click:hide:"               data-stick-target-3="all:.tab-panel"
+    data-stick-4="click:show:"              data-stick-target-4="#tab-c">Tab C</button>
+</nav>
+<div id="tab-a" class="tab-panel">Content for <strong>Tab A</strong> — no JavaScript required.</div>
+<div id="tab-b" class="tab-panel" hidden>Content for <strong>Tab B</strong>.</div>
+<div id="tab-c" class="tab-panel" hidden>Content for <strong>Tab C</strong>.</div>
+
+<h3>Dismiss all — all:sel target</h3>
+<pre><code>&lt;button data-stick="click:hide:" data-stick-target="all:.notif"&gt;Dismiss all&lt;/button&gt;</code></pre>
+<button data-stick="click:hide:" data-stick-target="all:.notif" style="margin-bottom:.4rem">Dismiss all notifications</button>
+<div class="notif">📢 Notification one <button data-stick="click:hide:" data-stick-target="parent">×</button></div>
+<div class="notif">📢 Notification two <button data-stick="click:hide:" data-stick-target="parent">×</button></div>
+<div class="notif">📢 Notification three <button data-stick="click:hide:" data-stick-target="parent">×</button></div>
+
+<!-- ═══ 6. NATIVE DIALOG ══════════════════════════════════════════════ -->
+<h2>6 — Native &lt;dialog&gt; modal</h2>
+<pre><code>&lt;button data-stick="click:show-modal:" data-stick-target="#my-dialog"&gt;Open&lt;/button&gt;
+&lt;dialog id="my-dialog"&gt;
+  &lt;button data-stick="click:close-modal:" data-stick-target="closest:dialog"&gt;Close&lt;/button&gt;
+&lt;/dialog&gt;</code></pre>
+<button class="primary" data-stick="click:show-modal:" data-stick-target="#demo-dialog">Open modal</button>
+<dialog id="demo-dialog">
+  <h3>Native dialog modal</h3>
+  <p>Zero JavaScript — <code>show-modal</code> and <code>close-modal</code> handlers built in.</p>
+  <div class="row">
+    <button class="primary" data-stick="click:close-modal:confirmed" data-stick-target="closest:dialog">Confirm</button>
+    <button data-stick="click:close-modal:" data-stick-target="closest:dialog">Cancel</button>
+  </div>
+</dialog>
+
+<!-- ═══ 7. COUNTER ════════════════════════════════════════════════════ -->
+<h2>7 — Counters</h2>
+<pre><code>&lt;button data-stick="click:decrement:" data-stick-target="#count"&gt;−&lt;/button&gt;
+&lt;span   id="count"&gt;0&lt;/span&gt;
+&lt;button data-stick="click:increment:" data-stick-target="#count"&gt;+&lt;/button&gt;</code></pre>
+<div class="counter">
+  <button data-stick="click:decrement:" data-stick-target="#count">−</button>
+  <span id="count">0</span>
+  <button data-stick="click:increment:" data-stick-target="#count">+</button>
+  <button data-stick="click:increment:10" data-stick-target="#count">+10</button>
+  <button data-stick="click:set-text:0" data-stick-target="#count">Reset</button>
 </div>
 
-<!-- ═══════════════════ intersect ════════════════════════════════════ -->
-<h2 id="intersect-section" style="scroll-margin-top:1rem">intersect — IntersectionObserver</h2>
-<p style="font-size:.88rem;color:#555">Fires when element enters the viewport. Ideal for lazy-loading.</p>
-<pre><code>&lt;div data-stick="intersect:fetch:/api/widget" data-stick-target="#widget" data-stick-once&gt;Loading…&lt;/div&gt;</code></pre>
-<div data-stick="intersect:set-text:👋 Entered the viewport!"
+<!-- ═══ 8. CHECKBOXES ════════════════════════════════════════════════ -->
+<h2>8 — Checkboxes</h2>
+<pre><code>&lt;button data-stick="click:check:"        data-stick-target="all:.cb"&gt;Check all&lt;/button&gt;
+&lt;button data-stick="click:uncheck:"      data-stick-target="all:.cb"&gt;Uncheck all&lt;/button&gt;
+&lt;button data-stick="click:toggle-check:" data-stick-target="all:.cb"&gt;Toggle all&lt;/button&gt;</code></pre>
+<div class="row">
+  <button data-stick="click:check:"        data-stick-target="all:.cb">Check all</button>
+  <button data-stick="click:uncheck:"      data-stick-target="all:.cb">Uncheck all</button>
+  <button data-stick="click:toggle-check:" data-stick-target="all:.cb">Toggle all</button>
+</div>
+<label class="row"><input type="checkbox" class="cb"> Item 1</label>
+<label class="row"><input type="checkbox" class="cb"> Item 2</label>
+<label class="row"><input type="checkbox" class="cb"> Item 3</label>
+
+<!-- ═══ 9. TEMPLATES ══════════════════════════════════════════════════ -->
+<h2>9 — clone-template — dynamic lists without fetch</h2>
+<pre><code>&lt;template id="item-tpl"&gt;&lt;li class="box"&gt;New item&lt;/li&gt;&lt;/template&gt;
+&lt;button data-stick="click:clone-template:#item-tpl" data-stick-target="#item-list"&gt;Add&lt;/button&gt;</code></pre>
+<template id="item-tpl">
+  <li class="box" style="margin:.2rem 0;display:flex;justify-content:space-between">
+    New item
+    <button data-stick="click:remove:" data-stick-target="parent">✕</button>
+  </li>
+</template>
+<button data-stick="click:clone-template:#item-tpl" data-stick-target="#item-list">Add item</button>
+<ul id="item-list" style="list-style:none;padding:0"></ul>
+
+<!-- ═══ 10. ANIMATE ═══════════════════════════════════════════════════ -->
+<h2>10 — animate — trigger CSS animation</h2>
+<pre><code>&lt;button data-stick="click:animate:shake" data-stick-target="#anim-box"&gt;Shake&lt;/button&gt;</code></pre>
+<div class="row">
+  <button data-stick="click:animate:shake" data-stick-target="#anim-box">Shake</button>
+  <button data-stick="click:animate:pop"   data-stick-target="#anim-box">Pop</button>
+  <div id="anim-box" class="chip" style="font-size:1.5rem;padding:.3rem .6rem">🎯</div>
+</div>
+
+<!-- ═══ 11. STORAGE + READY ═══════════════════════════════════════════ -->
+<h2>11 — store / restore + ready event</h2>
+<pre><code>&lt;!-- ready: restore on bind; change: store on change --&gt;
+&lt;select data-stick="ready:restore:theme-demo"
+        data-stick-2="change:store:theme-demo:{{value}}"&gt;&lt;/select&gt;</code></pre>
+<p style="font-size:.85rem;color:#555;margin-bottom:.4rem">Select a value — it will be remembered across page reloads:</p>
+<select data-stick="ready:restore:theme-demo"
+        data-stick-2="change:store:theme-demo:{{value}}">
+  <option value="light">Light</option>
+  <option value="dark">Dark</option>
+  <option value="system">System</option>
+</select>
+
+<!-- ═══ 12. DISPATCH + CUSTOM EVENTS ══════════════════════════════════ -->
+<h2>12 — dispatch — decoupled custom events</h2>
+<pre><code>&lt;button data-stick="click:dispatch:product-selected:{{data-id}}"&gt;Select&lt;/button&gt;
+document.addEventListener('product-selected', e =&gt; ...);</code></pre>
+<button data-stick="click:dispatch:product-selected" data-stick-target="#event-receiver"
+        data-id="42">Dispatch event to #event-receiver</button>
+<div id="event-receiver" class="box">Waiting for "product-selected" event…</div>
+
+<!-- ═══ 13. PLUGIN SYSTEM ════════════════════════════════════════════ -->
+<h2>13 — Stick.use() — plugin system</h2>
+<pre><code>// Register a bundle of handlers:
+Stick.use({
+  'toast': (el, p) =&gt; { /* show toast with message p */ },
+  'confetti': (el, p) =&gt; { /* 🎉 */ },
+});
+
+// Or as an installable module:
+const MyPlugin = { install(stick) { stick.add('my-handler', fn); } };
+Stick.use(MyPlugin);</code></pre>
+<div class="row">
+  <button data-stick="click:toast:Hello from the toast plugin! 🎉">Trigger toast</button>
+</div>
+
+<!-- ═══ 14. FETCH ══════════════════════════════════════════════════════ -->
+<h2>14 — fetch — load &amp; inject HTML</h2>
+<p style="font-size:.85rem;color:#555;margin-bottom:.5rem">
+  Designed for server-rendered HTML partials. Demo uses a public JSON API.
+</p>
+<pre><code>&lt;button data-stick="click:fetch:/api/posts/1"
+        data-stick-target="#result"
+        data-stick-loading="Loading…"
+        data-stick-error="#err"&gt;Load&lt;/button&gt;</code></pre>
+<div class="row">
+  <button data-stick="click:fetch:https://jsonplaceholder.typicode.com/todos/1"
+          data-stick-target="#fetch-out"
+          data-stick-loading="Loading…"
+          data-stick-error="#fetch-err">Fetch todo</button>
+  <button data-stick="click:fetch:https://jsonplaceholder.typicode.com/posts/1"
+          data-stick-target="#fetch-out"
+          data-stick-loading="Loading…">Fetch post</button>
+</div>
+<div id="fetch-out" class="box">Response appears here.</div>
+<div id="fetch-err" class="box" hidden style="color:#e7056b"></div>
+
+<!-- ═══ 15. INTERSECT ════════════════════════════════════════════════ -->
+<h2>15 — intersect — IntersectionObserver</h2>
+<p style="font-size:.85rem;color:#555">Fires when element scrolls into view. Perfect for lazy-loading.</p>
+<div data-stick="intersect:animate:pop"
+     data-stick-2="intersect:set-text:👋 I entered the viewport!"
      data-stick-once
-     class="box">Scroll here to trigger…</div>
+     class="box" style="text-align:center;padding:1.5rem;font-size:1.1rem">
+  Scroll here to trigger…
+</div>
 
-<!-- ═══════════════════ Custom handler ══════════════════════════════ -->
-<h2>Custom handlers</h2>
-<pre><code>Stick.add('shout', (el, param) =&gt; {
-  el.textContent = param.toUpperCase() + '!!!';
-});</code></pre>
-<button data-stick="click:shout:hello world">Shout</button>
-
-<!-- ═══════════════════ observe() ═══════════════════════════════════ -->
-<h2>Stick.observe() — auto-bind dynamic content</h2>
-<p style="font-size:.88rem;color:#555">Elements added after load are bound automatically via MutationObserver.</p>
+<!-- ═══ 16. DYNAMIC / OBSERVE ════════════════════════════════════════ -->
+<h2>16 — Stick.observe() — auto-bind dynamic content</h2>
+<p style="font-size:.85rem;color:#555;margin-bottom:.4rem">Elements added to the DOM after load are auto-bound via MutationObserver.</p>
 <button id="inject-btn">Inject element</button>
 <div id="dynamic-zone" class="box">Dynamic buttons appear here.</div>
 
-<div id="toast">Copied!</div>
+<!-- Toast container -->
+<div id="toast" hidden style="position:fixed;bottom:1.5rem;right:1.5rem;background:#222;color:#fff;
+  padding:.55rem 1.2rem;border-radius:6px;font-size:.85rem;z-index:999;
+  box-shadow:0 4px 16px rgba(0,0,0,.25)"></div>
 
 <script>
-  // ── wire up demos that need JS ───────────────────────────────────
+// Dispatch listener
+document.getElementById('event-receiver').addEventListener('product-selected', e => {
+  e.target.textContent = `"product-selected" received! source: <${e.detail.source.tagName.toLowerCase()}>`;
+});
 
-  // dispatch listener
-  document.getElementById('dispatch-box').addEventListener('demo-fired', (e) => {
-    e.target.textContent = `"demo-fired" received from <${e.detail.source.tagName.toLowerCase()}>`;
-  });
+// Dynamic injection demo
+let n = 1;
+document.getElementById('inject-btn').addEventListener('click', () => {
+  const btn = document.createElement('button');
+  btn.textContent = `Dynamic #${n}`;
+  btn.dataset.stick = `click:toast:Auto-bound button #${n} works!`;
+  btn.style.margin = '.25rem';
+  document.getElementById('dynamic-zone').appendChild(btn);
+  n++;
+});
 
-  // load-more: increment data-next after each click
-  document.getElementById('load-more').addEventListener('click', function () {
-    this.dataset.next = parseInt(this.dataset.next, 10) + 1;
-  });
-
-  // inject dynamic element
-  let n = 1;
-  document.getElementById('inject-btn').addEventListener('click', () => {
-    const btn = document.createElement('button');
-    btn.textContent = `Dynamic #${n}`;
-    btn.dataset.stick = `click:alert:Auto-bound button #${n}`;
-    document.getElementById('dynamic-zone').appendChild(btn);
-    n++;
-  });
-
-  // copy toast
-  document.addEventListener('click', (e) => {
-    if (e.target.dataset.stick?.includes(':copy:')) {
-      const t = document.getElementById('toast');
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1600);
-    }
-  });
+// Nothing needed for tabs — hidden attribute handles panel visibility declaratively
 </script>
 </body>
 </html>

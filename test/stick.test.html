@@ -729,6 +729,60 @@ suite('Built-in: set-data', () => {
   });
 });
 
+suite('Interpolation: {{chars}}', () => {
+  let charParam;
+  Stick.add('_chars-capture', (el, param) => { charParam = param; });
+
+  function fireChars(html, tpl) {
+    const e = el(html);
+    e.dataset.stick = `input:_chars-capture:${tpl}`;
+    document.getElementById('fixture').appendChild(e);
+    e.removeAttribute('data-stick-bound');
+    Stick.bind(e);
+    e.dispatchEvent(new Event('input'));
+    return charParam;
+  }
+
+  test('{{chars}} resolves to input value length', () => {
+    const inp = el('<input value="hello">');
+    inp.dataset.stick = 'input:_chars-capture:{{chars}}';
+    document.getElementById('fixture').appendChild(inp);
+    inp.removeAttribute('data-stick-bound');
+    Stick.bind(inp);
+    inp.dispatchEvent(new Event('input'));
+    eq(charParam, '5');
+  });
+
+  test('{{chars}} of empty input is 0', () => {
+    const inp = el('<input value="">');
+    inp.dataset.stick = 'input:_chars-capture:{{chars}}';
+    document.getElementById('fixture').appendChild(inp);
+    inp.removeAttribute('data-stick-bound');
+    Stick.bind(inp);
+    inp.dispatchEvent(new Event('input'));
+    eq(charParam, '0');
+  });
+});
+
+suite('Stick.debug()', () => {
+  test('debug() returns Stick for chaining', () => {
+    const r = Stick.debug(false);
+    assert(r === Stick, 'debug() should be chainable');
+  });
+
+  test('debug(false) does not throw', () => {
+    Stick.debug(false);
+    let fired = false;
+    Stick.add('_debug-noop', () => { fired = true; });
+    const btn = el('<button data-stick="click:_debug-noop:"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(fired, 'handler should fire normally with debug off');
+  });
+});
+
 suite('Interpolation: {{index}} and {{length}}', () => {
   let capturedParam;
   Stick.add('_idx-capture', (el, param) => { capturedParam = param; });
