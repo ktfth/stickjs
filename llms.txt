@@ -26,6 +26,8 @@ data-stick-debounce="300"          — debounce N ms
 data-stick-throttle="300"          — throttle N ms
 data-stick-confirm="message"       — require window.confirm() before running
 data-stick-key="Enter"            — only fire on matching KeyboardEvent.key (comma-separated)
+data-stick-prevent                 — always call event.preventDefault() before handler
+data-stick-stop                    — always call event.stopPropagation() before handler
 data-stick-passive                 — addEventListener passive:true (scroll/touch perf)
 data-stick-capture                 — addEventListener capture:true
 data-stick-method="POST"           — HTTP method for fetch handler
@@ -40,6 +42,7 @@ data-stick-error="#error-el"       — element to show fetch errors in
 
 ```
 "#id"            querySelector (default)
+"self"           el itself (explicit)
 "next"           el.nextElementSibling
 "prev"           el.previousElementSibling
 "parent"         el.parentElement
@@ -74,6 +77,8 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | set-attr       | target.setAttribute(name, value) — param: "name:val" |
 | set-style      | target.style[prop] = value — param: "property:value" |
 | remove-attr    | target.removeAttribute(param)                        |
+| toggle-attr    | toggle attribute presence on target (e.g. "disabled", "open") |
+| clone-template | clone &lt;template id="param"&gt; content and append to target |
 | focus          | target.focus()                                       |
 | scroll-to      | target.scrollIntoView({ behavior: "smooth" })        |
 | copy           | navigator.clipboard.writeText(param or el.textContent)|
@@ -116,8 +121,9 @@ intersect   — IntersectionObserver; fires when element enters viewport
 ## JavaScript API
 
 ```js
-Stick.version              // "2.2.0"
+Stick.version              // "2.3.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
+Stick.remove(name)         // unregister handler
 Stick.handlers             // frozen snapshot of { name: fn, … }
 Stick.init(root?)          // scan and bind [data-stick] under root (default: document)
 Stick.observe(root?)       // MutationObserver auto-bind (default: document.body)
@@ -162,6 +168,10 @@ When generating HTML with Stick.js, map user intent to attributes:
 | "show native dialog modal" | `data-stick="click:show-modal:" data-stick-target="#my-dialog"` |
 | "close dialog on button" | `data-stick="click:close-modal:" data-stick-target="closest:dialog"` |
 | "go back in history" | `data-stick="click:back:"` |
+| "add row from template" | `data-stick="click:clone-template:#row-tpl" data-stick-target="#list"` |
+| "toggle details/open" | `data-stick="click:toggle-attr:open" data-stick-target="closest:details"` |
+| "submit form (prevent default)" | `data-stick="submit:fetch:/api/save" data-stick-target="#result" data-stick-prevent` |
+| "stop click propagation" | `data-stick="click:toggle-class:active" data-stick-stop` |
 
 ## Install
 

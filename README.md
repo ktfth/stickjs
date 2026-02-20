@@ -51,6 +51,8 @@ data-stick="event:handler:param"
 | `data-stick-throttle="300"` | Throttle handler by N ms |
 | `data-stick-confirm="message"` | `window.confirm()` gate before handler |
 | `data-stick-key="Enter"` | Only fire when `event.key` matches (comma-separated, e.g. `"Enter,Escape"`) |
+| `data-stick-prevent` | Always call `event.preventDefault()` before handler (e.g. on `<form>`) |
+| `data-stick-stop` | Always call `event.stopPropagation()` before handler |
 | `data-stick-passive` | Add event listener as passive (use for `scroll`/`touchmove`) |
 | `data-stick-capture` | Add event listener in capture phase |
 | `data-stick-method="POST"` | HTTP method for `fetch` handler |
@@ -67,6 +69,7 @@ data-stick="event:handler:param"
 | Value | Resolves to |
 |-------|------------|
 | `"#id"` or any CSS selector | `document.querySelector(sel)` |
+| `"self"` | The trigger element itself (explicit) |
 | `"next"` | `el.nextElementSibling` |
 | `"prev"` | `el.previousElementSibling` |
 | `"parent"` | `el.parentElement` |
@@ -126,6 +129,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 |---------|--------|
 | `set-attr` | `target.setAttribute(name, val)` — param: `"name:value"` |
 | `remove-attr` | `target.removeAttribute(param)` |
+| `toggle-attr` | Toggle attribute presence — param is attr name (e.g. `"disabled"`, `"open"`) |
 | `set-style` | `target.style[prop] = val` — param: `"property:value"` |
 
 ### Focus & scroll
@@ -204,6 +208,12 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 |---------|--------|
 | `store` | `localStorage.setItem(key, val)` — param: `"key:value"` |
 | `restore` | `localStorage.getItem(param)` → set target `.value` or `.textContent` |
+
+### Templates
+
+| Handler | Effect |
+|---------|--------|
+| `clone-template` | Clone `<template>` matched by param selector and append to target. Auto-binds new elements. |
 
 ### Network
 
@@ -297,9 +307,10 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 ## JavaScript API
 
 ```js
-Stick.version          // "2.2.0"
+Stick.version          // "2.3.0"
 
 Stick.add(name, fn)    // register a handler — chainable
+Stick.remove(name)     // unregister a handler — chainable
 // fn signature: (el, param, event, target) => void | Promise<void>
 //   el     — trigger element (has data-stick)
 //   param  — string after second colon, {{tokens}} already resolved

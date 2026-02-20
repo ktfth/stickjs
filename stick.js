@@ -12,6 +12,8 @@
  *   data-stick-throttle="300"           throttle handler by N ms
  *   data-stick-confirm="Are you sure?"   confirmation dialog before handler
  *   data-stick-key="Enter"              only fire on matching KeyboardEvent.key (comma-separated)
+ *   data-stick-prevent                  always call event.preventDefault() before handler
+ *   data-stick-stop                     always call event.stopPropagation() before handler
  *   data-stick-passive                   add listener as passive (good for scroll/touch)
  *   data-stick-capture                   add listener in capture phase
  *   data-stick-method="POST"             HTTP method for fetch handler
@@ -26,6 +28,7 @@
  *   "prev"           el.previousElementSibling
  *   "parent"         el.parentElement
  *   "closest:sel"    el.closest(sel)
+ *   "self"           el itself (explicit)
  *
  * Param interpolation — use element properties inside param:
  *   {{value}}   el.value            (input, select, textarea)
@@ -47,6 +50,7 @@
  * API:
  *   Stick.version          semver string
  *   Stick.add(name, fn)    register handler (chainable)
+ *   Stick.remove(name)     unregister handler (chainable)
  *   Stick.handlers         read-only map of registered handler names → fns
  *   Stick.init(root?)      scan and bind [data-stick] elements (chainable)
  *   Stick.observe(root?)   auto-bind new elements via MutationObserver (chainable)
@@ -63,7 +67,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION  = '2.2.0';
+  const VERSION  = '2.3.0';
   const handlers = {};
 
   // ── helpers ────────────────────────────────────────────────────────
@@ -112,10 +116,11 @@
   // Resolve data-stick-target to an Element
   // Supports: "#sel" | "next" | "prev" | "parent" | "closest:sel"
   function resolveTarget(sel, el) {
-    if (!sel)                    return el;
-    if (sel === 'next')          return el.nextElementSibling;
-    if (sel === 'prev')          return el.previousElementSibling;
-    if (sel === 'parent')        return el.parentElement;
+    if (!sel)                       return el;
+    if (sel === 'self')             return el;
+    if (sel === 'next')             return el.nextElementSibling;
+    if (sel === 'prev')             return el.previousElementSibling;
+    if (sel === 'parent')           return el.parentElement;
     if (sel.startsWith('closest:')) return el.closest(sel.slice(8));
     return document.querySelector(sel);
   }
@@ -127,6 +132,11 @@
 
     add(name, fn) {
       handlers[name] = fn;
+      return this;
+    },
+
+    remove(name) {
+      delete handlers[name];
       return this;
     },
 
@@ -149,11 +159,13 @@
       if (el.hasAttribute('data-stick-bound')) return;
       el.setAttribute('data-stick-bound', '');
 
-      const once        = 'stickOnce'    in el.dataset;
-      const passive     = 'stickPassive' in el.dataset;
-      const capture     = 'stickCapture' in el.dataset;
-      const confirmMsg  = el.dataset.stickConfirm;
-      const keyFilter   = el.dataset.stickKey ? el.dataset.stickKey.split(',').map(k => k.trim()) : null;
+      const once          = 'stickOnce'    in el.dataset;
+      const passive       = 'stickPassive' in el.dataset;
+      const capture       = 'stickCapture' in el.dataset;
+      const alwaysPrevent = 'stickPrevent' in el.dataset;
+      const alwaysStop    = 'stickStop'    in el.dataset;
+      const confirmMsg    = el.dataset.stickConfirm;
+      const keyFilter     = el.dataset.stickKey ? el.dataset.stickKey.split(',').map(k => k.trim()) : null;
       const debounceMs  = parseInt(el.dataset.stickDebounce,  10) || 0;
       const throttleMs  = parseInt(el.dataset.stickThrottle,  10) || 0;
 
@@ -204,6 +216,8 @@
 
         let fn = (e) => {
           if (keyFilter && e.key !== undefined && !keyFilter.includes(e.key)) return;
+          if (alwaysPrevent) e.preventDefault();
+          if (alwaysStop)    e.stopPropagation();
           if (confirmMsg && !window.confirm(confirmMsg)) return;
           const resolved = interpolate(param, el);
           handlers[handler](el, resolved, e, target || el);
@@ -250,6 +264,7 @@
     .add('clear',        (el, p, e, t) => { t.textContent = ''; })
     .add('set-attr',     (el, p, e, t) => { const [a, ...v] = p.split(':'); t.setAttribute(a, v.join(':')); })
     .add('remove-attr',  (el, p, e, t) => { t.removeAttribute(p); })
+    .add('toggle-attr',  (el, p, e, t) => { t.hasAttribute(p) ? t.removeAttribute(p) : t.setAttribute(p, ''); })
     .add('set-style',    (el, p, e, t) => { const [prop, ...v] = p.split(':'); t.style[prop] = v.join(':'); })
     .add('focus',        (el, p, e, t) => { t.focus(); })
     .add('scroll-to',    (el, p, e, t) => { t.scrollIntoView({ behavior: 'smooth' }); })
@@ -292,6 +307,16 @@
     .add('wait', (el, p, e, t) => {
       const ms = parseInt(p, 10) || 0;
       return new Promise(resolve => setTimeout(resolve, ms));
+    })
+    // Template cloning — duplicate <template> content into target (no fetch needed)
+    .add('clone-template', (el, p, e, t) => {
+      const tpl = document.querySelector(p);
+      if (!tpl || tpl.tagName !== 'TEMPLATE') {
+        console.warn(`[Stick] clone-template: no <template> at "${p}"`);
+        return;
+      }
+      t.appendChild(tpl.content.cloneNode(true));
+      Stick.init(t);
     })
     // Debug
     .add('log',          (el, p)       => { console.log('[Stick]', p || el); })

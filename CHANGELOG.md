@@ -2,6 +2,17 @@
 
 All notable changes to Stick.js will be documented here.
 
+## [2.3.0] — 2026-02-20
+
+### Added (iter 14)
+- `toggle-attr` handler — toggle attribute presence (great for `open`, `disabled`, `aria-expanded`)
+- `clone-template` handler — clone `<template>` content into target; auto-binds new elements
+- `data-stick-prevent` modifier — always call `event.preventDefault()` (saves a stacked slot on forms)
+- `data-stick-stop` modifier — always call `event.stopPropagation()`
+- `"self"` target keyword — explicit self-reference in `data-stick-target`
+- `Stick.remove(name)` API — unregister a handler, chainable
+- 10 new browser tests
+
 ## [2.2.0] — 2026-02-20
 
 ### Added (iter 13)

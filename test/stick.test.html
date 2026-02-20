@@ -729,6 +729,103 @@ suite('Built-in: set-data', () => {
   });
 });
 
+suite('Built-in: toggle-attr', () => {
+  test('toggle-attr adds missing attribute', () => {
+    const div = el('<div></div>');
+    Stick.handlers['toggle-attr'](null, 'open', null, div);
+    assert(div.hasAttribute('open'), 'should add attribute when absent');
+  });
+
+  test('toggle-attr removes existing attribute', () => {
+    const div = el('<div open></div>');
+    Stick.handlers['toggle-attr'](null, 'open', null, div);
+    assert(!div.hasAttribute('open'), 'should remove attribute when present');
+  });
+});
+
+suite('Built-in: clone-template', () => {
+  test('clone-template appends cloned content to target', () => {
+    const tpl = document.createElement('template');
+    tpl.id = '_tpl-test';
+    tpl.innerHTML = '<li class="cloned">item</li>';
+    document.getElementById('fixture').appendChild(tpl);
+
+    const list = el('<ul></ul>');
+    document.getElementById('fixture').appendChild(list);
+
+    Stick.handlers['clone-template'](null, '#_tpl-test', null, list);
+    eq(list.querySelectorAll('.cloned').length, 1);
+
+    Stick.handlers['clone-template'](null, '#_tpl-test', null, list);
+    eq(list.querySelectorAll('.cloned').length, 2);
+  });
+
+  test('clone-template warns on missing template', () => {
+    const msgs = [];
+    const orig = console.warn;
+    console.warn = (...a) => msgs.push(a.join(' '));
+    Stick.handlers['clone-template'](null, '#nonexistent', null, document.body);
+    console.warn = orig;
+    assert(msgs.some(m => m.includes('clone-template')), 'should warn on missing template');
+  });
+});
+
+suite('data-stick-prevent / data-stick-stop modifiers', () => {
+  test('data-stick-prevent calls preventDefault', () => {
+    let prevented = false;
+    Stick.add('_noop', () => {});
+    const btn = el('<button data-stick="click:_noop:" data-stick-prevent></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    const ev = new Event('click', { cancelable: true });
+    Object.defineProperty(ev, 'preventDefault', { value: () => { prevented = true; } });
+    btn.dispatchEvent(ev);
+    assert(prevented, 'data-stick-prevent should call preventDefault');
+  });
+
+  test('data-stick-stop calls stopPropagation', () => {
+    let stopped = false;
+    Stick.add('_noop2', () => {});
+    const btn = el('<button data-stick="click:_noop2:" data-stick-stop></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    const ev = new Event('click', { bubbles: true });
+    Object.defineProperty(ev, 'stopPropagation', { value: () => { stopped = true; } });
+    btn.dispatchEvent(ev);
+    assert(stopped, 'data-stick-stop should call stopPropagation');
+  });
+});
+
+suite('Stick.remove() API', () => {
+  test('remove unregisters handler', () => {
+    Stick.add('_to-remove', () => {});
+    assert(typeof Stick.handlers['_to-remove'] === 'function', 'handler should be registered');
+    Stick.remove('_to-remove');
+    assert(Stick.handlers['_to-remove'] === undefined, 'handler should be gone after remove()');
+  });
+
+  test('remove is chainable', () => {
+    Stick.add('_chain-rm', () => {});
+    const result = Stick.remove('_chain-rm');
+    assert(result === Stick, 'remove() should return Stick for chaining');
+  });
+});
+
+suite('Target: "self" keyword', () => {
+  test('"self" resolves to the trigger element', () => {
+    let target;
+    Stick.add('_self-test', (el, p, e, t) => { target = t; });
+    const btn = el('<button data-stick="click:_self-test:" data-stick-target="self"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(target === btn, '"self" should resolve to the trigger element');
+  });
+});
+
 suite('data-stick-key modifier', () => {
   test('handler fires on matching key', () => {
     let fired = false;
