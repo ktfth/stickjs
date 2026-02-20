@@ -1269,6 +1269,101 @@ suite('Built-in: history-push', () => {
   });
 });
 
+suite('data-stick-delegate — event delegation', () => {
+  test('handler fires when child matches delegate selector', () => {
+    let firedEl;
+    Stick.add('_delegate-test', (el) => { firedEl = el; });
+    const list = document.createElement('ul');
+    list.dataset.stick = 'click:_delegate-test';
+    list.dataset.stickDelegate = 'li';
+    document.getElementById('fixture').appendChild(list);
+    list.removeAttribute('data-stick-bound');
+    Stick.bind(list);
+    const item = document.createElement('li');
+    list.appendChild(item);
+    item.dispatchEvent(new Event('click', { bubbles: true }));
+    assert(firedEl === item, 'handler el should be the matched <li>, not the container');
+  });
+
+  test('handler does NOT fire when event origin does not match', () => {
+    let fired = false;
+    Stick.add('_delegate-miss', () => { fired = true; });
+    const list = document.createElement('ul');
+    list.dataset.stick = 'click:_delegate-miss';
+    list.dataset.stickDelegate = 'li';
+    document.getElementById('fixture').appendChild(list);
+    list.removeAttribute('data-stick-bound');
+    Stick.bind(list);
+    // Dispatch directly on the <ul> — not a <li>
+    list.dispatchEvent(new Event('click', { bubbles: true }));
+    assert(!fired, 'handler should NOT fire when click origin is not a <li>');
+  });
+
+  test('delegation resolves {{data-*}} from matched child', () => {
+    let captured;
+    Stick.add('_delegate-param', (el, param) => { captured = param; });
+    const list = document.createElement('ul');
+    list.dataset.stick = 'click:_delegate-param:{{data-id}}';
+    list.dataset.stickDelegate = 'li';
+    document.getElementById('fixture').appendChild(list);
+    list.removeAttribute('data-stick-bound');
+    Stick.bind(list);
+    const item = document.createElement('li');
+    item.dataset.id = '99';
+    list.appendChild(item);
+    item.dispatchEvent(new Event('click', { bubbles: true }));
+    eq(captured, '99');
+  });
+
+  test('delegation with "parent" target resolves from matched child', () => {
+    let targetEl;
+    Stick.add('_delegate-tgt', (el, p, e, t) => { targetEl = t; });
+    const outer = document.createElement('div');
+    const list  = document.createElement('ul');
+    list.dataset.stick = 'click:_delegate-tgt';
+    list.dataset.stickTarget = 'parent';
+    list.dataset.stickDelegate = 'li';
+    outer.appendChild(list);
+    document.getElementById('fixture').appendChild(outer);
+    list.removeAttribute('data-stick-bound');
+    Stick.bind(list);
+    const item = document.createElement('li');
+    list.appendChild(item);
+    item.dispatchEvent(new Event('click', { bubbles: true }));
+    assert(targetEl === list, '"parent" of matched <li> should be the <ul>');
+  });
+});
+
+suite('Interpolation: {{url:key}}', () => {
+  test('{{url:key}} resolves URLSearchParams (smoke — key absent)', () => {
+    let captured;
+    Stick.add('_url-capture', (el, param) => { captured = param; });
+    const btn = el('<button data-stick="click:_url-capture:q={{url:q}}"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    // In the test runner URL there's likely no ?q=, so resolved value should be ''
+    assert(captured !== undefined, '{{url:key}} should not throw when key is absent');
+    assert(captured.startsWith('q='), 'param prefix should be preserved');
+  });
+});
+
+suite('Built-in: scroll-top', () => {
+  test('scroll-top is registered', () => {
+    assert(typeof Stick.handlers['scroll-top'] === 'function', 'scroll-top should be registered');
+  });
+
+  test('scroll-top calls window.scrollTo', () => {
+    const orig = window.scrollTo;
+    let called = false;
+    window.scrollTo = () => { called = true; };
+    Stick.handlers['scroll-top'](null, '', null, null);
+    window.scrollTo = orig;
+    assert(called, 'scroll-top should call window.scrollTo');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {

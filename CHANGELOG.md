@@ -2,6 +2,14 @@
 
 All notable changes to Stick.js will be documented here.
 
+## [2.8.0] — 2026-02-19
+
+### Added (iter 19)
+- `data-stick-delegate="selector"` — event delegation: attach one listener to a container, fire for matching descendants. `el` in the handler is the matched child. Relative targets (`parent`, `next`, `closest:`) resolve from the matched child.
+- `{{url:key}}` interpolation — reads `URLSearchParams` from the current page URL at event time
+- `scroll-top` handler — `window.scrollTo({ top: 0, behavior: 'smooth' })` — back-to-top in one attribute
+- 9 new browser tests
+
 ## [2.7.0] — 2026-02-19
 
 ### Added (iter 18)

@@ -16,6 +16,7 @@
  *   data-stick-stop                     always call event.stopPropagation() before handler
  *   data-stick-passive                   add listener as passive (good for scroll/touch)
  *   data-stick-capture                   add listener in capture phase
+ *   data-stick-delegate=".item"          event delegation — listen on el, fire for matching children
  *   data-stick-method="POST"             HTTP method for fetch handler
  *   data-stick-swap="beforeend"          fetch insertion mode (default: innerHTML)
  *   data-stick-loading="Loading…"        button label while fetch is in-flight
@@ -41,6 +42,7 @@
  *   {{index}}   el's index among parent's children
  *   {{length}}  el.children.length
  *   {{chars}}   el.value.length (or textContent.length)
+ *   {{url:key}} URLSearchParams value from current page URL (e.g. {{url:q}} → ?q=value)
  *   {{data-*}}  any data attribute, e.g. {{data-id}}
  *   {{attr}}    any attribute, e.g. {{href}}, {{src}}
  *
@@ -78,7 +80,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION     = '2.7.0';
+  const VERSION     = '2.8.0';
   const handlers    = {};
   const listenerMap = new WeakMap(); // el → [{event, fn, options}]
   let   _debug      = false;
@@ -120,6 +122,7 @@
       if (key === 'index')   return el.parentElement ? String([...el.parentElement.children].indexOf(el)) : '0';
       if (key === 'length')  return String(el.children?.length ?? 0);
       if (key === 'chars')   return String(el.value != null ? el.value.length : el.textContent.length);
+      if (key.startsWith('url:'))  return (typeof location !== 'undefined' ? new URLSearchParams(location.search).get(key.slice(4)) : null) ?? '';
       if (key.startsWith('data-')) return el.dataset[toCamel(key.slice(5))] ?? '';
       return el.getAttribute(key) ?? '';
     });
@@ -216,6 +219,7 @@
       const alwaysStop    = 'stickStop'    in el.dataset;
       const confirmMsg    = el.dataset.stickConfirm;
       const keyFilter     = el.dataset.stickKey ? el.dataset.stickKey.split(',').map(k => k.trim()) : null;
+      const delegateSel   = el.dataset.stickDelegate || null;
       const debounceMs  = parseInt(el.dataset.stickDebounce,  10) || 0;
       const throttleMs  = parseInt(el.dataset.stickThrottle,  10) || 0;
 
@@ -286,13 +290,22 @@
         }
 
         let fn = (e) => {
+          // Event delegation: only fire when event.target matches delegateSel
+          let activeEl = el;
+          if (delegateSel) {
+            const matched = e.target instanceof Element ? e.target.closest(delegateSel) : null;
+            if (!matched || !el.contains(matched)) return;
+            activeEl = matched;
+          }
           if (keyFilter && e.key !== undefined && !keyFilter.includes(e.key)) return;
           if (alwaysPrevent) e.preventDefault();
           if (alwaysStop)    e.stopPropagation();
           if (confirmMsg && !window.confirm(confirmMsg)) return;
-          const resolved = interpolate(param, el);
-          if (_debug) console.log(`[Stick:fire] ${event}:${handler}`, el, 'param=', resolved, 'targets=', targets);
-          targets.forEach(t => handlers[handler](el, resolved, e, t));
+          const resolved = interpolate(param, activeEl);
+          // With delegation, resolve targets fresh from the matched child element
+          const liveTargets = delegateSel ? resolveTargets(targetSel, activeEl) : targets;
+          if (_debug) console.log(`[Stick:fire] ${event}:${handler}`, activeEl, 'param=', resolved, 'targets=', liveTargets);
+          liveTargets.forEach(t => handlers[handler](activeEl, resolved, e, t));
         };
 
         if (debounceMs > 0) fn = debounce(fn, debounceMs);
@@ -375,6 +388,7 @@
       if (t.matches?.('input,select,textarea')) t.value = String((parseFloat(t.value) || 0) - step);
       else t.textContent = String((parseFloat(t.textContent) || 0) - step);
     })
+    .add('scroll-top',   ()            => { window.scrollTo({ top: 0, behavior: 'smooth' }); })
     .add('reload',       ()            => { window.location.reload(); })
     .add('print',        ()            => { window.print(); })
     // Native <dialog>

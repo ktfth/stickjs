@@ -3,6 +3,12 @@
  * https://github.com/kaiquekandykoga/Stickjs
  */
 
+/**
+ * Stick.js 2.8.0
+ *
+ * New in 2.8: data-stick-delegate, {{url:key}} interpolation, scroll-top handler
+ */
+
 /** Synthetic event passed for the "ready", "watch", and "intersect" events */
 export type StickSyntheticEvent =
   | { type: 'ready' }

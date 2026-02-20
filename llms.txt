@@ -19,6 +19,7 @@ Annotate any HTML element with `data-stick="event:handler:param"` to attach beha
 ```
 data-stick="event:handler:param"  (trailing colon optional when param is empty — "click:toggle" works)
 data-stick="event:handler"        — shorthand, same as above
+data-stick-delegate=".sel"        — event delegation: listen on el, fire only for matching descendants
 data-stick-target="selector"       — apply to another element
 data-stick-2="event:handler:param" — stack a second behavior (up to data-stick-5)
 data-stick-target-2="#other"       — per-slot target for data-stick-2 (also -3, -4, -5)
@@ -63,6 +64,7 @@ data-stick-error="#error-el"       — element to show fetch errors in
 {{index}}    el's position among parent.children (0-based)
 {{length}}   el.children.length
 {{chars}}    el.value.length (or textContent.length) — for character counters
+{{url:key}}  URLSearchParams value from current page URL (e.g. {{url:q}} for ?q=)
 {{data-foo}} el.dataset.foo
 {{href}}     el.getAttribute("href") — any attribute name works
 ```
@@ -95,6 +97,7 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | back           | window.history.back()                                |
 | forward        | window.history.forward()                             |
 | history-push   | window.history.pushState({}, '', param) — update URL without reload |
+| scroll-top     | window.scrollTo({ top: 0, behavior: 'smooth' }) — back-to-top       |
 | select         | target.select() — select all text in input/textarea  |
 | show-modal     | target.showModal() — native &lt;dialog&gt;                  |
 | close-modal    | target.close(param?) — native &lt;dialog&gt;               |
@@ -133,7 +136,7 @@ intersect   — IntersectionObserver; fires when element enters viewport
 ## JavaScript API
 
 ```js
-Stick.version              // "2.7.0"
+Stick.version              // "2.8.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.remove(name)         // unregister handler
 Stick.use(plugin)          // register plugin: fn(stick) | { install } | { name: fn, … }
@@ -200,6 +203,10 @@ When generating HTML with Stick.js, map user intent to attributes:
 | "select all text on focus" | `data-stick="focus:select" data-stick-target="self"` |
 | "react to data-attribute changes" | `data-stick="watch:set-text:{{data-count}}" data-stick-target="#display"` |
 | "toggle without trailing colon" | `data-stick="click:toggle" data-stick-target="#panel"` |
+| "dynamic list — delete item" | `data-stick="click:remove" data-stick-target="parent" data-stick-delegate=".item"` |
+| "back to top button" | `data-stick="click:scroll-top"` |
+| "pre-fill input from URL param" | `data-stick="ready:set-value:{{url:q}}" data-stick-target="self"` |
+| "remove item by id (delegation)" | `data-stick="click:fetch:/api/item/{{data-id}}" data-stick-method="DELETE" data-stick-delegate="[data-id]" data-stick-target="parent"` |
 
 ## Install
 

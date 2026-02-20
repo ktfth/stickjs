@@ -55,6 +55,7 @@ data-stick="event:handler:param"
 | `data-stick-stop` | Always call `event.stopPropagation()` before handler |
 | `data-stick-passive` | Add event listener as passive (use for `scroll`/`touchmove`) |
 | `data-stick-capture` | Add event listener in capture phase |
+| `data-stick-delegate=".item"` | Event delegation — listen on `el`, fire only for matching descendant elements. Handler receives the matched child as `el`. |
 | `data-stick-method="POST"` | HTTP method for `fetch` handler |
 | `data-stick-swap="beforeend"` | Fetch insertion mode (default: `innerHTML`) |
 | `data-stick-loading="Loading…"` | Button label while fetch is in-flight |
@@ -92,6 +93,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | `{{length}}` | `el.children.length` |
 | `{{chars}}` | `el.value.length` or `textContent.length` — character count |
 | `{{data-foo}}` | `el.dataset.foo` |
+| `{{url:key}}` | `URLSearchParams` value from the current page URL (e.g. `{{url:q}}` → `?q=value`) |
 | `{{href}}`, `{{src}}`, etc. | Any attribute via `el.getAttribute(name)` |
 
 ### Synthetic events
@@ -158,6 +160,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | `back` | `window.history.back()` |
 | `forward` | `window.history.forward()` |
 | `history-push` | `window.history.pushState({}, '', param)` — update URL without reload |
+| `scroll-top` | `window.scrollTo({ top: 0, behavior: 'smooth' })` — back-to-top |
 | `reload` | `window.location.reload()` |
 | `print` | `window.print()` |
 
@@ -331,6 +334,18 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 <!-- Animate on click -->
 <button data-stick="click:animate:bounce" data-stick-target="#icon">Bounce</button>
 <span id="icon">🎉</span>
+
+<!-- Event delegation — single listener handles dynamic list items -->
+<ul data-stick="click:remove" data-stick-target="parent" data-stick-delegate=".item">
+  <li class="item">Task A <button>×</button></li>
+  <li class="item">Task B <button>×</button></li>
+</ul>
+
+<!-- Back to top -->
+<button data-stick="click:scroll-top">Back to top</button>
+
+<!-- Pre-fill search from URL ?q= param -->
+<input data-stick="ready:set-value:{{url:q}}" data-stick-target="self">
 ```
 
 ---
@@ -338,7 +353,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 ## JavaScript API
 
 ```js
-Stick.version          // "2.7.0"
+Stick.version          // "2.8.0"
 
 Stick.add(name, fn)    // register a handler — chainable
 Stick.remove(name)     // unregister a handler — chainable
