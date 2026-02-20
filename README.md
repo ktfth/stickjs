@@ -1,14 +1,22 @@
 # Stick.js
 
-Declarative behavior for HTML elements. Zero dependencies, ~180 lines of vanilla JS.
+**Declarative behavior for HTML elements.** Zero dependencies, ~220 lines of vanilla JS.
 
 Drop in one `<script>` and annotate your HTML — no JavaScript glue required for the most common UI interactions.
 
+```html
+<script src="stick.js"></script>
+
+<button data-stick="click:toggle" data-stick-target="#menu">Menu</button>
+<input  data-stick="input:fetch:/api/search?q={{value}}"
+        data-stick-target="#results" data-stick-debounce="300">
+```
+
+---
+
 ## Install
 
-
-
-**Script tag:**
+**Script tag** (put before your custom-handler `<script>`):
 ```html
 <script src="stick.js"></script>
 ```
@@ -18,207 +26,293 @@ Drop in one `<script>` and annotate your HTML — no JavaScript glue required fo
 npm install stickjs
 ```
 
+**ESM / CommonJS:**
+```js
+import Stick from 'stickjs';
+const Stick = require('stickjs');
+```
+
+---
+
 ## Syntax
 
 ```
 data-stick="event:handler:param"
-data-stick-target="#selector"        apply handler to another element
-data-stick-2="event:handler:param"   stack behaviors (up to data-stick-5)
-data-stick-once                      remove listener after first run
-data-stick-debounce="300"            debounce handler by N milliseconds
-data-stick-confirm="Are you sure?"   confirmation dialog before handler runs
-data-stick-method="POST"             HTTP method for fetch handler
-data-stick-swap="beforeend"          fetch insertion mode (default: innerHTML)
-data-stick-loading="Loading…"        button label while fetch is in-flight
 ```
 
-**Synthetic events:**
+| Attribute | Purpose |
+|-----------|---------|
+| `data-stick="event:handler:param"` | Primary behavior |
+| `data-stick-2="event:handler:param"` | Stack a 2nd behavior (up to `data-stick-5`) |
+| `data-stick-target="#sel"` | Apply handler to another element |
+| `data-stick-target-2="#other"` | Per-slot target for `data-stick-2` (also `-3`, `-4`, `-5`) |
+| `data-stick-once` | Remove listener after first fire |
+| `data-stick-debounce="300"` | Debounce handler by N ms |
+| `data-stick-throttle="300"` | Throttle handler by N ms |
+| `data-stick-confirm="message"` | `window.confirm()` gate before handler |
+| `data-stick-method="POST"` | HTTP method for `fetch` handler |
+| `data-stick-swap="beforeend"` | Fetch insertion mode (default: `innerHTML`) |
+| `data-stick-loading="Loading…"` | Button label while fetch is in-flight |
+| `data-stick-headers='{"Authorization":"Bearer TOKEN"}'` | Fetch headers (JSON string) |
+| `data-stick-json='{"key":"{{value}}"}'` | JSON body for fetch POST (auto-sets Content-Type) |
+| `data-stick-error="#el"` | Element to display fetch errors |
 
-| Event       | Trigger                                         |
-|-------------|-------------------------------------------------|
-| `intersect` | Element enters the viewport (IntersectionObserver) |
+### Target selectors
 
-## Param interpolation
+`data-stick-target` accepts:
 
-Use `{{token}}` inside any param to inject live element properties at event time:
+| Value | Resolves to |
+|-------|------------|
+| `"#id"` or any CSS selector | `document.querySelector(sel)` |
+| `"next"` | `el.nextElementSibling` |
+| `"prev"` | `el.previousElementSibling` |
+| `"parent"` | `el.parentElement` |
+| `"closest:form"` | `el.closest("form")` |
+
+### Param interpolation
+
+Tokens in `param` are resolved at event time from the **trigger element**:
 
 | Token | Value |
 |-------|-------|
-| `{{value}}` | `el.value` — input, select, textarea |
+| `{{value}}` | `el.value` |
 | `{{text}}` | `el.textContent` |
 | `{{id}}` | `el.id` |
 | `{{name}}` | `el.name` |
 | `{{checked}}` | `"true"` or `"false"` |
 | `{{data-foo}}` | `el.dataset.foo` |
 
-```html
-<!-- Search as you type -->
-<input data-stick="input:fetch:/api/search?q={{value}}"
-       data-stick-target="#results"
-       data-stick-debounce="300">
+### Synthetic events
 
-<!-- Dispatch event with dynamic ID -->
-<li data-stick="click:dispatch:item-selected" data-id="42">Item</li>
-<!-- elsewhere: el.addEventListener('item-selected', e => console.log(e.detail.source.dataset.id)) -->
+| Event | Trigger |
+|-------|---------|
+| `intersect` | Element enters the viewport (IntersectionObserver) |
 
-<!-- Store input value to localStorage -->
-<input data-stick="change:store:my-setting:{{value}}">
-```
-
-## Quick examples
-
-```html
-<!-- Toggle panel -->
-<button data-stick="click:toggle" data-stick-target="#panel">Toggle</button>
-<div id="panel" hidden>…</div>
-
-<!-- Toggle class on another element -->
-<button data-stick="click:toggle-class:open" data-stick-target="#menu">Menu</button>
-
-<!-- Copy to clipboard -->
-<button data-stick="click:copy:https://example.com">Copy link</button>
-
-<!-- Smooth scroll -->
-<button data-stick="click:scroll-to" data-stick-target="#pricing">See pricing</button>
-
-<!-- Fetch and inject HTML -->
-<button data-stick="click:fetch:/api/users"
-        data-stick-target="#list"
-        data-stick-loading="Loading…">Load users</button>
-
-<!-- Fetch + append (not replace) -->
-<button data-stick="click:fetch:/api/more"
-        data-stick-target="#list"
-        data-stick-swap="beforeend">Load more</button>
-
-<!-- Debounce a search input -->
-<input data-stick="input:fetch:/api/search?q="
-       data-stick-target="#results"
-       data-stick-debounce="300">
-
-<!-- Confirm before destructive action -->
-<button data-stick="click:fetch:/api/delete/42"
-        data-stick-method="DELETE"
-        data-stick-target="#item-42"
-        data-stick-confirm="Delete this item?">Delete</button>
-
-<!-- Lazy-load when element enters viewport -->
-<div data-stick="intersect:fetch:/api/widget"
-     data-stick-once>Loading…</div>
-
-<!-- Run only once -->
-<button data-stick="click:show" data-stick-target="#tip" data-stick-once>Hint</button>
-
-<!-- Stack: prevent default + add-class + fetch -->
-<a href="/page"
-   data-stick="click:prevent:"
-   data-stick-2="click:add-class:loading"
-   data-stick-3="click:fetch:/page"
-   data-stick-target="#content">Load</a>
-
-<!-- Set an attribute -->
-<button data-stick="click:set-attr:aria-expanded:true" data-stick-target="#section">Expand</button>
-
-<!-- Navigate -->
-<button data-stick="click:navigate:/dashboard">Go to dashboard</button>
-```
+---
 
 ## Built-in handlers
 
-| Handler        | What it does                                              |
-|----------------|-----------------------------------------------------------|
-| `show`         | Remove `hidden` from target                               |
-| `hide`         | Add `hidden` to target                                    |
-| `toggle`       | Toggle `hidden` on target                                 |
-| `add-class`    | `target.classList.add(param)`                             |
-| `remove-class` | `target.classList.remove(param)`                          |
-| `toggle-class` | `target.classList.toggle(param)`                          |
-| `set-text`     | `target.textContent = param`                              |
-| `set-html`     | `target.innerHTML = param`                                |
-| `set-value`    | `target.value = param`                                    |
-| `clear`        | Clear target text content                                 |
-| `set-attr`     | Set attribute: param = `"name:value"`                     |
-| `remove-attr`  | Remove attribute from target                              |
-| `focus`        | `target.focus()`                                          |
-| `scroll-to`    | Smooth scroll to target                                   |
-| `copy`         | Copy `param` (or element text) to clipboard               |
-| `navigate`     | `window.location.href = param`                            |
-| `submit`       | Submit target form (or closest form)                      |
-| `reset`        | Reset target form (or closest form)                       |
-| `prevent`      | `event.preventDefault()`                                 |
-| `stop`         | `event.stopPropagation()`                                 |
-| `log`          | `console.log(param)`                                      |
-| `alert`        | `window.alert(param)`                                     |
-| `dispatch`     | Dispatch a CustomEvent(param) on target, bubbling         |
-| `store`        | `localStorage.setItem(key, value)` — param: `"key:value"` |
-| `restore`      | `localStorage.getItem(param)` → set target value/text     |
-| `fetch`        | Fetch URL, inject response into target (swap, method, form data) |
+### Visibility
 
-## UMD / ESM
+| Handler | Effect |
+|---------|--------|
+| `show` | `target.hidden = false` |
+| `hide` | `target.hidden = true` |
+| `toggle` | Toggle `target.hidden` |
 
-Works in all environments without a build step:
+### CSS classes
+
+| Handler | Effect |
+|---------|--------|
+| `add-class` | `target.classList.add(param)` |
+| `remove-class` | `target.classList.remove(param)` |
+| `toggle-class` | `target.classList.toggle(param)` |
+
+### Content
+
+| Handler | Effect |
+|---------|--------|
+| `set-text` | `target.textContent = param` |
+| `set-html` | `target.innerHTML = param` |
+| `set-value` | `target.value = param` |
+| `clear` | `target.textContent = ""` |
+
+### Attributes & styles
+
+| Handler | Effect |
+|---------|--------|
+| `set-attr` | `target.setAttribute(name, val)` — param: `"name:value"` |
+| `remove-attr` | `target.removeAttribute(param)` |
+| `set-style` | `target.style[prop] = val` — param: `"property:value"` |
+
+### Focus & scroll
+
+| Handler | Effect |
+|---------|--------|
+| `focus` | `target.focus()` |
+| `scroll-to` | `target.scrollIntoView({ behavior: 'smooth' })` |
+
+### Clipboard & navigation
+
+| Handler | Effect |
+|---------|--------|
+| `copy` | `navigator.clipboard.writeText(param \|\| el.textContent)` |
+| `navigate` | `window.location.href = param` |
+| `reload` | `window.location.reload()` |
+| `print` | `window.print()` |
+
+### Forms
+
+| Handler | Effect |
+|---------|--------|
+| `submit` | Submit closest `<form>` |
+| `reset` | Reset closest `<form>` |
+
+### Events
+
+| Handler | Effect |
+|---------|--------|
+| `prevent` | `event.preventDefault()` |
+| `stop` | `event.stopPropagation()` |
+| `dispatch` / `emit` | `target.dispatchEvent(new CustomEvent(param, { bubbles: true, detail: { source: el } }))` |
+
+### DOM
+
+| Handler | Effect |
+|---------|--------|
+| `remove` | `target.remove()` |
+| `disable` | `target.disabled = true` |
+| `enable` | `target.disabled = false` |
+
+### Storage
+
+| Handler | Effect |
+|---------|--------|
+| `store` | `localStorage.setItem(key, val)` — param: `"key:value"` |
+| `restore` | `localStorage.getItem(param)` → set target `.value` or `.textContent` |
+
+### Network
+
+| Handler | Notes |
+|---------|-------|
+| `fetch` | Fetch `param` URL, inject response HTML into `target`. Supports `data-stick-method`, `data-stick-swap`, `data-stick-loading`, `data-stick-headers`, `data-stick-json`, `data-stick-error`. |
+
+### Debug
+
+| Handler | Effect |
+|---------|--------|
+| `log` | `console.log('[Stick]', param)` |
+| `alert` | `window.alert(param)` |
+
+---
+
+## Examples
 
 ```html
-<!-- Script tag -->
-<script src="stick.js"></script>
+<!-- Toggle menu open/closed -->
+<button data-stick="click:toggle-class:open" data-stick-target="#menu">Menu</button>
+
+<!-- Show panel on click, only once -->
+<button data-stick="click:show" data-stick-target="#welcome" data-stick-once>
+  Show welcome
+</button>
+
+<!-- Search with debounce -->
+<input data-stick="input:fetch:/api/search?q={{value}}"
+       data-stick-target="#results"
+       data-stick-debounce="300"
+       placeholder="Search…">
+
+<!-- Fetch + append (load more) -->
+<button data-stick="click:fetch:/api/posts?page={{data-page}}"
+        data-stick-target="#list"
+        data-stick-swap="beforeend"
+        data-stick-loading="Loading…"
+        data-page="2">Load more</button>
+
+<!-- Confirm before destructive action -->
+<button data-stick="click:fetch:/api/item/42"
+        data-stick-method="DELETE"
+        data-stick-target="parent"
+        data-stick-confirm="Delete this item?">Delete</button>
+
+<!-- POST JSON -->
+<button data-stick="click:fetch:/api/users"
+        data-stick-method="POST"
+        data-stick-json='{"name":"{{value}}"}'
+        data-stick-target="#result">Create user</button>
+
+<!-- Lazy-load on scroll into view -->
+<section data-stick="intersect:fetch:/api/widget"
+         data-stick-target="#widget-output"
+         data-stick-once>Loading widget…</section>
+
+<!-- Stack behaviors with different targets -->
+<button
+  data-stick="click:add-class:loading"   data-stick-target="#submit-btn"
+  data-stick-2="click:show"              data-stick-target-2="#spinner"
+  data-stick-3="click:fetch:/api/save"   data-stick-target-3="#response">
+  Save
+</button>
+
+<!-- Dispatch event for other components to react -->
+<li data-stick="click:emit:item-selected" data-id="42">Item 42</li>
+
+<!-- Navigate to sibling (no ID needed) -->
+<button data-stick="click:toggle" data-stick-target="next">Toggle next</button>
+<div>This toggles</div>
 ```
+
+---
+
+## JavaScript API
 
 ```js
-// CommonJS
-const Stick = require('stickjs');
+Stick.version          // "2.0.0"
 
-// ESM (bundler / Deno)
-import Stick from 'stickjs';
+Stick.add(name, fn)    // register a handler — chainable
+// fn signature: (el, param, event, target) => void | Promise<void>
+//   el     — trigger element (has data-stick)
+//   param  — string after second colon, {{tokens}} already resolved
+//   event  — DOM Event or synthetic { type: 'intersect', entry }
+//   target — resolved data-stick-target element, or el
+
+Stick.handlers         // frozen snapshot: { name: fn, … }
+
+Stick.init(root?)      // scan and bind [data-stick] under root — chainable
+                       // default: document
+
+Stick.observe(root?)   // MutationObserver: auto-bind new [data-stick] elements
+                       // called automatically on load; default: document.body
+
+Stick.parse(value)     // parse "event:handler:param" → { event, handler, param } | null
+
+Stick.bind(el)         // bind a single element
 ```
 
-## TypeScript
+### Rebinding
 
-Full types included (`stick.d.ts`):
-
-```ts
-import Stick, { StickHandler } from 'stickjs';
-
-const myHandler: StickHandler = (el, param, event, target) => { … };
-Stick.add('my-handler', myHandler);
-```
-
-## Register custom handlers
+Elements are marked `data-stick-bound` after binding to prevent double-bind. Remove it to force rebind:
 
 ```js
-Stick.add('name', (el, param, event, target) => {
-  // el     — element with data-stick (the trigger)
-  // param  — string after the second colon (may contain colons)
-  // event  — original DOM Event (or synthetic {type} for intersect)
-  // target — resolved target (data-stick-target or el itself)
-});
+el.removeAttribute('data-stick-bound');
+Stick.bind(el);
 ```
 
-## API
+### Script placement
 
-| Method | Description |
-|--------|-------------|
-| `Stick.add(name, fn)` | Register a handler. Chainable. |
-| `Stick.init(root?)` | Scan and bind `[data-stick]` (default: `document`). Chainable. |
-| `Stick.observe(root?)` | Watch DOM for new `[data-stick]` elements. Chainable. |
-| `Stick.parse(value)` | Parse a data-stick string → `{ event, handler, param }` or `null`. |
+```html
+<script src="stick.js"></script>      ← here
+<script>
+  Stick.add('my-handler', fn);        ← register before DOMContentLoaded fires
+</script>
+<!-- data-stick elements anywhere in body -->
+```
 
-`Stick.init()` and `Stick.observe(document.body)` are called automatically on load.
+`stick.js` queues `Stick.init()` on `DOMContentLoaded`, so any `Stick.add()` calls in subsequent `<script>` tags are picked up automatically.
 
-## LLM-friendly mapping
+---
 
-| Intent (plain text) | HTML |
-|---------------------|------|
-| "on click, hide the sidebar" | `data-stick="click:hide" data-stick-target="#sidebar"` |
-| "on click, load /api/data into #output" | `data-stick="click:fetch:/api/data" data-stick-target="#output"` |
-| "on input, search after 300ms" | `data-stick="input:fetch:/api/search?q=" data-stick-debounce="300"` |
-| "on click, ask confirmation then delete" | `data-stick="click:fetch:/api/del/1" data-stick-method="DELETE" data-stick-confirm="Sure?"` |
-| "when visible, load widget" | `data-stick="intersect:fetch:/widget" data-stick-once` |
-| "on click, append more items" | `data-stick="click:fetch:/api/more" data-stick-swap="beforeend"` |
-| "on click, copy this URL" | `data-stick="click:copy:https://example.com"` |
+## Testing
 
-Custom handler: `Stick.add('name', (el, param, e, target) => { … })`
+Open `test/stick.test.html` in a browser. Covers 55+ assertions across all handlers, modifiers, and edge cases.
 
-No build step. No configuration. No dependencies.
+---
+
+## LLM-friendly
+
+See `llms.txt` for a machine-readable reference optimised for LLM context windows.
+
+| Intent | HTML |
+|--------|------|
+| "toggle sidebar on click" | `data-stick="click:toggle" data-stick-target="#sidebar"` |
+| "search as you type, wait 300ms" | `data-stick="input:fetch:/api/search?q={{value}}" data-stick-debounce="300" data-stick-target="#results"` |
+| "confirm before delete" | `data-stick="click:fetch:/api/items/1" data-stick-method="DELETE" data-stick-confirm="Delete?" data-stick-target="parent"` |
+| "lazy-load when visible" | `data-stick="intersect:fetch:/api/widget" data-stick-once data-stick-target="#out"` |
+| "copy link on click" | `data-stick="click:copy:https://example.com"` |
+| "two behaviors, two targets" | `data-stick="click:show" data-stick-target="#modal" data-stick-2="click:add-class:open" data-stick-target-2="#overlay"` |
+
+---
 
 ## License
 

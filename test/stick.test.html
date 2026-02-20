@@ -39,12 +39,21 @@ function suite(name, fn) {
 }
 
 function test(name, fn) {
+  const result = { name, pass: true, async: false };
   try {
-    fn();
-    currentSuite.tests.push({ name, pass: true });
+    const ret = fn();
+    if (ret && typeof ret.then === 'function') {
+      result.async = true;
+      result.promise = ret.then(
+        (err) => { if (err instanceof Error) { result.pass = false; result.err = err.message; } },
+        (err) => { result.pass = false; result.err = err?.message || String(err); }
+      );
+    }
   } catch (err) {
-    currentSuite.tests.push({ name, pass: false, err: err.message });
+    result.pass = false;
+    result.err = err.message;
   }
+  currentSuite.tests.push(result);
 }
 
 function assert(condition, msg = 'assertion failed') {
@@ -425,30 +434,243 @@ suite('Stick.version', () => {
   });
 });
 
-// ── render results ─────────────────────────────────────────────────
-
-let total = 0, passed = 0;
-const container = document.getElementById('suites');
-
-results.forEach(({ name, tests }) => {
-  const div = document.createElement('div');
-  div.className = 'suite';
-  div.innerHTML = `<h2>${name}</h2>`;
-  tests.forEach(({ name: tname, pass, err }) => {
-    total++;
-    if (pass) passed++;
-    const r = document.createElement('div');
-    r.className = `result ${pass ? 'pass' : 'fail'}`;
-    r.innerHTML = `<span class="icon">${pass ? '✓' : '✗'}</span> ${tname}${err ? ` — <em>${err}</em>` : ''}`;
-    div.appendChild(r);
+suite('Built-in: focus / scroll-to', () => {
+  test('focus calls .focus() on target', () => {
+    const t = el('<input>');
+    document.getElementById('fixture').appendChild(t);
+    let called = false;
+    const orig = t.focus.bind(t);
+    t.focus = () => { called = true; orig(); };
+    Stick.handlers['focus'](null, '', null, t);
+    assert(called, 'focus() should be called on target');
   });
-  container.appendChild(div);
+
+  test('scroll-to calls scrollIntoView on target', () => {
+    const t = el('<div></div>');
+    let called = false;
+    t.scrollIntoView = () => { called = true; };
+    Stick.handlers['scroll-to'](null, '', null, t);
+    assert(called, 'scrollIntoView should be called');
+  });
 });
 
-const summary = document.getElementById('summary');
-summary.textContent = `${passed}/${total} tests passed`;
-summary.className = passed === total ? 'all-pass' : 'has-fail';
-console.log(`[Stick tests] ${passed}/${total} passed`);
+suite('Built-in: prevent / stop', () => {
+  test('prevent calls event.preventDefault()', () => {
+    let called = false;
+    const fakeEvent = { preventDefault: () => { called = true; }, stopPropagation: () => {} };
+    Stick.handlers['prevent'](null, '', fakeEvent, null);
+    assert(called, 'preventDefault should be called');
+  });
+
+  test('stop calls event.stopPropagation()', () => {
+    let called = false;
+    const fakeEvent = { preventDefault: () => {}, stopPropagation: () => { called = true; } };
+    Stick.handlers['stop'](null, '', fakeEvent, null);
+    assert(called, 'stopPropagation should be called');
+  });
+});
+
+suite('Built-in: log', () => {
+  test('log calls console.log with param', () => {
+    const orig = console.log;
+    let logged = null;
+    console.log = (...args) => { logged = args; };
+    Stick.handlers['log'](null, 'test-message', null, null);
+    console.log = orig;
+    assert(logged !== null, 'console.log should be called');
+    assert(logged.includes('test-message'), 'should log the param');
+  });
+});
+
+suite('Built-in: DOM mutations', () => {
+  test('disable sets disabled on form element', () => {
+    const t = el('<input>');
+    Stick.handlers['disable'](null, '', null, t);
+    assert(t.disabled, 'input should be disabled');
+  });
+
+  test('enable clears disabled on form element', () => {
+    const t = el('<input disabled>');
+    Stick.handlers['enable'](null, '', null, t);
+    assert(!t.disabled, 'input should be enabled');
+  });
+
+  test('remove detaches element from DOM', () => {
+    const parent = document.createElement('div');
+    const child  = document.createElement('span');
+    parent.appendChild(child);
+    document.getElementById('fixture').appendChild(parent);
+    Stick.handlers['remove'](null, '', null, child);
+    assert(!parent.contains(child), 'element should be removed');
+  });
+});
+
+suite('Built-in: navigate (smoke)', () => {
+  test('navigate handler exists and is a function', () => {
+    assert(typeof Stick.handlers['navigate'] === 'function');
+  });
+});
+
+suite('Built-in: submit / reset', () => {
+  test('submit calls submit() on closest form', () => {
+    let submitted = false;
+    const form = el('<form></form>');
+    const btn  = el('<button></button>');
+    form.submit = () => { submitted = true; };
+    form.appendChild(btn);
+    document.getElementById('fixture').appendChild(form);
+    Stick.handlers['submit'](btn, '', null, btn);
+    assert(submitted, 'form.submit() should be called');
+  });
+
+  test('reset calls reset() on closest form', () => {
+    let reset = false;
+    const form = el('<form></form>');
+    const inp  = el('<input value="hello">');
+    form.reset = () => { reset = true; };
+    form.appendChild(inp);
+    document.getElementById('fixture').appendChild(form);
+    Stick.handlers['reset'](inp, '', null, inp);
+    assert(reset, 'form.reset() should be called');
+  });
+});
+
+suite('Built-in: set-attr / remove-attr', () => {
+  test('set-attr handles value with colon (URL)', () => {
+    const t = el('<a></a>');
+    Stick.handlers['set-attr'](null, 'href:https://example.com', null, t);
+    eq(t.getAttribute('href'), 'https://example.com');
+  });
+
+  test('set-attr sets aria attribute', () => {
+    const t = el('<div></div>');
+    Stick.handlers['set-attr'](null, 'aria-expanded:true', null, t);
+    eq(t.getAttribute('aria-expanded'), 'true');
+  });
+});
+
+suite('Built-in: clear / set-html', () => {
+  test('clear removes all text including nested', () => {
+    const t = el('<div>Hello <b>world</b></div>');
+    Stick.handlers['clear'](null, '', null, t);
+    eq(t.textContent, '');
+  });
+
+  test('set-html replaces innerHTML', () => {
+    const t = el('<div>old</div>');
+    Stick.handlers['set-html'](null, '<em>new</em>', null, t);
+    eq(t.innerHTML, '<em>new</em>');
+  });
+});
+
+suite('data-stick-debounce (async)', () => {
+  test('debounced handler fires after delay', (done) => {
+    // This test uses a manual async pattern
+    let count = 0;
+    Stick.add('_debounced', () => { count++; });
+    const btn = el('<button data-stick="click:_debounced:" data-stick-debounce="50"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    btn.dispatchEvent(new Event('click'));
+    btn.dispatchEvent(new Event('click'));
+    // All 3 clicks should coalesce to 1 after 50ms
+    return new Promise(resolve => {
+      setTimeout(() => {
+        try { eq(count, 1); resolve(); }
+        catch(e) { resolve(e); }
+      }, 100);
+    });
+  });
+});
+
+suite('Stick.observe() — MutationObserver', () => {
+  test('auto-binds element added to observed root', (done) => {
+    let fired = false;
+    Stick.add('_obs-test', () => { fired = true; });
+    const container = document.createElement('div');
+    document.getElementById('fixture').appendChild(container);
+    Stick.observe(container);
+    const btn = document.createElement('button');
+    btn.dataset.stick = 'click:_obs-test:';
+    container.appendChild(btn);
+    // Wait for MutationObserver (microtask)
+    return new Promise(resolve => {
+      setTimeout(() => {
+        btn.dispatchEvent(new Event('click'));
+        try { assert(fired, 'handler should fire after auto-bind'); resolve(); }
+        catch(e) { resolve(e); }
+      }, 0);
+    });
+  });
+});
+
+suite('data-stick-confirm', () => {
+  test('confirm=false prevents handler from running', () => {
+    let ran = false;
+    Stick.add('_confirm-test', () => { ran = true; });
+    const orig = window.confirm;
+    window.confirm = () => false; // user cancels
+    const btn = el('<button data-stick="click:_confirm-test:" data-stick-confirm="Sure?"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    window.confirm = orig;
+    assert(!ran, 'handler should NOT run when confirm returns false');
+  });
+
+  test('confirm=true allows handler to run', () => {
+    let ran = false;
+    Stick.add('_confirm-yes', () => { ran = true; });
+    const orig = window.confirm;
+    window.confirm = () => true; // user confirms
+    const btn = el('<button data-stick="click:_confirm-yes:" data-stick-confirm="Sure?"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    window.confirm = orig;
+    assert(ran, 'handler should run when confirm returns true');
+  });
+});
+
+// ── render results ─────────────────────────────────────────────────
+
+function render() {
+  let total = 0, passed = 0;
+  const container = document.getElementById('suites');
+  container.innerHTML = '';
+
+  results.forEach(({ name, tests }) => {
+    const div = document.createElement('div');
+    div.className = 'suite';
+    div.innerHTML = `<h2>${name}</h2>`;
+    tests.forEach(({ name: tname, pass, err }) => {
+      total++;
+      if (pass) passed++;
+      const r = document.createElement('div');
+      r.className = `result ${pass ? 'pass' : 'fail'}`;
+      r.innerHTML = `<span class="icon">${pass ? '✓' : '✗'}</span> ${tname}${err ? ` — <em>${err}</em>` : ''}`;
+      div.appendChild(r);
+    });
+    container.appendChild(div);
+  });
+
+  const summary = document.getElementById('summary');
+  summary.textContent = `${passed}/${total} tests passed`;
+  summary.className = passed === total ? 'all-pass' : 'has-fail';
+  console.log(`[Stick tests] ${passed}/${total} passed`);
+}
+
+// Collect all async test promises, then render
+const asyncTests = results.flatMap(s => s.tests).filter(t => t.async);
+if (asyncTests.length > 0) {
+  Promise.all(asyncTests.map(t => t.promise)).then(render);
+} else {
+  render();
+}
 </script>
 </body>
 </html>
