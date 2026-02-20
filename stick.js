@@ -48,7 +48,6 @@
   'use strict';
 
   const handlers = {};
-  const bound    = new WeakSet();
 
   // ── helpers ────────────────────────────────────────────────────────
 
@@ -106,8 +105,8 @@
     },
 
     bind(el) {
-      if (bound.has(el)) return;
-      bound.add(el);
+      if (el.hasAttribute('data-stick-bound')) return;
+      el.setAttribute('data-stick-bound', '');
 
       const targetSel  = el.dataset.stickTarget;
       const target     = targetSel ? document.querySelector(targetSel) : el;

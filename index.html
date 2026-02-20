@@ -5,105 +5,248 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stick.js — demo</title>
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.6; }
-    h1 { margin-bottom: .25rem; } h1 span { color: #e7056b; }
-    h2 { margin-top: 2.5rem; border-bottom: 1px solid #eee; padding-bottom: .3rem; }
-    pre { background: #f6f6f6; padding: 1rem; border-radius: 4px; overflow-x: auto; font-size: .85rem; }
-    code { font-size: .9em; background: #f0f0f0; padding: 0 .25em; border-radius: 2px; }
-    button { cursor: pointer; padding: .4rem .9rem; border: 1px solid #ccc; border-radius: 3px; background: #fff; }
-    button:hover { background: #f0f0f0; }
-    input, textarea { padding: .4rem; border: 1px solid #ccc; border-radius: 3px; width: 100%; }
-    .box { border: 1px dashed #ccc; padding: 1rem; border-radius: 4px; margin: .5rem 0; }
-    .pill { display: inline-block; padding: .2rem .6rem; border-radius: 99px; background: #e7056b; color: #fff; font-size: .8rem; }
-    .pill.active { background: #2ecc71; }
-    #panel { background: #fffbe6; padding: 1rem; border-radius: 4px; }
-    #log { color: #555; font-size: .85rem; min-height: 1.2em; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem 6rem; line-height: 1.7; color: #222; }
+    h1 { font-size: 2rem; margin-bottom: .25rem; } h1 em { color: #e7056b; font-style: normal; }
+    .tagline { color: #666; margin-bottom: 2.5rem; }
+    h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: #999; margin: 2.5rem 0 .75rem; border-bottom: 1px solid #eee; padding-bottom: .3rem; }
+    h3 { font-size: .95rem; margin: 1.25rem 0 .3rem; color: #444; }
+    pre { background: #f6f6f6; border-radius: 4px; padding: .8rem 1rem; font-size: .8rem; overflow-x: auto; margin: .4rem 0 .6rem; }
+    code { font-size: .88em; background: #f0f0f0; padding: 0 .3em; border-radius: 2px; }
+    button { cursor: pointer; padding: .4rem .9rem; border: 1px solid #ccc; border-radius: 4px; background: #fff; font-size: .88rem; }
+    button:hover { background: #f5f5f5; }
+    button.danger { background: #e7056b; color: #fff; border-color: #e7056b; }
+    input, select, textarea { padding: .4rem .7rem; border: 1px solid #ccc; border-radius: 4px; font-size: .88rem; width: 100%; max-width: 340px; }
+    .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .4rem 0; }
+    .box { border: 1px dashed #ddd; border-radius: 4px; padding: .7rem 1rem; margin: .4rem 0; min-height: 2.4rem; }
+    .chip { display: inline-block; padding: .2rem .7rem; border-radius: 99px; background: #eee; font-size: .8rem; }
+    .chip.active { background: #2ecc71; color: #fff; }
+    .chip.open   { background: #3498db; color: #fff; }
+    .post-card { border: 1px solid #eee; border-radius: 4px; padding: .65rem .9rem; margin: .3rem 0; }
+    .post-card h4 { font-size: .88rem; text-transform: capitalize; }
+    .post-card p  { font-size: .8rem; color: #666; margin-top: .2rem; }
+    #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #222; color: #fff;
+      padding: .55rem 1.1rem; border-radius: 4px; font-size: .82rem;
+      opacity: 0; transition: opacity .2s; pointer-events: none; }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-<h1><span>Stick.js</span></h1>
-<p>Declarative behavior via <code>data-stick="event:handler:param"</code>. Zero dependencies. <a href="stick.js">stick.js</a></p>
+<h1><em>Stick.js</em></h1>
+<p class="tagline">
+  <code>data-stick="event:handler:param"</code> — declarative behavior, zero dependencies.<br>
+  <a href="stick.js">stick.js</a> · <a href="README.md">docs</a>
+</p>
 
-<!-- ── Built-in handlers ──────────────────────────────────── -->
-<h2>Built-in handlers</h2>
-
-<h3>show / hide / toggle</h3>
-<pre><code>&lt;button data-stick="click:toggle" data-stick-target="#panel"&gt;Toggle panel&lt;/button&gt;
-&lt;div id="panel"&gt;I can be shown or hidden&lt;/div&gt;</code></pre>
-<button data-stick="click:toggle" data-stick-target="#panel">Toggle panel</button>
-<div id="panel" class="box">I can be shown or hidden declaratively.</div>
-
-<h3>add-class / remove-class / toggle-class</h3>
-<pre><code>&lt;button data-stick="click:toggle-class:active" data-stick-target="#badge"&gt;Toggle active&lt;/button&gt;
-&lt;span id="badge" class="pill"&gt;badge&lt;/span&gt;</code></pre>
-<button data-stick="click:toggle-class:active" data-stick-target="#badge">Toggle active</button>
-<span id="badge" class="pill">badge</span>
-
-<h3>copy</h3>
-<pre><code>&lt;button data-stick="click:copy:text copied to clipboard!"&gt;Copy text&lt;/button&gt;</code></pre>
-<button data-stick="click:copy:text copied to clipboard!">Copy text</button>
-
-<h3>scroll-to</h3>
-<pre><code>&lt;button data-stick="click:scroll-to" data-stick-target="#bottom"&gt;Scroll to bottom&lt;/button&gt;</code></pre>
-<button data-stick="click:scroll-to" data-stick-target="#bottom">Scroll to bottom ↓</button>
-
-<h3>log</h3>
-<pre><code>&lt;button data-stick="click:log:hello from Stick"&gt;Log&lt;/button&gt;</code></pre>
-<button data-stick="click:log:hello from Stick"
-        data-stick-2="click:set-text:logged!" data-stick-target="#log">Log to console</button>
-<p id="log"></p>
-
-<!-- ── data-stick-target ─────────────────────────────────── -->
-<h2>data-stick-target</h2>
-<p>Apply the effect to <em>another</em> element — no JS needed.</p>
-<pre><code>&lt;!-- button shows a hidden section --&gt;
-&lt;button data-stick="click:show" data-stick-target="#secret"&gt;Reveal&lt;/button&gt;
-&lt;div id="secret" hidden&gt;You found me!&lt;/div&gt;</code></pre>
-<button data-stick="click:show" data-stick-target="#secret">Reveal</button>
-<div id="secret" hidden class="box">You found me!</div>
-
-<!-- ── Multiple behaviors ────────────────────────────────── -->
-<h2>Multiple behaviors (data-stick-2, data-stick-3…)</h2>
-<p>Stack behaviors on one element without writing JS.</p>
-<pre><code>&lt;button
-  data-stick="click:add-class:loading"
-  data-stick-2="click:log:button clicked"
-  data-stick-3="click:copy:stacked behaviors!"&gt;
-  Stack them
-&lt;/button&gt;</code></pre>
-<button
-  data-stick="click:add-class:loading" data-stick-target="#stack-target"
-  data-stick-2="click:log:button clicked"
-  data-stick-3="click:copy:stacked behaviors!">Stack them</button>
-<div id="stack-target" class="box">class="<span id="st-class">…</span>"</div>
+<!-- stick.js non-deferred: readyState is 'loading' when it runs,
+     so it queues init on DOMContentLoaded, giving the next <script>
+     block time to register custom handlers first. -->
+<script src="stick.js"></script>
 <script>
-  // update the class display
-  document.querySelector('[data-stick-target="#stack-target"]')
-    ?.addEventListener('click', () => {
-      document.getElementById('st-class').textContent =
-        document.getElementById('stack-target').className;
-    });
+  // Register AFTER stick.js (Stick is defined), BEFORE DOMContentLoaded
+  // so Stick.init() sees these handlers when it fires.
+
+  function card(d) {
+    return `<div class="post-card">
+      <h4>${d.title || d.name || JSON.stringify(d)}</h4>
+      ${d.body ? `<p>${d.body.slice(0, 120)}…</p>` : ''}
+    </div>`;
+  }
+
+  Stick.add('fetch-post', async (el, param, e, target) => {
+    const prev = el.textContent;
+    el.textContent = 'Loading…'; el.setAttribute('aria-busy', 'true');
+    try {
+      const res  = await fetch(param);
+      const data = await res.json();
+      const html = Array.isArray(data) ? data.slice(0, 3).map(card).join('') : card(data);
+      if (el.dataset.stickSwap === 'beforeend') target.insertAdjacentHTML('beforeend', html);
+      else target.innerHTML = html;
+    } catch (err) { target.textContent = `Error: ${err.message}`; }
+    finally { el.textContent = prev; el.removeAttribute('aria-busy'); }
+  });
+
+  Stick.add('shout', (el, param) => { el.textContent = param.toUpperCase() + '!!!'; });
 </script>
 
-<!-- ── Custom handler ────────────────────────────────────── -->
-<h2>Register a custom handler</h2>
-<pre><code>Stick.add('shout', (el, param) => {
+<!-- ═══════════════════ Visibility ══════════════════════════════════ -->
+<h2>Visibility</h2>
+
+<h3>show / hide / toggle</h3>
+<pre><code>&lt;button data-stick="click:show"   data-stick-target="#panel"&gt;Show&lt;/button&gt;
+&lt;button data-stick="click:hide"   data-stick-target="#panel"&gt;Hide&lt;/button&gt;
+&lt;button data-stick="click:toggle" data-stick-target="#panel"&gt;Toggle&lt;/button&gt;</code></pre>
+<div class="row">
+  <button data-stick="click:show"   data-stick-target="#panel">Show</button>
+  <button data-stick="click:hide"   data-stick-target="#panel">Hide</button>
+  <button data-stick="click:toggle" data-stick-target="#panel">Toggle</button>
+</div>
+<div id="panel" class="box" hidden>I'm the panel — shown and hidden declaratively.</div>
+
+<h3>toggle-class</h3>
+<pre><code>&lt;button data-stick="click:toggle-class:active" data-stick-target="#badge"&gt;Toggle active&lt;/button&gt;</code></pre>
+<div class="row">
+  <button data-stick="click:toggle-class:active" data-stick-target="#badge">Toggle active</button>
+  <button data-stick="click:toggle-class:open"   data-stick-target="#badge">Toggle open</button>
+  <span id="badge" class="chip">badge</span>
+</div>
+
+<!-- ═══════════════════ {{Interpolation}} ═══════════════════════════ -->
+<h2>{{interpolation}} — dynamic params</h2>
+
+<h3>Mirror input value in real time</h3>
+<pre><code>&lt;input data-stick="input:set-text:{{value}}" data-stick-target="#mirror"&gt;</code></pre>
+<div class="row">
+  <input data-stick="input:set-text:{{value}}" data-stick-target="#mirror" placeholder="Type here…">
+  <span id="mirror" style="color:#999">← mirrors here</span>
+</div>
+
+<h3>Log selected option</h3>
+<pre><code>&lt;select data-stick="change:log:you picked: {{value}}"&gt;</code></pre>
+<select data-stick="change:log:you picked: {{value}}">
+  <option>Option A</option><option>Option B</option><option>Option C</option>
+</select>
+<p style="font-size:.8rem;color:#999;margin-top:.3rem">Open DevTools console.</p>
+
+<!-- ═══════════════════ Fetch ════════════════════════════════════════ -->
+<h2>fetch — load &amp; inject HTML</h2>
+<p style="font-size:.88rem;color:#555;margin-bottom:.5rem">
+  Designed for servers returning HTML partials (Rails, Django, Laravel…). Demo uses a JSON API for illustration.
+</p>
+
+<h3>GET — load a post</h3>
+<pre><code>&lt;button data-stick="click:fetch:/api/posts/1"
+        data-stick-target="#post-box"
+        data-stick-loading="Loading…"&gt;Load post&lt;/button&gt;</code></pre>
+<button data-stick="click:fetch-post:https://jsonplaceholder.typicode.com/posts/1"
+        data-stick-target="#post-box"
+        data-stick-loading="Loading…">Load post</button>
+<div id="post-box" class="box" style="font-size:.85rem">Click to load.</div>
+
+<h3>POST with confirm + swap beforeend</h3>
+<pre><code>&lt;button data-stick="click:fetch:/api/items"
+        data-stick-method="POST"
+        data-stick-target="#items"
+        data-stick-swap="beforeend"
+        data-stick-confirm="Add item?"&gt;Add&lt;/button&gt;</code></pre>
+<button data-stick="click:fetch-post:https://jsonplaceholder.typicode.com/posts/{{data-next}}"
+        data-stick-target="#items"
+        data-stick-swap="beforeend"
+        data-stick-confirm="Load next post?"
+        data-next="2"
+        id="load-more">Load more</button>
+<div id="items" class="box" style="font-size:.85rem">Items append here.</div>
+
+<!-- ═══════════════════ Debounce ═════════════════════════════════════ -->
+<h2>data-stick-debounce</h2>
+<pre><code>&lt;input data-stick="input:set-text:{{value}}"
+       data-stick-target="#debounced"
+       data-stick-debounce="500"&gt;</code></pre>
+<input data-stick="input:set-text:{{value}}"
+       data-stick-target="#debounced"
+       data-stick-debounce="500"
+       placeholder="Type fast — updates after 500ms pause">
+<div id="debounced" class="box">Debounced value appears here.</div>
+
+<!-- ═══════════════════ Multiple behaviors ═══════════════════════════ -->
+<h2>Stacked behaviors — data-stick-2, data-stick-3…</h2>
+<pre><code>&lt;button
+  data-stick="click:toggle-class:active"  data-stick-target="#stack-out"
+  data-stick-2="click:set-text:toggled!" data-stick-target-2="#stack-out"&gt;Stack&lt;/button&gt;</code></pre>
+<button data-stick="click:toggle-class:active"
+        data-stick-2="click:log:stacked click fired"
+        data-stick-3="click:set-text:toggled!"
+        data-stick-target="#stack-out">Stack 3 behaviors</button>
+<div id="stack-out" class="box">Result here.</div>
+
+<!-- ═══════════════════ dispatch ════════════════════════════════════ -->
+<h2>dispatch — decoupled custom events</h2>
+<pre><code>&lt;button data-stick="click:dispatch:item-selected" data-stick-target="#listener"&gt;Fire&lt;/button&gt;
+&lt;!-- anywhere: --&gt;
+el.addEventListener('item-selected', e =&gt; console.log(e.detail.source));</code></pre>
+<button data-stick="click:dispatch:demo-fired" data-stick-target="#dispatch-box">Fire custom event</button>
+<div id="dispatch-box" class="box">Waiting…</div>
+
+<!-- ═══════════════════ store / restore ═════════════════════════════ -->
+<h2>store / restore — localStorage</h2>
+<pre><code>&lt;input data-stick="input:store:my-key:{{value}}"&gt;
+&lt;button data-stick="click:restore:my-key" data-stick-target="#out"&gt;Restore&lt;/button&gt;</code></pre>
+<div class="row">
+  <input data-stick="input:store:stick-demo:{{value}}" placeholder="Type to store…">
+  <button data-stick="click:restore:stick-demo" data-stick-target="#restored">Restore</button>
+</div>
+<div id="restored" class="box">Stored value appears here.</div>
+
+<!-- ═══════════════════ once ════════════════════════════════════════ -->
+<h2>data-stick-once — run once</h2>
+<pre><code>&lt;button data-stick="click:set-text:Done!" data-stick-target="#once-out" data-stick-once&gt;</code></pre>
+<button data-stick="click:set-text:Fired once — listener removed."
+        data-stick-target="#once-out"
+        data-stick-once>Click me (fires once)</button>
+<div id="once-out" class="box">Waiting…</div>
+
+<!-- ═══════════════════ scroll / copy / focus ════════════════════════ -->
+<h2>scroll-to · copy · focus</h2>
+<div class="row">
+  <button data-stick="click:scroll-to" data-stick-target="#intersect-section">Scroll to bottom ↓</button>
+  <button data-stick="click:copy:https://github.com/kaiquekandykoga/Stickjs">Copy repo URL</button>
+  <button data-stick="click:focus" data-stick-target="input[placeholder='Type here…']">Focus mirror input ↑</button>
+</div>
+
+<!-- ═══════════════════ intersect ════════════════════════════════════ -->
+<h2 id="intersect-section" style="scroll-margin-top:1rem">intersect — IntersectionObserver</h2>
+<p style="font-size:.88rem;color:#555">Fires when element enters the viewport. Ideal for lazy-loading.</p>
+<pre><code>&lt;div data-stick="intersect:fetch:/api/widget" data-stick-target="#widget" data-stick-once&gt;Loading…&lt;/div&gt;</code></pre>
+<div data-stick="intersect:set-text:👋 Entered the viewport!"
+     data-stick-once
+     class="box">Scroll here to trigger…</div>
+
+<!-- ═══════════════════ Custom handler ══════════════════════════════ -->
+<h2>Custom handlers</h2>
+<pre><code>Stick.add('shout', (el, param) =&gt; {
   el.textContent = param.toUpperCase() + '!!!';
 });</code></pre>
 <button data-stick="click:shout:hello world">Shout</button>
 
-<!-- ── Scroll target ─────────────────────────────────────── -->
-<div id="bottom" class="box" style="margin-top:4rem">
-  <strong>Bottom of page</strong> — scroll-to target reached.
-  <button data-stick="click:scroll-to" data-stick-target="body">Back to top ↑</button>
-</div>
+<!-- ═══════════════════ observe() ═══════════════════════════════════ -->
+<h2>Stick.observe() — auto-bind dynamic content</h2>
+<p style="font-size:.88rem;color:#555">Elements added after load are bound automatically via MutationObserver.</p>
+<button id="inject-btn">Inject element</button>
+<div id="dynamic-zone" class="box">Dynamic buttons appear here.</div>
 
-<script src="stick.js"></script>
+<div id="toast">Copied!</div>
+
 <script>
-  Stick.add('shout', (el, param) => {
-    el.textContent = param.toUpperCase() + '!!!';
+  // ── wire up demos that need JS ───────────────────────────────────
+
+  // dispatch listener
+  document.getElementById('dispatch-box').addEventListener('demo-fired', (e) => {
+    e.target.textContent = `"demo-fired" received from <${e.detail.source.tagName.toLowerCase()}>`;
+  });
+
+  // load-more: increment data-next after each click
+  document.getElementById('load-more').addEventListener('click', function () {
+    this.dataset.next = parseInt(this.dataset.next, 10) + 1;
+  });
+
+  // inject dynamic element
+  let n = 1;
+  document.getElementById('inject-btn').addEventListener('click', () => {
+    const btn = document.createElement('button');
+    btn.textContent = `Dynamic #${n}`;
+    btn.dataset.stick = `click:alert:Auto-bound button #${n}`;
+    document.getElementById('dynamic-zone').appendChild(btn);
+    n++;
+  });
+
+  // copy toast
+  document.addEventListener('click', (e) => {
+    if (e.target.dataset.stick?.includes(':copy:')) {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1600);
+    }
   });
 </script>
 </body>
