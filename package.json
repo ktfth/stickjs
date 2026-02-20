@@ -1,0 +1,17 @@
+{
+  "name": "stickjs",
+  "version": "2.0.0",
+  "description": "Declarative behavior for HTML elements. Zero dependencies.",
+  "main": "stick.js",
+  "scripts": {
+    "minify": "npx esbuild stick.js --bundle --minify --outfile=stick.min.js"
+  },
+  "keywords": ["declarative", "html", "behavior", "htmx", "vanilla", "framework"],
+  "author": "Kaique Silva <kaique.developer@gmail.com>",
+  "license": "GPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kaiquekandykoga/Stickjs"
+  },
+  "files": ["stick.js"]
+}

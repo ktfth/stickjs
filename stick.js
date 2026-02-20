@@ -5,27 +5,55 @@
  * Syntax:
  *   data-stick="event:handler:param"
  *   data-stick-target="#selector"        apply handler to another element
- *   data-stick-2="event:handler:param"   stack multiple behaviors (up to 5)
- *   data-stick-once                      run only once, then remove listener
+ *   data-stick-2="event:handler:param"   stack behaviors (up to data-stick-5)
+ *   data-stick-once                      remove listener after first run
+ *   data-stick-debounce="300"            debounce (ms) before running handler
+ *   data-stick-confirm="Are you sure?"   require confirmation before handler
  *   data-stick-method="POST"             HTTP method for fetch handler
+ *   data-stick-swap="beforeend"          fetch insertion mode (default: innerHTML)
+ *   data-stick-loading="Loading…"        button text while fetch is in-flight
+ *
+ * Synthetic events:
+ *   intersect  — fires when element enters the viewport (IntersectionObserver)
  *
  * Handler signature:
  *   Stick.add('name', (el, param, event, target) => { ... })
  *     el     — element with data-stick (the trigger)
  *     param  — string after the second colon (may contain colons)
- *     event  — original DOM Event
- *     target — resolved target element (data-stick-target or el itself)
+ *     event  — original DOM Event (or synthetic {type})
+ *     target — resolved target element (data-stick-target or el)
  *
- * Manual scan (after dynamic content):
- *   Stick.init()            // whole document
- *   Stick.init(container)   // scoped
+ * API:
+ *   Stick.add(name, fn)    register a handler (chainable)
+ *   Stick.init(root?)      scan and bind [data-stick] elements (chainable)
+ *   Stick.observe(root?)   auto-bind new elements via MutationObserver (chainable)
+ *   Stick.parse(value)     parse data-stick string → { event, handler, param }
  */
 
 (function (global) {
   'use strict';
 
   const handlers = {};
-  const bound = new WeakSet(); // prevent double-binding
+  const bound    = new WeakSet();
+
+  // ── helpers ────────────────────────────────────────────────────────
+
+  function debounce(fn, ms) {
+    let t;
+    return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), ms); };
+  }
+
+  // Insert HTML into target according to swap mode
+  function swap(target, html, mode) {
+    switch (mode) {
+      case 'outerHTML':   target.outerHTML = html;                    break;
+      case 'beforeend':   target.insertAdjacentHTML('beforeend', html); break;
+      case 'afterend':    target.insertAdjacentHTML('afterend',  html); break;
+      case 'beforebegin': target.insertAdjacentHTML('beforebegin', html); break;
+      case 'afterbegin':  target.insertAdjacentHTML('afterbegin',  html); break;
+      default:            target.innerHTML = html;                    break; // innerHTML
+    }
+  }
 
   // ── core ──────────────────────────────────────────────────────────
 
@@ -35,7 +63,6 @@
       return this;
     },
 
-    // Parse "event:handler:rest of param (may have colons)"
     parse(value) {
       if (!value) return null;
       const i1 = value.indexOf(':');
@@ -49,18 +76,17 @@
     },
 
     bind(el) {
-      if (bound.has(el)) return; // already bound
+      if (bound.has(el)) return;
       bound.add(el);
 
       const targetSel = el.dataset.stickTarget;
-      const target = targetSel ? document.querySelector(targetSel) : el;
-      if (targetSel && !target) {
-        console.warn(`[Stick] target not found: "${targetSel}"`);
-      }
+      const target    = targetSel ? document.querySelector(targetSel) : el;
+      if (targetSel && !target) console.warn(`[Stick] target not found: "${targetSel}"`);
 
-      const once = 'stickOnce' in el.dataset;
+      const once        = 'stickOnce'    in el.dataset;
+      const confirmMsg  = el.dataset.stickConfirm;
+      const debounceMs  = parseInt(el.dataset.stickDebounce, 10) || 0;
 
-      // Support data-stick, data-stick-2 … data-stick-5
       ['stick', 'stick2', 'stick3', 'stick4', 'stick5'].forEach((key) => {
         const value = el.dataset[key];
         if (!value) return;
@@ -75,7 +101,27 @@
           return;
         }
 
-        const fn = (e) => handlers[handler](el, param, e, target || el);
+        // Synthetic: intersect (IntersectionObserver)
+        if (event === 'intersect') {
+          const io = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              if (confirmMsg && !window.confirm(confirmMsg)) return;
+              handlers[handler](el, param, { type: 'intersect', entry }, target || el);
+              if (once) obs.unobserve(el);
+            });
+          });
+          io.observe(el);
+          return;
+        }
+
+        let fn = (e) => {
+          if (confirmMsg && !window.confirm(confirmMsg)) return;
+          handlers[handler](el, param, e, target || el);
+        };
+
+        if (debounceMs > 0) fn = debounce(fn, debounceMs);
+
         el.addEventListener(event, fn, { once });
       });
     },
@@ -85,7 +131,6 @@
       return this;
     },
 
-    // Watch for new [data-stick] elements added to the DOM
     observe(root = document.body) {
       new MutationObserver((mutations) => {
         mutations.forEach(({ addedNodes }) => {
@@ -116,6 +161,9 @@
     .add('set-html',     (el, p, e, t) => { t.innerHTML = p; })
     .add('set-value',    (el, p, e, t) => { t.value = p; })
     .add('clear',        (el, p, e, t) => { t.textContent = ''; })
+    // Attr
+    .add('set-attr',     (el, p, e, t) => { const [a, ...v] = p.split(':'); t.setAttribute(a, v.join(':')); })
+    .add('remove-attr',  (el, p, e, t) => { t.removeAttribute(p); })
     // Focus & scroll
     .add('focus',        (el, p, e, t) => { t.focus(); })
     .add('scroll-to',    (el, p, e, t) => { t.scrollIntoView({ behavior: 'smooth' }); })
@@ -132,19 +180,22 @@
     // Debug
     .add('log',          (el, p)       => { console.log('[Stick]', p || el); })
     .add('alert',        (el, p)       => { window.alert(p); })
-    // Network — fetch URL, inject response HTML into target
+    // Network
     .add('fetch', async (el, param, e, target) => {
-      e.preventDefault();
-      const method  = (el.dataset.stickMethod || 'GET').toUpperCase();
-      const loading = el.dataset.stickLoading || '';
-      const prev    = el.textContent;
+      e?.preventDefault?.();
+      const method  = (el.dataset.stickMethod  || 'GET').toUpperCase();
+      const swapMode = el.dataset.stickSwap    || 'innerHTML';
+      const loading  = el.dataset.stickLoading || '';
+      const prev     = el.textContent;
       if (loading) el.textContent = loading;
       el.setAttribute('aria-busy', 'true');
       try {
-        const res  = await fetch(param, { method });
+        const body = method === 'GET' ? undefined
+          : new FormData(el.closest('form') || el);
+        const res  = await fetch(param, { method, body });
         const text = await res.text();
-        target.innerHTML = text;
-        Stick.init(target); // bind any new [data-stick] elements in response
+        swap(target, text, swapMode);
+        Stick.init(target);
       } catch (err) {
         console.error('[Stick:fetch]', err);
         target.textContent = `Error: ${err.message}`;
@@ -154,7 +205,7 @@
       }
     });
 
-  // ── auto-init & observe ───────────────────────────────────────────
+  // ── auto-init ─────────────────────────────────────────────────────
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => { Stick.init(); Stick.observe(); });
