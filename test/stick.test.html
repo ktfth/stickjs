@@ -789,7 +789,8 @@ suite('Interpolation: {{index}} and {{length}}', () => {
 
   function fireCapture(htmlEl, tpl) {
     htmlEl.dataset.stick = `click:_idx-capture:${tpl}`;
-    document.getElementById('fixture').appendChild(htmlEl);
+    // Only append if not already in the DOM — avoids moving children out of their parent
+    if (!htmlEl.parentElement) document.getElementById('fixture').appendChild(htmlEl);
     htmlEl.removeAttribute('data-stick-bound');
     Stick.bind(htmlEl);
     htmlEl.dispatchEvent(new Event('click'));
