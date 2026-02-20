@@ -729,6 +729,86 @@ suite('Built-in: set-data', () => {
   });
 });
 
+suite('Multi-target: "siblings"', () => {
+  test('"siblings" targets all sibling elements', () => {
+    const container = document.createElement('div');
+    container.innerHTML = '<span class="s">A</span><span class="s">B</span><span class="s">C</span>';
+    document.getElementById('fixture').appendChild(container);
+    const [a, b, c] = container.children;
+
+    // Simulate: clicking 'a' should hide siblings b and c
+    let hiddenCount = 0;
+    Stick.add('_hide-test', (el, p, e, t) => { t.hidden = true; hiddenCount++; });
+    const btn = document.createElement('button');
+    btn.dataset.stick = 'click:_hide-test:';
+    btn.dataset.stickTarget = 'siblings';
+    container.appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    // All 3 spans are siblings of btn
+    eq(hiddenCount, 3);
+  });
+});
+
+suite('Multi-target: "all:sel"', () => {
+  test('"all:" targets all matching elements', () => {
+    const container = document.createElement('div');
+    container.innerHTML = '<p class="item">1</p><p class="item">2</p><p class="item">3</p>';
+    document.getElementById('fixture').appendChild(container);
+
+    let count = 0;
+    Stick.add('_all-test', () => { count++; });
+    const btn = document.createElement('button');
+    btn.dataset.stick = 'click:_all-test:';
+    btn.dataset.stickTarget = 'all:.item';
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(count >= 3, `expected >=3 handler calls, got ${count}`);
+  });
+});
+
+suite('Synthetic event: ready', () => {
+  test('"ready" fires immediately on bind', () => {
+    let fired = false;
+    Stick.add('_ready-test', () => { fired = true; });
+    const div = el('<div data-stick="ready:_ready-test:"></div>');
+    document.getElementById('fixture').appendChild(div);
+    div.removeAttribute('data-stick-bound');
+    Stick.bind(div);
+    assert(fired, 'ready handler should fire immediately on bind');
+  });
+
+  test('"ready" passes { type: "ready" } as event', () => {
+    let evType;
+    Stick.add('_ready-ev', (el, p, e) => { evType = e.type; });
+    const div = el('<div data-stick="ready:_ready-ev:"></div>');
+    document.getElementById('fixture').appendChild(div);
+    div.removeAttribute('data-stick-bound');
+    Stick.bind(div);
+    eq(evType, 'ready');
+  });
+});
+
+suite('Built-in: animate', () => {
+  test('animate adds class immediately', () => {
+    const span = el('<span></span>');
+    Stick.handlers['animate'](null, 'bounce', null, span);
+    assert(span.classList.contains('bounce'), 'should add class immediately');
+  });
+
+  test('animate removes class after animationend', () => {
+    const span = el('<span></span>');
+    document.getElementById('fixture').appendChild(span);
+    Stick.handlers['animate'](null, 'pop', null, span);
+    assert(span.classList.contains('pop'), 'class added');
+    span.dispatchEvent(new Event('animationend'));
+    assert(!span.classList.contains('pop'), 'class removed after animationend');
+  });
+});
+
 suite('Built-in: toggle-attr', () => {
   test('toggle-attr adds missing attribute', () => {
     const div = el('<div></div>');

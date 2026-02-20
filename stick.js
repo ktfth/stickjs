@@ -29,6 +29,8 @@
  *   "parent"         el.parentElement
  *   "closest:sel"    el.closest(sel)
  *   "self"           el itself (explicit)
+ *   "siblings"       all sibling elements (same parent, excluding el)
+ *   "all:sel"        all elements matching CSS sel (querySelectorAll)
  *
  * Param interpolation — use element properties inside param:
  *   {{value}}   el.value            (input, select, textarea)
@@ -42,6 +44,7 @@
  *            data-stick="click:dispatch:item-selected:{{data-id}}"
  *
  * Synthetic events:
+ *   ready      — fires immediately on bind (before any user interaction)
  *   intersect  — fires when element enters the viewport (IntersectionObserver)
  *
  * Handler signature:
@@ -67,7 +70,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION  = '2.3.0';
+  const VERSION  = '2.4.0';
   const handlers = {};
 
   // ── helpers ────────────────────────────────────────────────────────
@@ -113,16 +116,19 @@
     return s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
   }
 
-  // Resolve data-stick-target to an Element
-  // Supports: "#sel" | "next" | "prev" | "parent" | "closest:sel"
-  function resolveTarget(sel, el) {
-    if (!sel)                       return el;
-    if (sel === 'self')             return el;
-    if (sel === 'next')             return el.nextElementSibling;
-    if (sel === 'prev')             return el.previousElementSibling;
-    if (sel === 'parent')           return el.parentElement;
-    if (sel.startsWith('closest:')) return el.closest(sel.slice(8));
-    return document.querySelector(sel);
+  // Resolve data-stick-target → array of Elements
+  // Keywords: "self" | "next" | "prev" | "parent" | "siblings" | "closest:sel" | "all:sel" | CSS selector
+  function resolveTargets(sel, el) {
+    if (!sel)                       return [el];
+    if (sel === 'self')             return [el];
+    if (sel === 'siblings')         return [...(el.parentElement?.children ?? [])].filter(c => c !== el);
+    if (sel === 'next')             return el.nextElementSibling  ? [el.nextElementSibling]  : [];
+    if (sel === 'prev')             return el.previousElementSibling ? [el.previousElementSibling] : [];
+    if (sel === 'parent')           return el.parentElement ? [el.parentElement] : [];
+    if (sel.startsWith('closest:')) { const f = el.closest(sel.slice(8)); return f ? [f] : []; }
+    if (sel.startsWith('all:'))     return [...document.querySelectorAll(sel.slice(4))];
+    const found = document.querySelector(sel);
+    return found ? [found] : [];
   }
 
   // ── core ──────────────────────────────────────────────────────────
@@ -197,8 +203,14 @@
 
         // Per-slot target: data-stick-target-N, fall back to shared data-stick-target
         const targetSel = el.dataset[targetKey] || el.dataset.stickTarget;
-        const target    = resolveTarget(targetSel, el);
-        if (targetSel && !target) console.warn(`[Stick] target not found: "${targetSel}"`);
+        const targets   = resolveTargets(targetSel, el);
+        if (targetSel && targets.length === 0) console.warn(`[Stick] target not found: "${targetSel}"`);
+
+        if (event === 'ready') {
+          const resolved = interpolate(param, el);
+          targets.forEach(t => handlers[handler](el, resolved, { type: 'ready' }, t));
+          return;
+        }
 
         if (event === 'intersect') {
           const io = new IntersectionObserver((entries, obs) => {
@@ -206,7 +218,7 @@
               if (!entry.isIntersecting) return;
               if (confirmMsg && !window.confirm(confirmMsg)) return;
               const resolved = interpolate(param, el);
-              handlers[handler](el, resolved, { type: 'intersect', entry }, target || el);
+              targets.forEach(t => handlers[handler](el, resolved, { type: 'intersect', entry }, t));
               if (once) obs.unobserve(el);
             });
           });
@@ -220,7 +232,7 @@
           if (alwaysStop)    e.stopPropagation();
           if (confirmMsg && !window.confirm(confirmMsg)) return;
           const resolved = interpolate(param, el);
-          handlers[handler](el, resolved, e, target || el);
+          targets.forEach(t => handlers[handler](el, resolved, e, t));
         };
 
         if (debounceMs > 0) fn = debounce(fn, debounceMs);
@@ -307,6 +319,11 @@
     .add('wait', (el, p, e, t) => {
       const ms = parseInt(p, 10) || 0;
       return new Promise(resolve => setTimeout(resolve, ms));
+    })
+    // CSS animation — add class, auto-remove after animationend
+    .add('animate', (el, p, e, t) => {
+      t.classList.add(p);
+      t.addEventListener('animationend', () => t.classList.remove(p), { once: true });
     })
     // Template cloning — duplicate <template> content into target (no fetch needed)
     .add('clone-template', (el, p, e, t) => {

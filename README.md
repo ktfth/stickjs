@@ -70,6 +70,8 @@ data-stick="event:handler:param"
 |-------|------------|
 | `"#id"` or any CSS selector | `document.querySelector(sel)` |
 | `"self"` | The trigger element itself (explicit) |
+| `"siblings"` | All sibling elements (same parent, excluding el) |
+| `"all:.cls"` | All elements matching a CSS selector (`querySelectorAll`) |
 | `"next"` | `el.nextElementSibling` |
 | `"prev"` | `el.previousElementSibling` |
 | `"parent"` | `el.parentElement` |
@@ -92,6 +94,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 
 | Event | Trigger |
 |-------|---------|
+| `ready` | Fires immediately on bind — use to initialize state |
 | `intersect` | Element enters the viewport (IntersectionObserver) |
 
 ---
@@ -209,11 +212,12 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | `store` | `localStorage.setItem(key, val)` — param: `"key:value"` |
 | `restore` | `localStorage.getItem(param)` → set target `.value` or `.textContent` |
 
-### Templates
+### Templates & animation
 
 | Handler | Effect |
 |---------|--------|
 | `clone-template` | Clone `<template>` matched by param selector and append to target. Auto-binds new elements. |
+| `animate` | `target.classList.add(param)` — removes the class automatically after `animationend` |
 
 ### Network
 
@@ -300,6 +304,26 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 <button data-stick="click:decrement:" data-stick-target="#count">−</button>
 <span id="count">0</span>
 <button data-stick="click:increment:" data-stick-target="#count">+</button>
+
+<!-- Tab interface — no JS required -->
+<nav>
+  <button class="tab active"
+    data-stick="click:add-class:active"
+    data-stick-2="click:remove-class:active" data-stick-target-2="siblings">Tab 1</button>
+  <button class="tab"
+    data-stick="click:add-class:active"
+    data-stick-2="click:remove-class:active" data-stick-target-2="siblings">Tab 2</button>
+</nav>
+
+<!-- Restore stored preference on page load -->
+<select data-stick="ready:restore:theme-pref" data-stick-target="self"
+        data-stick-2="change:store:theme-pref:{{value}}">
+  <option>light</option><option>dark</option>
+</select>
+
+<!-- Animate on click -->
+<button data-stick="click:animate:bounce" data-stick-target="#icon">Bounce</button>
+<span id="icon">🎉</span>
 ```
 
 ---
@@ -307,7 +331,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 ## JavaScript API
 
 ```js
-Stick.version          // "2.3.0"
+Stick.version          // "2.4.0"
 
 Stick.add(name, fn)    // register a handler — chainable
 Stick.remove(name)     // unregister a handler — chainable

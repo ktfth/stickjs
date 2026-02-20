@@ -43,6 +43,8 @@ data-stick-error="#error-el"       — element to show fetch errors in
 ```
 "#id"            querySelector (default)
 "self"           el itself (explicit)
+"siblings"       all sibling elements (same parent, excluding el) — enables tab patterns
+"all:.class"     all elements matching the CSS selector (querySelectorAll)
 "next"           el.nextElementSibling
 "prev"           el.previousElementSibling
 "parent"         el.parentElement
@@ -79,6 +81,7 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | remove-attr    | target.removeAttribute(param)                        |
 | toggle-attr    | toggle attribute presence on target (e.g. "disabled", "open") |
 | clone-template | clone &lt;template id="param"&gt; content and append to target |
+| animate        | target.classList.add(param); auto-removes class after animationend |
 | focus          | target.focus()                                       |
 | scroll-to      | target.scrollIntoView({ behavior: "smooth" })        |
 | copy           | navigator.clipboard.writeText(param or el.textContent)|
@@ -115,13 +118,14 @@ data-stick-error="#error-el"       — element to show fetch errors in
 ## Synthetic events
 
 ```
+ready       — fires immediately on bind (before any user interaction)
 intersect   — IntersectionObserver; fires when element enters viewport
 ```
 
 ## JavaScript API
 
 ```js
-Stick.version              // "2.3.0"
+Stick.version              // "2.4.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.remove(name)         // unregister handler
 Stick.handlers             // frozen snapshot of { name: fn, … }
@@ -172,6 +176,11 @@ When generating HTML with Stick.js, map user intent to attributes:
 | "toggle details/open" | `data-stick="click:toggle-attr:open" data-stick-target="closest:details"` |
 | "submit form (prevent default)" | `data-stick="submit:fetch:/api/save" data-stick-target="#result" data-stick-prevent` |
 | "stop click propagation" | `data-stick="click:toggle-class:active" data-stick-stop` |
+| "tab interface — active tab" | `data-stick="click:add-class:active" data-stick-2="click:remove-class:active" data-stick-target-2="siblings"` |
+| "show one panel, hide siblings" | `data-stick="click:show" data-stick-target="#panel" data-stick-2="click:hide" data-stick-target-2="all:.panel"` |
+| "restore theme preference on load" | `data-stick="ready:restore:theme" data-stick-target="self"` |
+| "animate element on click" | `data-stick="click:animate:shake" data-stick-target="#icon"` |
+| "hide all matching elements" | `data-stick="click:hide:" data-stick-target="all:.notification"` |
 
 ## Install
 

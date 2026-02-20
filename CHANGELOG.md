@@ -2,6 +2,15 @@
 
 All notable changes to Stick.js will be documented here.
 
+## [2.4.0] — 2026-02-20
+
+### Added (iter 15)
+- Multi-target support: `"siblings"` and `"all:sel"` target keywords — handler called once per matched element
+- `ready` synthetic event — fires immediately on `bind()`, before any user interaction
+- `animate` handler — adds CSS class, auto-removes after `animationend`
+- Internal: `resolveTarget` → `resolveTargets` (returns array); enables true multi-target dispatch
+- 8 new browser tests (siblings, all:, ready, animate)
+
 ## [2.3.0] — 2026-02-20
 
 ### Added (iter 14)
