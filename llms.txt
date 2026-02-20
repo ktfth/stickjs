@@ -25,6 +25,7 @@ data-stick-once                    — remove listener after first fire
 data-stick-debounce="300"          — debounce N ms
 data-stick-throttle="300"          — throttle N ms
 data-stick-confirm="message"       — require window.confirm() before running
+data-stick-key="Enter"            — only fire on matching KeyboardEvent.key (comma-separated)
 data-stick-passive                 — addEventListener passive:true (scroll/touch perf)
 data-stick-capture                 — addEventListener capture:true
 data-stick-method="POST"           — HTTP method for fetch handler
@@ -77,6 +78,11 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | scroll-to      | target.scrollIntoView({ behavior: "smooth" })        |
 | copy           | navigator.clipboard.writeText(param or el.textContent)|
 | navigate       | window.location.href = param                         |
+| open           | window.open(param, '_blank', 'noopener')              |
+| back           | window.history.back()                                |
+| forward        | window.history.forward()                             |
+| show-modal     | target.showModal() — native &lt;dialog&gt;                  |
+| close-modal    | target.close(param?) — native &lt;dialog&gt;               |
 | submit         | closest form submit                                  |
 | reset          | closest form reset                                   |
 | prevent        | event.preventDefault()                               |
@@ -110,7 +116,7 @@ intersect   — IntersectionObserver; fires when element enters viewport
 ## JavaScript API
 
 ```js
-Stick.version              // "2.1.0"
+Stick.version              // "2.2.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.handlers             // frozen snapshot of { name: fn, … }
 Stick.init(root?)          // scan and bind [data-stick] under root (default: document)
@@ -150,6 +156,12 @@ When generating HTML with Stick.js, map user intent to attributes:
 | "toggle checkbox on click" | `data-stick="click:toggle-check:" data-stick-target="#my-checkbox"` |
 | "tag element with data attribute" | `data-stick="click:set-data:status:active" data-stick-target="#item"` |
 | "passive scroll listener" | `data-stick="scroll:log:scrolled" data-stick-passive` |
+| "submit form on Enter key" | `data-stick="keydown:submit:" data-stick-key="Enter"` |
+| "close modal on Escape key" | `data-stick="keydown:close-modal:" data-stick-key="Escape" data-stick-target="#my-dialog"` |
+| "open link in new tab" | `data-stick="click:open:https://example.com"` |
+| "show native dialog modal" | `data-stick="click:show-modal:" data-stick-target="#my-dialog"` |
+| "close dialog on button" | `data-stick="click:close-modal:" data-stick-target="closest:dialog"` |
+| "go back in history" | `data-stick="click:back:"` |
 
 ## Install
 

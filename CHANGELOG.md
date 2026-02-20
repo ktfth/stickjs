@@ -2,6 +2,15 @@
 
 All notable changes to Stick.js will be documented here.
 
+## [2.2.0] — 2026-02-20
+
+### Added (iter 13)
+- `data-stick-key="Enter"` modifier — filter keyboard events by key name (comma-separated)
+- `open` handler — `window.open(param, '_blank', 'noopener')`
+- `back` / `forward` handlers — history navigation
+- `show-modal` / `close-modal` handlers — native `<dialog>` support
+- 10 new browser tests
+
 ## [2.1.0] — 2026-02-20
 
 ### Added (iter 12)

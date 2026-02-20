@@ -11,6 +11,7 @@
  *   data-stick-debounce="300"            debounce handler by N ms
  *   data-stick-throttle="300"           throttle handler by N ms
  *   data-stick-confirm="Are you sure?"   confirmation dialog before handler
+ *   data-stick-key="Enter"              only fire on matching KeyboardEvent.key (comma-separated)
  *   data-stick-passive                   add listener as passive (good for scroll/touch)
  *   data-stick-capture                   add listener in capture phase
  *   data-stick-method="POST"             HTTP method for fetch handler
@@ -62,7 +63,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION  = '2.1.0';
+  const VERSION  = '2.2.0';
   const handlers = {};
 
   // ── helpers ────────────────────────────────────────────────────────
@@ -152,6 +153,7 @@
       const passive     = 'stickPassive' in el.dataset;
       const capture     = 'stickCapture' in el.dataset;
       const confirmMsg  = el.dataset.stickConfirm;
+      const keyFilter   = el.dataset.stickKey ? el.dataset.stickKey.split(',').map(k => k.trim()) : null;
       const debounceMs  = parseInt(el.dataset.stickDebounce,  10) || 0;
       const throttleMs  = parseInt(el.dataset.stickThrottle,  10) || 0;
 
@@ -201,6 +203,7 @@
         }
 
         let fn = (e) => {
+          if (keyFilter && e.key !== undefined && !keyFilter.includes(e.key)) return;
           if (confirmMsg && !window.confirm(confirmMsg)) return;
           const resolved = interpolate(param, el);
           handlers[handler](el, resolved, e, target || el);
@@ -252,6 +255,9 @@
     .add('scroll-to',    (el, p, e, t) => { t.scrollIntoView({ behavior: 'smooth' }); })
     .add('copy',         (el, p)       => { navigator.clipboard?.writeText(p || el.textContent.trim()); })
     .add('navigate',     (el, p)       => { window.location.href = p; })
+    .add('open',         (el, p)       => { window.open(p, '_blank', 'noopener'); })
+    .add('back',         ()            => { window.history.back(); })
+    .add('forward',      ()            => { window.history.forward(); })
     .add('submit',       (el, p, e, t) => { (t.tagName === 'FORM' ? t : t.closest('form'))?.submit(); })
     .add('reset',        (el, p, e, t) => { (t.tagName === 'FORM' ? t : t.closest('form'))?.reset(); })
     .add('prevent',      (el, p, e)    => { e.preventDefault(); })
@@ -279,6 +285,9 @@
     })
     .add('reload',       ()            => { window.location.reload(); })
     .add('print',        ()            => { window.print(); })
+    // Native <dialog>
+    .add('show-modal',   (el, p, e, t) => { t.showModal?.(); })
+    .add('close-modal',  (el, p, e, t) => { t.close?.(p || undefined); })
     // Timing
     .add('wait', (el, p, e, t) => {
       const ms = parseInt(p, 10) || 0;

@@ -729,6 +729,93 @@ suite('Built-in: set-data', () => {
   });
 });
 
+suite('data-stick-key modifier', () => {
+  test('handler fires on matching key', () => {
+    let fired = false;
+    Stick.add('_key-test', () => { fired = true; });
+    const inp = el('<input data-stick="keydown:_key-test:" data-stick-key="Enter">');
+    document.getElementById('fixture').appendChild(inp);
+    inp.removeAttribute('data-stick-bound');
+    Stick.bind(inp);
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    assert(fired, 'handler should fire on Enter');
+  });
+
+  test('handler does NOT fire on non-matching key', () => {
+    let fired = false;
+    Stick.add('_key-miss', () => { fired = true; });
+    const inp = el('<input data-stick="keydown:_key-miss:" data-stick-key="Enter">');
+    document.getElementById('fixture').appendChild(inp);
+    inp.removeAttribute('data-stick-bound');
+    Stick.bind(inp);
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    assert(!fired, 'handler should NOT fire on Tab when key filter is Enter');
+  });
+
+  test('comma-separated keys match any listed key', () => {
+    let count = 0;
+    Stick.add('_key-multi', () => { count++; });
+    const inp = el('<input data-stick="keydown:_key-multi:" data-stick-key="Enter,Escape">');
+    document.getElementById('fixture').appendChild(inp);
+    inp.removeAttribute('data-stick-bound');
+    Stick.bind(inp);
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter',  bubbles: true }));
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab',    bubbles: true }));
+    eq(count, 2);
+  });
+});
+
+suite('Built-in: open / back / forward (smoke)', () => {
+  test('open handler is registered', () => {
+    assert(typeof Stick.handlers['open'] === 'function', 'open handler should exist');
+  });
+
+  test('back handler is registered', () => {
+    assert(typeof Stick.handlers['back'] === 'function', 'back handler should exist');
+  });
+
+  test('forward handler is registered', () => {
+    assert(typeof Stick.handlers['forward'] === 'function', 'forward handler should exist');
+  });
+});
+
+suite('Built-in: show-modal / close-modal', () => {
+  test('show-modal calls showModal on dialog', () => {
+    const dlg = el('<dialog></dialog>');
+    document.getElementById('fixture').appendChild(dlg);
+    let called = false;
+    dlg.showModal = () => { called = true; };
+    Stick.handlers['show-modal'](null, '', null, dlg);
+    assert(called, 'show-modal should call showModal()');
+  });
+
+  test('close-modal calls close on dialog', () => {
+    const dlg = el('<dialog></dialog>');
+    document.getElementById('fixture').appendChild(dlg);
+    let called = false;
+    dlg.close = (rv) => { called = true; };
+    Stick.handlers['close-modal'](null, '', null, dlg);
+    assert(called, 'close-modal should call close()');
+  });
+
+  test('close-modal passes return value when param provided', () => {
+    const dlg = el('<dialog></dialog>');
+    let rv;
+    dlg.close = (v) => { rv = v; };
+    Stick.handlers['close-modal'](null, 'confirm', null, dlg);
+    eq(rv, 'confirm');
+  });
+
+  test('show-modal / close-modal are safe on non-dialog (optional chaining)', () => {
+    const div = el('<div></div>');
+    // Should not throw even though div has no showModal/close
+    Stick.handlers['show-modal'](null, '', null, div);
+    Stick.handlers['close-modal'](null, '', null, div);
+    assert(true, 'no exception thrown');
+  });
+});
+
 suite('data-stick-passive / data-stick-capture', () => {
   test('passive modifier does not throw', () => {
     let fired = false;

@@ -50,6 +50,7 @@ data-stick="event:handler:param"
 | `data-stick-debounce="300"` | Debounce handler by N ms |
 | `data-stick-throttle="300"` | Throttle handler by N ms |
 | `data-stick-confirm="message"` | `window.confirm()` gate before handler |
+| `data-stick-key="Enter"` | Only fire when `event.key` matches (comma-separated, e.g. `"Enter,Escape"`) |
 | `data-stick-passive` | Add event listener as passive (use for `scroll`/`touchmove`) |
 | `data-stick-capture` | Add event listener in capture phase |
 | `data-stick-method="POST"` | HTTP method for `fetch` handler |
@@ -140,6 +141,9 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 |---------|--------|
 | `copy` | `navigator.clipboard.writeText(param \|\| el.textContent)` |
 | `navigate` | `window.location.href = param` |
+| `open` | `window.open(param, '_blank', 'noopener')` |
+| `back` | `window.history.back()` |
+| `forward` | `window.history.forward()` |
 | `reload` | `window.location.reload()` |
 | `print` | `window.print()` |
 
@@ -186,6 +190,13 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | Handler | Effect |
 |---------|--------|
 | `set-data` | `target.dataset[key] = val` — param: `"key:value"` |
+
+### Native dialog
+
+| Handler | Effect |
+|---------|--------|
+| `show-modal` | `target.showModal()` — open native `<dialog>` as modal |
+| `close-modal` | `target.close(param?)` — close native `<dialog>` |
 
 ### Storage
 
@@ -264,6 +275,21 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 <!-- Navigate to sibling (no ID needed) -->
 <button data-stick="click:toggle" data-stick-target="next">Toggle next</button>
 <div>This toggles</div>
+
+<!-- Native dialog modal -->
+<button data-stick="click:show-modal:" data-stick-target="#my-dialog">Open</button>
+<dialog id="my-dialog">
+  <p>Hello from dialog</p>
+  <button data-stick="click:close-modal:" data-stick-target="closest:dialog">Close</button>
+</dialog>
+
+<!-- Submit form on Enter key -->
+<input data-stick="keydown:submit:" data-stick-key="Enter">
+
+<!-- Increment / decrement counter -->
+<button data-stick="click:decrement:" data-stick-target="#count">−</button>
+<span id="count">0</span>
+<button data-stick="click:increment:" data-stick-target="#count">+</button>
 ```
 
 ---
@@ -271,7 +297,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 ## JavaScript API
 
 ```js
-Stick.version          // "2.1.0"
+Stick.version          // "2.2.0"
 
 Stick.add(name, fn)    // register a handler — chainable
 // fn signature: (el, param, event, target) => void | Promise<void>
