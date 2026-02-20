@@ -258,6 +258,11 @@
     .add('enable',       (el, p, e, t) => { t.disabled = false; })
     .add('reload',       ()            => { window.location.reload(); })
     .add('print',        ()            => { window.print(); })
+    // Timing
+    .add('wait', (el, p, e, t) => {
+      const ms = parseInt(p, 10) || 0;
+      return new Promise(resolve => setTimeout(resolve, ms));
+    })
     // Debug
     .add('log',          (el, p)       => { console.log('[Stick]', p || el); })
     .add('alert',        (el, p)       => { window.alert(p); })

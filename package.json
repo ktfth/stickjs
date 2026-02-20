@@ -4,15 +4,29 @@
   "description": "Declarative behavior for HTML elements. Zero dependencies.",
   "main": "stick.js",
   "types": "stick.d.ts",
-  "scripts": {
-    "minify": "npx esbuild stick.js --bundle --minify --outfile=stick.min.js"
+  "exports": {
+    ".": {
+      "require": "./stick.js",
+      "import": "./stick.js",
+      "default": "./stick.js"
+    }
   },
-  "keywords": ["declarative", "html", "behavior", "htmx", "vanilla", "framework"],
+  "files": [
+    "stick.js",
+    "stick.d.ts",
+    "llms.txt",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "minify": "npx esbuild stick.js --bundle --minify --outfile=stick.min.js --platform=browser",
+    "test": "echo 'Open test/stick.test.html in a browser to run tests'"
+  },
+  "keywords": ["declarative", "html", "behavior", "htmx", "vanilla", "framework", "no-js"],
   "author": "Kaique Silva <kaique.developer@gmail.com>",
   "license": "GPL-3.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/kaiquekandykoga/Stickjs"
-  },
-  "files": ["stick.js"]
+  }
 }

@@ -564,7 +564,7 @@ suite('Built-in: clear / set-html', () => {
 });
 
 suite('data-stick-debounce (async)', () => {
-  test('debounced handler fires after delay', (done) => {
+  test('debounced handler fires after delay', () => {
     // This test uses a manual async pattern
     let count = 0;
     Stick.add('_debounced', () => { count++; });
@@ -586,7 +586,7 @@ suite('data-stick-debounce (async)', () => {
 });
 
 suite('Stick.observe() — MutationObserver', () => {
-  test('auto-binds element added to observed root', (done) => {
+  test('auto-binds element added to observed root', () => {
     let fired = false;
     Stick.add('_obs-test', () => { fired = true; });
     const container = document.createElement('div');
@@ -602,6 +602,16 @@ suite('Stick.observe() — MutationObserver', () => {
         try { assert(fired, 'handler should fire after auto-bind'); resolve(); }
         catch(e) { resolve(e); }
       }, 0);
+    });
+  });
+});
+
+suite('Built-in: wait (async)', () => {
+  test('wait returns a Promise that resolves after N ms', () => {
+    const t0 = Date.now();
+    return Stick.handlers['wait'](null, '50', null, null).then(() => {
+      const elapsed = Date.now() - t0;
+      assert(elapsed >= 45, `expected >= 45ms, got ${elapsed}ms`);
     });
   });
 });

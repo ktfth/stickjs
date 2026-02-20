@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to Stick.js will be documented here.
+
+## [2.0.0] — 2026-02-20
+
+Complete rewrite. Zero dependencies. Vanilla JS.
+
+### Added
+- `data-stick="event:handler:param"` core syntax
+- `data-stick-target` — apply handler to another element
+- Relative targets: `"next"`, `"prev"`, `"parent"`, `"closest:sel"`
+- `data-stick-2/3/4/5` — stack multiple behaviors on one element
+- `data-stick-target-2/3/4/5` — per-slot targets for stacked behaviors
+- `data-stick-once` — remove listener after first fire
+- `data-stick-debounce="ms"` — debounce handler
+- `data-stick-throttle="ms"` — throttle handler
+- `data-stick-confirm="msg"` — window.confirm gate
+- `data-stick-bound` attribute — prevents double-binding; remove to rebind
+- `{{value}}`, `{{text}}`, `{{id}}`, `{{checked}}`, `{{data-*}}` param interpolation
+- `intersect` synthetic event (IntersectionObserver)
+- `Stick.observe()` — MutationObserver auto-bind
+- `Stick.version`, `Stick.handlers`, `Stick.parse()`, `Stick.bind()`
+- UMD wrapper — works as `<script>`, `require()`, or `import`
+- TypeScript types (`stick.d.ts`)
+- `llms.txt` — machine-readable API reference for LLMs
+
+### Built-in handlers (27)
+`show`, `hide`, `toggle`, `add-class`, `remove-class`, `toggle-class`,
+`set-text`, `set-html`, `set-value`, `clear`, `set-attr`, `remove-attr`,
+`set-style`, `focus`, `scroll-to`, `copy`, `navigate`, `reload`, `print`,
+`submit`, `reset`, `prevent`, `stop`, `dispatch`, `emit`, `remove`,
+`disable`, `enable`, `store`, `restore`, `fetch`, `log`, `alert`, `wait`
+
+### fetch handler options
+- `data-stick-method` — HTTP method (default: GET)
+- `data-stick-swap` — insertion mode (innerHTML, outerHTML, beforeend, …)
+- `data-stick-loading` — button label while in-flight
+- `data-stick-headers` — JSON string of fetch headers
+- `data-stick-json` — JSON body template with interpolation (auto-sets Content-Type)
+- `data-stick-error` — element to display fetch errors
+
+### Removed
+- jQuery dependency
+- Old `$.handler:param` syntax
+- `build/` directory (Ant/Java build tools)
+- All HTML5 Boilerplate scaffolding
+
+## [1.x] — 2011
+
+Original experimental release. jQuery-based.
+Syntax: `data-stick="$.handler:param"`. Handlers: alert, confirm, log, validate.
