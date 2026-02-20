@@ -3,83 +3,105 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stick.js</title>
+  <title>Stick.js — demo</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; }
-    h1 span { color: #e7056b; }
-    pre { background: #f4f4f4; padding: 1rem; border-radius: 4px; overflow-x: auto; }
-    button { cursor: pointer; padding: .4rem .9rem; margin: .25rem 0; }
-    input { padding: .4rem; margin: .25rem 0; border: 1px solid #ccc; border-radius: 3px; }
-    input.invalid { box-shadow: 0 0 4px #e7056b; }
-    input.valid   { box-shadow: 0 0 4px #2ecc71; }
-    #log-output   { font-size: .85rem; color: #555; min-height: 1.2em; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    h1 { margin-bottom: .25rem; } h1 span { color: #e7056b; }
+    h2 { margin-top: 2.5rem; border-bottom: 1px solid #eee; padding-bottom: .3rem; }
+    pre { background: #f6f6f6; padding: 1rem; border-radius: 4px; overflow-x: auto; font-size: .85rem; }
+    code { font-size: .9em; background: #f0f0f0; padding: 0 .25em; border-radius: 2px; }
+    button { cursor: pointer; padding: .4rem .9rem; border: 1px solid #ccc; border-radius: 3px; background: #fff; }
+    button:hover { background: #f0f0f0; }
+    input, textarea { padding: .4rem; border: 1px solid #ccc; border-radius: 3px; width: 100%; }
+    .box { border: 1px dashed #ccc; padding: 1rem; border-radius: 4px; margin: .5rem 0; }
+    .pill { display: inline-block; padding: .2rem .6rem; border-radius: 99px; background: #e7056b; color: #fff; font-size: .8rem; }
+    .pill.active { background: #2ecc71; }
+    #panel { background: #fffbe6; padding: 1rem; border-radius: 4px; }
+    #log { color: #555; font-size: .85rem; min-height: 1.2em; }
   </style>
 </head>
 <body>
 
-<h1><span>Stick.js</span> — declarative behavior</h1>
-<p>Annotate any element with <code>data-stick="event:handler:param"</code> and behavior happens automatically — no JavaScript glue required.</p>
+<h1><span>Stick.js</span></h1>
+<p>Declarative behavior via <code>data-stick="event:handler:param"</code>. Zero dependencies. <a href="stick.js">stick.js</a></p>
 
-<hr>
-
+<!-- ── Built-in handlers ──────────────────────────────────── -->
 <h2>Built-in handlers</h2>
+
+<h3>show / hide / toggle</h3>
+<pre><code>&lt;button data-stick="click:toggle" data-stick-target="#panel"&gt;Toggle panel&lt;/button&gt;
+&lt;div id="panel"&gt;I can be shown or hidden&lt;/div&gt;</code></pre>
+<button data-stick="click:toggle" data-stick-target="#panel">Toggle panel</button>
+<div id="panel" class="box">I can be shown or hidden declaratively.</div>
+
+<h3>add-class / remove-class / toggle-class</h3>
+<pre><code>&lt;button data-stick="click:toggle-class:active" data-stick-target="#badge"&gt;Toggle active&lt;/button&gt;
+&lt;span id="badge" class="pill"&gt;badge&lt;/span&gt;</code></pre>
+<button data-stick="click:toggle-class:active" data-stick-target="#badge">Toggle active</button>
+<span id="badge" class="pill">badge</span>
+
+<h3>copy</h3>
+<pre><code>&lt;button data-stick="click:copy:text copied to clipboard!"&gt;Copy text&lt;/button&gt;</code></pre>
+<button data-stick="click:copy:text copied to clipboard!">Copy text</button>
+
+<h3>scroll-to</h3>
+<pre><code>&lt;button data-stick="click:scroll-to" data-stick-target="#bottom"&gt;Scroll to bottom&lt;/button&gt;</code></pre>
+<button data-stick="click:scroll-to" data-stick-target="#bottom">Scroll to bottom ↓</button>
 
 <h3>log</h3>
 <pre><code>&lt;button data-stick="click:log:hello from Stick"&gt;Log&lt;/button&gt;</code></pre>
-<button data-stick="click:log:hello from Stick">Log</button>
-<p id="log-output"></p>
+<button data-stick="click:log:hello from Stick"
+        data-stick-2="click:set-text:logged!" data-stick-target="#log">Log to console</button>
+<p id="log"></p>
 
-<h3>alert</h3>
-<pre><code>&lt;button data-stick="click:alert:Stick says hi!"&gt;Alert&lt;/button&gt;</code></pre>
-<button data-stick="click:alert:Stick says hi!">Alert</button>
+<!-- ── data-stick-target ─────────────────────────────────── -->
+<h2>data-stick-target</h2>
+<p>Apply the effect to <em>another</em> element — no JS needed.</p>
+<pre><code>&lt;!-- button shows a hidden section --&gt;
+&lt;button data-stick="click:show" data-stick-target="#secret"&gt;Reveal&lt;/button&gt;
+&lt;div id="secret" hidden&gt;You found me!&lt;/div&gt;</code></pre>
+<button data-stick="click:show" data-stick-target="#secret">Reveal</button>
+<div id="secret" hidden class="box">You found me!</div>
 
-<h3>toggle-class</h3>
-<pre><code>&lt;button data-stick="click:toggle-class:active" id="tc-btn"&gt;Toggle 'active'&lt;/button&gt;</code></pre>
-<button data-stick="click:toggle-class:active" id="tc-btn">Toggle 'active'</button>
-<p style="font-size:.85rem;color:#555">Open DevTools → inspect #tc-btn to see the class toggle.</p>
+<!-- ── Multiple behaviors ────────────────────────────────── -->
+<h2>Multiple behaviors (data-stick-2, data-stick-3…)</h2>
+<p>Stack behaviors on one element without writing JS.</p>
+<pre><code>&lt;button
+  data-stick="click:add-class:loading"
+  data-stick-2="click:log:button clicked"
+  data-stick-3="click:copy:stacked behaviors!"&gt;
+  Stack them
+&lt;/button&gt;</code></pre>
+<button
+  data-stick="click:add-class:loading" data-stick-target="#stack-target"
+  data-stick-2="click:log:button clicked"
+  data-stick-3="click:copy:stacked behaviors!">Stack them</button>
+<div id="stack-target" class="box">class="<span id="st-class">…</span>"</div>
+<script>
+  // update the class display
+  document.querySelector('[data-stick-target="#stack-target"]')
+    ?.addEventListener('click', () => {
+      document.getElementById('st-class').textContent =
+        document.getElementById('stack-target').className;
+    });
+</script>
 
-<h3>validate email</h3>
-<pre><code>&lt;input data-stick="input:validate-email:" type="text" placeholder="email@example.com"&gt;</code></pre>
-<input data-stick="input:validate-email:" type="text" placeholder="email@example.com">
-
-<hr>
-
-<h2>Register your own handler</h2>
+<!-- ── Custom handler ────────────────────────────────────── -->
+<h2>Register a custom handler</h2>
 <pre><code>Stick.add('shout', (el, param) => {
   el.textContent = param.toUpperCase() + '!!!';
-});
-</code></pre>
+});</code></pre>
 <button data-stick="click:shout:hello world">Shout</button>
 
-<hr>
-<p style="font-size:.8rem;color:#aaa">
-  <a href="https://github.com/kaiquekandykoga/Stickjs">Stick.js</a> — zero dependencies, ~70 lines.
-</p>
+<!-- ── Scroll target ─────────────────────────────────────── -->
+<div id="bottom" class="box" style="margin-top:4rem">
+  <strong>Bottom of page</strong> — scroll-to target reached.
+  <button data-stick="click:scroll-to" data-stick-target="body">Back to top ↑</button>
+</div>
 
 <script src="stick.js"></script>
 <script>
-  // ── built-in handlers ───────────────────────────────────────────
-  Stick.add('log', (el, param) => {
-    const out = document.getElementById('log-output');
-    if (out) out.textContent = '→ ' + param;
-    console.log('[Stick:log]', param);
-  });
-
-  Stick.add('alert', (el, param) => {
-    window.alert(param);
-  });
-
-  Stick.add('toggle-class', (el, param) => {
-    el.classList.toggle(param);
-  });
-
-  Stick.add('validate-email', (el) => {
-    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value);
-    el.classList.toggle('valid',   ok);
-    el.classList.toggle('invalid', !ok && el.value.length > 0);
-  });
-
-  // ── custom handler example ──────────────────────────────────────
   Stick.add('shout', (el, param) => {
     el.textContent = param.toUpperCase() + '!!!';
   });

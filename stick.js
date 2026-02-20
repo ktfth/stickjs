@@ -1,12 +1,27 @@
 /*!
  * Stick.js — declarative behavior for HTML elements
+ * https://github.com/kaiquekandykoga/Stickjs
  *
- * Syntax:  data-stick="event:handler:param"
- * Example: data-stick="click:log:hello world"
+ * Syntax:
+ *   data-stick="event:handler:param"
+ *   data-stick-target="#selector"   (optional — apply handler to another element)
+ *   data-stick-2="event:handler:param"  (stack multiple behaviors)
  *
- * Register handlers: Stick.add('name', (el, param, event) => { ... })
- * Manual scan:       Stick.init()           // whole document
- *                    Stick.init(container)  // scoped to a node
+ * Examples:
+ *   <button data-stick="click:toggle-class:open" data-stick-target="#menu">Menu</button>
+ *   <button data-stick="click:copy:text to copy">Copy</button>
+ *   <input  data-stick="input:add-class:dirty">
+ *
+ * Register custom handlers:
+ *   Stick.add('name', (el, param, event, target) => { ... })
+ *     el     — element with data-stick (the trigger)
+ *     param  — string after second colon
+ *     event  — original DOM Event
+ *     target — resolved target (data-stick-target selector, or el itself)
+ *
+ * Manual scan:
+ *   Stick.init()             // whole document
+ *   Stick.init(container)    // scoped to a node (after dynamic render)
  */
 
 (function (global) {
@@ -14,24 +29,14 @@
 
   const handlers = {};
 
+  // ── core ──────────────────────────────────────────────────────────
+
   const Stick = {
-    /**
-     * Register a named handler.
-     * @param {string}   name
-     * @param {Function} fn   (el, param, event) => void
-     * @returns {Stick}  chainable
-     */
     add(name, fn) {
       handlers[name] = fn;
       return this;
     },
 
-    /**
-     * Parse a data-stick value.
-     * Format: "event:handler:param"  (param may contain colons)
-     * @param  {string} value
-     * @returns {{ event, handler, param } | null}
-     */
     parse(value) {
       if (!value) return null;
       const i1 = value.indexOf(':');
@@ -44,36 +49,64 @@
       };
     },
 
-    /**
-     * Bind a single element.
-     * @param {Element} el
-     */
     bind(el) {
-      const parsed = this.parse(el.dataset.stick);
-      if (!parsed) return;
+      // Resolve target element: data-stick-target="#id" or el itself
+      const targetSel = el.dataset.stickTarget;
+      const target = targetSel ? document.querySelector(targetSel) : el;
 
-      const { event, handler, param } = parsed;
-
-      if (typeof handlers[handler] !== 'function') {
-        console.warn(`[Stick] Unknown handler: "${handler}"`);
-        return;
+      if (targetSel && !target) {
+        console.warn(`[Stick] target not found: "${targetSel}"`);
       }
 
-      el.addEventListener(event, (e) => handlers[handler](el, param, e));
+      // Support data-stick, data-stick-2, data-stick-3 …
+      ['stick', 'stick2', 'stick3', 'stick4', 'stick5'].forEach((key) => {
+        const value = el.dataset[key];
+        if (!value) return;
+
+        const parsed = this.parse(value);
+        if (!parsed) return;
+
+        const { event, handler, param } = parsed;
+
+        if (typeof handlers[handler] !== 'function') {
+          console.warn(`[Stick] unknown handler: "${handler}"`);
+          return;
+        }
+
+        el.addEventListener(event, (e) => {
+          handlers[handler](el, param, e, target || el);
+        });
+      });
     },
 
-    /**
-     * Scan and bind all [data-stick] elements inside root.
-     * @param {Document|Element} root  defaults to document
-     * @returns {Stick} chainable
-     */
     init(root = document) {
       root.querySelectorAll('[data-stick]').forEach((el) => this.bind(el));
       return this;
     },
   };
 
-  // Auto-init after DOM is ready
+  // ── built-in handlers ─────────────────────────────────────────────
+
+  Stick
+    .add('show',         (el, p, e, t) => { t.hidden = false; })
+    .add('hide',         (el, p, e, t) => { t.hidden = true; })
+    .add('toggle',       (el, p, e, t) => { t.hidden = !t.hidden; })
+    .add('add-class',    (el, p, e, t) => { t.classList.add(p); })
+    .add('remove-class', (el, p, e, t) => { t.classList.remove(p); })
+    .add('toggle-class', (el, p, e, t) => { t.classList.toggle(p); })
+    .add('set-text',     (el, p, e, t) => { t.textContent = p; })
+    .add('set-value',    (el, p, e, t) => { t.value = p; })
+    .add('focus',        (el, p, e, t) => { t.focus(); })
+    .add('scroll-to',    (el, p, e, t) => { t.scrollIntoView({ behavior: 'smooth' }); })
+    .add('copy',         (el, p)       => { navigator.clipboard?.writeText(p || el.textContent.trim()); })
+    .add('log',          (el, p)       => { console.log('[Stick]', p || el); })
+    .add('alert',        (el, p)       => { window.alert(p); })
+    .add('submit',       (el, p, e, t) => { t.closest('form')?.submit(); })
+    .add('reset',        (el, p, e, t) => { t.closest('form')?.reset(); })
+    .add('prevent',      (el, p, e)    => { e.preventDefault(); });
+
+  // ── auto-init ─────────────────────────────────────────────────────
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => Stick.init());
   } else {
