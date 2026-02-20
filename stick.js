@@ -50,6 +50,7 @@
  * Synthetic events:
  *   ready      — fires immediately on bind (before any user interaction)
  *   intersect  — fires when element enters the viewport (IntersectionObserver)
+ *   watch      — fires immediately, then on every attribute mutation of el (MutationObserver)
  *
  * Handler signature:
  *   Stick.add('name', (el, param, event, target) => { ... })
@@ -77,7 +78,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION     = '2.6.0';
+  const VERSION     = '2.7.0';
   const handlers    = {};
   const listenerMap = new WeakMap(); // el → [{event, fn, options}]
   let   _debug      = false;
@@ -189,8 +190,14 @@
     parse(value) {
       if (!value) return null;
       const i1 = value.indexOf(':');
+      if (i1 === -1) return null;
       const i2 = value.indexOf(':', i1 + 1);
-      if (i1 === -1 || i2 === -1) return null;
+      // Allow "event:handler" shorthand — trailing colon is optional when param is empty
+      if (i2 === -1) return {
+        event:   value.slice(0, i1).trim(),
+        handler: value.slice(i1 + 1).trim(),
+        param:   '',
+      };
       return {
         event:   value.slice(0, i1).trim(),
         handler: value.slice(i1 + 1, i2).trim(),
@@ -249,6 +256,18 @@
           const resolved = interpolate(param, el);
           if (_debug) console.log(`[Stick:ready] ${handler}`, el, 'param=', resolved);
           targets.forEach(t => handlers[handler](el, resolved, { type: 'ready' }, t));
+          return;
+        }
+
+        if (event === 'watch') {
+          // Fire immediately (like ready), then on every attribute mutation of el
+          const fire = () => {
+            const resolved = interpolate(param, el);
+            if (_debug) console.log(`[Stick:watch] ${handler}`, el, 'param=', resolved);
+            targets.forEach(t => handlers[handler](el, resolved, { type: 'watch' }, t));
+          };
+          fire();
+          new MutationObserver(fire).observe(el, { attributes: true });
           return;
         }
 
@@ -329,6 +348,8 @@
     .add('open',         (el, p)       => { window.open(p, '_blank', 'noopener'); })
     .add('back',         ()            => { window.history.back(); })
     .add('forward',      ()            => { window.history.forward(); })
+    .add('history-push', (el, p)      => { window.history.pushState({}, '', p); })
+    .add('select',       (el, p, e, t) => { t.select?.(); })
     .add('submit',       (el, p, e, t) => { (t.tagName === 'FORM' ? t : t.closest('form'))?.submit(); })
     .add('reset',        (el, p, e, t) => { (t.tagName === 'FORM' ? t : t.closest('form'))?.reset(); })
     .add('prevent',      (el, p, e)    => { e.preventDefault(); })

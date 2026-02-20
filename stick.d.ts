@@ -3,9 +3,10 @@
  * https://github.com/kaiquekandykoga/Stickjs
  */
 
-/** Synthetic event passed for the "ready" and "intersect" events */
+/** Synthetic event passed for the "ready", "watch", and "intersect" events */
 export type StickSyntheticEvent =
   | { type: 'ready' }
+  | { type: 'watch' }
   | { type: 'intersect'; entry: IntersectionObserverEntry };
 
 /**

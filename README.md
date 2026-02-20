@@ -99,6 +99,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | Event | Trigger |
 |-------|---------|
 | `ready` | Fires immediately on bind — use to initialize state |
+| `watch` | Fires immediately on bind, then on every attribute mutation of `el` (MutationObserver) |
 | `intersect` | Element enters the viewport (IntersectionObserver) |
 
 ---
@@ -139,12 +140,13 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | `toggle-attr` | Toggle attribute presence — param is attr name (e.g. `"disabled"`, `"open"`) |
 | `set-style` | `target.style[prop] = val` — param: `"property:value"` |
 
-### Focus & scroll
+### Focus, scroll & selection
 
 | Handler | Effect |
 |---------|--------|
 | `focus` | `target.focus()` |
 | `scroll-to` | `target.scrollIntoView({ behavior: 'smooth' })` |
+| `select` | `target.select()` — select all text in an input/textarea |
 
 ### Clipboard & navigation
 
@@ -155,6 +157,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | `open` | `window.open(param, '_blank', 'noopener')` |
 | `back` | `window.history.back()` |
 | `forward` | `window.history.forward()` |
+| `history-push` | `window.history.pushState({}, '', param)` — update URL without reload |
 | `reload` | `window.location.reload()` |
 | `print` | `window.print()` |
 
@@ -335,7 +338,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 ## JavaScript API
 
 ```js
-Stick.version          // "2.6.0"
+Stick.version          // "2.7.0"
 
 Stick.add(name, fn)    // register a handler — chainable
 Stick.remove(name)     // unregister a handler — chainable

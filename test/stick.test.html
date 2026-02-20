@@ -1170,6 +1170,105 @@ suite('data-stick-passive / data-stick-capture', () => {
   });
 });
 
+suite('Stick.parse() — shorthand (no trailing colon)', () => {
+  test('"event:handler" parses without trailing colon', () => {
+    const r = Stick.parse('click:toggle');
+    assert(r !== null, 'should not return null');
+    eq(r.event, 'click');
+    eq(r.handler, 'toggle');
+    eq(r.param, '');
+  });
+
+  test('"event:handler" shorthand fires correctly when bound', () => {
+    let fired = false;
+    Stick.add('_shorthand', () => { fired = true; });
+    const btn = el('<button data-stick="click:_shorthand"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(fired, 'handler should fire with shorthand (no trailing colon)');
+  });
+
+  test('"event:handler:param" with colon still works', () => {
+    const r = Stick.parse('click:log:hello');
+    eq(r.param, 'hello');
+  });
+});
+
+suite('Synthetic event: watch', () => {
+  test('"watch" fires immediately on bind', () => {
+    let count = 0;
+    Stick.add('_watch-immediate', () => { count++; });
+    const div = el('<div data-stick="watch:_watch-immediate:"></div>');
+    document.getElementById('fixture').appendChild(div);
+    div.removeAttribute('data-stick-bound');
+    Stick.bind(div);
+    assert(count >= 1, '"watch" should fire at least once immediately on bind');
+  });
+
+  test('"watch" re-fires on attribute mutation', () => {
+    return new Promise(resolve => {
+      let count = 0;
+      Stick.add('_watch-mut', () => { count++; });
+      const div = el('<div data-stick="watch:_watch-mut:"></div>');
+      document.getElementById('fixture').appendChild(div);
+      div.removeAttribute('data-stick-bound');
+      Stick.bind(div);
+      const before = count;
+      div.setAttribute('data-foo', 'bar'); // mutation
+      setTimeout(() => {
+        try {
+          assert(count > before, '"watch" should re-fire after attribute mutation');
+          resolve();
+        } catch(e) { resolve(e); }
+      }, 20);
+    });
+  });
+
+  test('"watch" passes { type: "watch" } as event', () => {
+    let evType;
+    Stick.add('_watch-ev', (el, p, e) => { evType = e.type; });
+    const div = el('<div data-stick="watch:_watch-ev:"></div>');
+    document.getElementById('fixture').appendChild(div);
+    div.removeAttribute('data-stick-bound');
+    Stick.bind(div);
+    eq(evType, 'watch');
+  });
+});
+
+suite('Built-in: select', () => {
+  test('select calls .select() on target input', () => {
+    const inp = el('<input value="hello">');
+    document.getElementById('fixture').appendChild(inp);
+    let called = false;
+    inp.select = () => { called = true; };
+    Stick.handlers['select'](null, '', null, inp);
+    assert(called, 'select() should be called on target');
+  });
+
+  test('select is safe on non-input (optional chaining)', () => {
+    const div = el('<div></div>');
+    Stick.handlers['select'](null, '', null, div);
+    assert(true, 'no exception thrown on element without .select()');
+  });
+});
+
+suite('Built-in: history-push', () => {
+  test('history-push is registered', () => {
+    assert(typeof Stick.handlers['history-push'] === 'function', 'history-push should be registered');
+  });
+
+  test('history-push calls history.pushState with param', () => {
+    const orig = window.history.pushState;
+    let pushedUrl;
+    window.history.pushState = (state, title, url) => { pushedUrl = url; };
+    Stick.handlers['history-push'](null, '/new-path', null, null);
+    window.history.pushState = orig;
+    eq(pushedUrl, '/new-path');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {

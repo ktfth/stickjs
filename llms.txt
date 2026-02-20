@@ -17,7 +17,8 @@ Annotate any HTML element with `data-stick="event:handler:param"` to attach beha
 ## Full syntax
 
 ```
-data-stick="event:handler:param"
+data-stick="event:handler:param"  (trailing colon optional when param is empty — "click:toggle" works)
+data-stick="event:handler"        — shorthand, same as above
 data-stick-target="selector"       — apply to another element
 data-stick-2="event:handler:param" — stack a second behavior (up to data-stick-5)
 data-stick-target-2="#other"       — per-slot target for data-stick-2 (also -3, -4, -5)
@@ -93,6 +94,8 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | open           | window.open(param, '_blank', 'noopener')              |
 | back           | window.history.back()                                |
 | forward        | window.history.forward()                             |
+| history-push   | window.history.pushState({}, '', param) — update URL without reload |
+| select         | target.select() — select all text in input/textarea  |
 | show-modal     | target.showModal() — native &lt;dialog&gt;                  |
 | close-modal    | target.close(param?) — native &lt;dialog&gt;               |
 | submit         | closest form submit                                  |
@@ -123,13 +126,14 @@ data-stick-error="#error-el"       — element to show fetch errors in
 
 ```
 ready       — fires immediately on bind (before any user interaction)
+watch       — fires immediately on bind, then on every attribute mutation of el (MutationObserver)
 intersect   — IntersectionObserver; fires when element enters viewport
 ```
 
 ## JavaScript API
 
 ```js
-Stick.version              // "2.6.0"
+Stick.version              // "2.7.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.remove(name)         // unregister handler
 Stick.use(plugin)          // register plugin: fn(stick) | { install } | { name: fn, … }
@@ -192,6 +196,10 @@ When generating HTML with Stick.js, map user intent to attributes:
 | "register a plugin" | `Stick.use({ 'my-handler': (el, p, e, t) => { ... } })` |
 | "unbind element for cleanup" | `Stick.unbind(el)` |
 | "hide all matching elements" | `data-stick="click:hide:" data-stick-target="all:.notification"` |
+| "update URL without reload" | `data-stick="click:history-push:/new-path"` |
+| "select all text on focus" | `data-stick="focus:select" data-stick-target="self"` |
+| "react to data-attribute changes" | `data-stick="watch:set-text:{{data-count}}" data-stick-target="#display"` |
+| "toggle without trailing colon" | `data-stick="click:toggle" data-stick-target="#panel"` |
 
 ## Install
 

@@ -2,6 +2,15 @@
 
 All notable changes to Stick.js will be documented here.
 
+## [2.7.0] — 2026-02-19
+
+### Added (iter 18)
+- `parse()` shorthand — `"event:handler"` (no trailing colon) now valid; trailing colon remains optional
+- `watch` synthetic event — fires immediately on bind, then on every attribute mutation of `el` (MutationObserver)
+- `select` handler — `target.select()` — focus and select all text in an input/textarea
+- `history-push` handler — `window.history.pushState({}, '', param)` — update URL without page reload
+- 8 new browser tests covering all new features
+
 ## [2.6.0] — 2026-02-20
 
 ### Added (iter 17)
