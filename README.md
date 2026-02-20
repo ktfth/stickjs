@@ -6,6 +6,8 @@ Drop in one `<script>` and annotate your HTML — no JavaScript glue required fo
 
 ## Install
 
+
+
 **Script tag:**
 ```html
 <script src="stick.js"></script>
@@ -35,6 +37,33 @@ data-stick-loading="Loading…"        button label while fetch is in-flight
 | Event       | Trigger                                         |
 |-------------|-------------------------------------------------|
 | `intersect` | Element enters the viewport (IntersectionObserver) |
+
+## Param interpolation
+
+Use `{{token}}` inside any param to inject live element properties at event time:
+
+| Token | Value |
+|-------|-------|
+| `{{value}}` | `el.value` — input, select, textarea |
+| `{{text}}` | `el.textContent` |
+| `{{id}}` | `el.id` |
+| `{{name}}` | `el.name` |
+| `{{checked}}` | `"true"` or `"false"` |
+| `{{data-foo}}` | `el.dataset.foo` |
+
+```html
+<!-- Search as you type -->
+<input data-stick="input:fetch:/api/search?q={{value}}"
+       data-stick-target="#results"
+       data-stick-debounce="300">
+
+<!-- Dispatch event with dynamic ID -->
+<li data-stick="click:dispatch:item-selected" data-id="42">Item</li>
+<!-- elsewhere: el.addEventListener('item-selected', e => console.log(e.detail.source.dataset.id)) -->
+
+<!-- Store input value to localStorage -->
+<input data-stick="change:store:my-setting:{{value}}">
+```
 
 ## Quick examples
 
@@ -120,7 +149,38 @@ data-stick-loading="Loading…"        button label while fetch is in-flight
 | `stop`         | `event.stopPropagation()`                                 |
 | `log`          | `console.log(param)`                                      |
 | `alert`        | `window.alert(param)`                                     |
-| `fetch`        | Fetch URL, inject response into target (supports swap, method, form data) |
+| `dispatch`     | Dispatch a CustomEvent(param) on target, bubbling         |
+| `store`        | `localStorage.setItem(key, value)` — param: `"key:value"` |
+| `restore`      | `localStorage.getItem(param)` → set target value/text     |
+| `fetch`        | Fetch URL, inject response into target (swap, method, form data) |
+
+## UMD / ESM
+
+Works in all environments without a build step:
+
+```html
+<!-- Script tag -->
+<script src="stick.js"></script>
+```
+
+```js
+// CommonJS
+const Stick = require('stickjs');
+
+// ESM (bundler / Deno)
+import Stick from 'stickjs';
+```
+
+## TypeScript
+
+Full types included (`stick.d.ts`):
+
+```ts
+import Stick, { StickHandler } from 'stickjs';
+
+const myHandler: StickHandler = (el, param, event, target) => { … };
+Stick.add('my-handler', myHandler);
+```
 
 ## Register custom handlers
 

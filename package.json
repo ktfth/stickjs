@@ -3,6 +3,7 @@
   "version": "2.0.0",
   "description": "Declarative behavior for HTML elements. Zero dependencies.",
   "main": "stick.js",
+  "types": "stick.d.ts",
   "scripts": {
     "minify": "npx esbuild stick.js --bundle --minify --outfile=stick.min.js"
   },

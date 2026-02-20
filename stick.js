@@ -7,30 +7,44 @@
  *   data-stick-target="#selector"        apply handler to another element
  *   data-stick-2="event:handler:param"   stack behaviors (up to data-stick-5)
  *   data-stick-once                      remove listener after first run
- *   data-stick-debounce="300"            debounce (ms) before running handler
- *   data-stick-confirm="Are you sure?"   require confirmation before handler
+ *   data-stick-debounce="300"            debounce handler by N ms
+ *   data-stick-confirm="Are you sure?"   confirmation dialog before handler
  *   data-stick-method="POST"             HTTP method for fetch handler
  *   data-stick-swap="beforeend"          fetch insertion mode (default: innerHTML)
- *   data-stick-loading="Loading…"        button text while fetch is in-flight
+ *   data-stick-loading="Loading…"        button label while fetch is in-flight
+ *
+ * Param interpolation — use element properties inside param:
+ *   {{value}}   el.value            (input, select, textarea)
+ *   {{text}}    el.textContent
+ *   {{id}}      el.id
+ *   {{name}}    el.name
+ *   {{checked}} el.checked (true/false)
+ *   {{data-*}}  any data attribute, e.g. {{data-id}}
+ *
+ *   Example: data-stick="input:fetch:/api/search?q={{value}}"
+ *            data-stick="click:dispatch:item-selected:{{data-id}}"
  *
  * Synthetic events:
  *   intersect  — fires when element enters the viewport (IntersectionObserver)
  *
  * Handler signature:
  *   Stick.add('name', (el, param, event, target) => { ... })
- *     el     — element with data-stick (the trigger)
- *     param  — string after the second colon (may contain colons)
- *     event  — original DOM Event (or synthetic {type})
- *     target — resolved target element (data-stick-target or el)
  *
  * API:
- *   Stick.add(name, fn)    register a handler (chainable)
+ *   Stick.add(name, fn)    register handler (chainable)
  *   Stick.init(root?)      scan and bind [data-stick] elements (chainable)
  *   Stick.observe(root?)   auto-bind new elements via MutationObserver (chainable)
- *   Stick.parse(value)     parse data-stick string → { event, handler, param }
+ *   Stick.parse(value)     parse string → { event, handler, param } | null
  */
 
-(function (global) {
+(function (root, factory) {
+  // UMD: works as <script>, CommonJS (require), or ESM (import)
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.Stick = factory();
+  }
+}(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
   const handlers = {};
@@ -43,16 +57,32 @@
     return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), ms); };
   }
 
-  // Insert HTML into target according to swap mode
   function swap(target, html, mode) {
     switch (mode) {
-      case 'outerHTML':   target.outerHTML = html;                    break;
-      case 'beforeend':   target.insertAdjacentHTML('beforeend', html); break;
-      case 'afterend':    target.insertAdjacentHTML('afterend',  html); break;
+      case 'outerHTML':   target.outerHTML = html;                       break;
+      case 'beforeend':   target.insertAdjacentHTML('beforeend',   html); break;
+      case 'afterend':    target.insertAdjacentHTML('afterend',    html); break;
       case 'beforebegin': target.insertAdjacentHTML('beforebegin', html); break;
       case 'afterbegin':  target.insertAdjacentHTML('afterbegin',  html); break;
-      default:            target.innerHTML = html;                    break; // innerHTML
+      default:            target.innerHTML = html;                        break;
     }
+  }
+
+  // Resolve {{token}} placeholders using properties of el
+  function interpolate(param, el) {
+    return param.replace(/\{\{([\w-]+)\}\}/g, (_, key) => {
+      if (key === 'value')   return el.value   ?? '';
+      if (key === 'text')    return el.textContent.trim();
+      if (key === 'id')      return el.id      ?? '';
+      if (key === 'name')    return el.name    ?? '';
+      if (key === 'checked') return String(el.checked ?? false);
+      if (key.startsWith('data-')) return el.dataset[toCamel(key.slice(5))] ?? '';
+      return el.getAttribute(key) ?? '';
+    });
+  }
+
+  function toCamel(s) {
+    return s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
   }
 
   // ── core ──────────────────────────────────────────────────────────
@@ -79,13 +109,13 @@
       if (bound.has(el)) return;
       bound.add(el);
 
-      const targetSel = el.dataset.stickTarget;
-      const target    = targetSel ? document.querySelector(targetSel) : el;
+      const targetSel  = el.dataset.stickTarget;
+      const target     = targetSel ? document.querySelector(targetSel) : el;
       if (targetSel && !target) console.warn(`[Stick] target not found: "${targetSel}"`);
 
-      const once        = 'stickOnce'    in el.dataset;
-      const confirmMsg  = el.dataset.stickConfirm;
-      const debounceMs  = parseInt(el.dataset.stickDebounce, 10) || 0;
+      const once       = 'stickOnce'   in el.dataset;
+      const confirmMsg = el.dataset.stickConfirm;
+      const debounceMs = parseInt(el.dataset.stickDebounce, 10) || 0;
 
       ['stick', 'stick2', 'stick3', 'stick4', 'stick5'].forEach((key) => {
         const value = el.dataset[key];
@@ -101,13 +131,13 @@
           return;
         }
 
-        // Synthetic: intersect (IntersectionObserver)
         if (event === 'intersect') {
           const io = new IntersectionObserver((entries, obs) => {
             entries.forEach((entry) => {
               if (!entry.isIntersecting) return;
               if (confirmMsg && !window.confirm(confirmMsg)) return;
-              handlers[handler](el, param, { type: 'intersect', entry }, target || el);
+              const resolved = interpolate(param, el);
+              handlers[handler](el, resolved, { type: 'intersect', entry }, target || el);
               if (once) obs.unobserve(el);
             });
           });
@@ -117,7 +147,8 @@
 
         let fn = (e) => {
           if (confirmMsg && !window.confirm(confirmMsg)) return;
-          handlers[handler](el, param, e, target || el);
+          const resolved = interpolate(param, el);
+          handlers[handler](el, resolved, e, target || el);
         };
 
         if (debounceMs > 0) fn = debounce(fn, debounceMs);
@@ -148,44 +179,47 @@
   // ── built-in handlers ─────────────────────────────────────────────
 
   Stick
-    // Visibility
     .add('show',         (el, p, e, t) => { t.hidden = false; })
     .add('hide',         (el, p, e, t) => { t.hidden = true; })
     .add('toggle',       (el, p, e, t) => { t.hidden = !t.hidden; })
-    // CSS classes
     .add('add-class',    (el, p, e, t) => { t.classList.add(p); })
     .add('remove-class', (el, p, e, t) => { t.classList.remove(p); })
     .add('toggle-class', (el, p, e, t) => { t.classList.toggle(p); })
-    // Content
     .add('set-text',     (el, p, e, t) => { t.textContent = p; })
     .add('set-html',     (el, p, e, t) => { t.innerHTML = p; })
     .add('set-value',    (el, p, e, t) => { t.value = p; })
     .add('clear',        (el, p, e, t) => { t.textContent = ''; })
-    // Attr
     .add('set-attr',     (el, p, e, t) => { const [a, ...v] = p.split(':'); t.setAttribute(a, v.join(':')); })
     .add('remove-attr',  (el, p, e, t) => { t.removeAttribute(p); })
-    // Focus & scroll
     .add('focus',        (el, p, e, t) => { t.focus(); })
     .add('scroll-to',    (el, p, e, t) => { t.scrollIntoView({ behavior: 'smooth' }); })
-    // Clipboard
     .add('copy',         (el, p)       => { navigator.clipboard?.writeText(p || el.textContent.trim()); })
-    // Navigation
     .add('navigate',     (el, p)       => { window.location.href = p; })
-    // Forms
     .add('submit',       (el, p, e, t) => { (t.tagName === 'FORM' ? t : t.closest('form'))?.submit(); })
     .add('reset',        (el, p, e, t) => { (t.tagName === 'FORM' ? t : t.closest('form'))?.reset(); })
-    // Events
     .add('prevent',      (el, p, e)    => { e.preventDefault(); })
     .add('stop',         (el, p, e)    => { e.stopPropagation(); })
-    // Debug
     .add('log',          (el, p)       => { console.log('[Stick]', p || el); })
     .add('alert',        (el, p)       => { window.alert(p); })
+    // Dispatch a custom event — lets components talk without shared state
+    .add('dispatch',     (el, p, e, t) => {
+      t.dispatchEvent(new CustomEvent(p, { bubbles: true, detail: { source: el } }));
+    })
+    // LocalStorage
+    .add('store',        (el, p) => {
+      const [key, ...val] = p.split(':');
+      localStorage.setItem(key, val.join(':') || el.value || el.textContent.trim());
+    })
+    .add('restore',      (el, p, e, t) => {
+      const val = localStorage.getItem(p);
+      if (val !== null) t.value !== undefined ? (t.value = val) : (t.textContent = val);
+    })
     // Network
     .add('fetch', async (el, param, e, target) => {
       e?.preventDefault?.();
-      const method  = (el.dataset.stickMethod  || 'GET').toUpperCase();
-      const swapMode = el.dataset.stickSwap    || 'innerHTML';
-      const loading  = el.dataset.stickLoading || '';
+      const method   = (el.dataset.stickMethod  || 'GET').toUpperCase();
+      const swapMode =  el.dataset.stickSwap    || 'innerHTML';
+      const loading  =  el.dataset.stickLoading || '';
       const prev     = el.textContent;
       if (loading) el.textContent = loading;
       el.setAttribute('aria-busy', 'true');
@@ -207,12 +241,14 @@
 
   // ── auto-init ─────────────────────────────────────────────────────
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { Stick.init(); Stick.observe(); });
-  } else {
-    Stick.init();
-    Stick.observe();
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => { Stick.init(); Stick.observe(); });
+    } else {
+      Stick.init();
+      Stick.observe();
+    }
   }
 
-  global.Stick = Stick;
-})(window);
+  return Stick;
+}));
