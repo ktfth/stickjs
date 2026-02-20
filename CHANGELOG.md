@@ -2,6 +2,16 @@
 
 All notable changes to Stick.js will be documented here.
 
+## [2.1.0] — 2026-02-20
+
+### Added (iter 12)
+- `check`, `uncheck`, `toggle-check` handlers — checkbox control
+- `increment`, `decrement` handlers — counter mutation on text/input targets (optional step param)
+- `set-data` handler — `target.dataset[key] = value` (param: `"key:value"`)
+- `data-stick-passive` modifier — `addEventListener` with `passive: true` (performance for scroll/touch)
+- `data-stick-capture` modifier — `addEventListener` with `capture: true`
+- 13 new browser tests covering all new handlers and modifiers
+
 ## [2.0.0] — 2026-02-20
 
 Complete rewrite. Zero dependencies. Vanilla JS.
@@ -25,7 +35,7 @@ Complete rewrite. Zero dependencies. Vanilla JS.
 - TypeScript types (`stick.d.ts`)
 - `llms.txt` — machine-readable API reference for LLMs
 
-### Built-in handlers (27)
+### Built-in handlers (40)
 `show`, `hide`, `toggle`, `add-class`, `remove-class`, `toggle-class`,
 `set-text`, `set-html`, `set-value`, `clear`, `set-attr`, `remove-attr`,
 `set-style`, `focus`, `scroll-to`, `copy`, `navigate`, `reload`, `print`,

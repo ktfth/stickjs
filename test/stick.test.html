@@ -646,6 +646,113 @@ suite('data-stick-confirm', () => {
   });
 });
 
+suite('Built-in: check / uncheck / toggle-check', () => {
+  test('check sets checked=true', () => {
+    const cb = el('<input type="checkbox">');
+    cb.checked = false;
+    Stick.handlers['check'](null, '', null, cb);
+    assert(cb.checked === true, 'check should set checked=true');
+  });
+
+  test('uncheck sets checked=false', () => {
+    const cb = el('<input type="checkbox">');
+    cb.checked = true;
+    Stick.handlers['uncheck'](null, '', null, cb);
+    assert(cb.checked === false, 'uncheck should set checked=false');
+  });
+
+  test('toggle-check flips checked', () => {
+    const cb = el('<input type="checkbox">');
+    cb.checked = false;
+    Stick.handlers['toggle-check'](null, '', null, cb);
+    assert(cb.checked === true, 'toggle-check should flip false→true');
+    Stick.handlers['toggle-check'](null, '', null, cb);
+    assert(cb.checked === false, 'toggle-check should flip true→false');
+  });
+});
+
+suite('Built-in: increment / decrement', () => {
+  test('increment adds 1 by default', () => {
+    const span = el('<span>5</span>');
+    Stick.handlers['increment'](null, '', null, span);
+    eq(span.textContent, '6');
+  });
+
+  test('increment uses custom step', () => {
+    const span = el('<span>10</span>');
+    Stick.handlers['increment'](null, '5', null, span);
+    eq(span.textContent, '15');
+  });
+
+  test('decrement subtracts 1 by default', () => {
+    const span = el('<span>10</span>');
+    Stick.handlers['decrement'](null, '', null, span);
+    eq(span.textContent, '9');
+  });
+
+  test('decrement uses custom step', () => {
+    const span = el('<span>20</span>');
+    Stick.handlers['decrement'](null, '3', null, span);
+    eq(span.textContent, '17');
+  });
+
+  test('increment works on input.value', () => {
+    const inp = el('<input type="number" value="4">');
+    Stick.handlers['increment'](null, '2', null, inp);
+    eq(inp.value, '6');
+  });
+
+  test('increment starts at 0 for non-numeric text', () => {
+    const span = el('<span>hello</span>');
+    Stick.handlers['increment'](null, '', null, span);
+    eq(span.textContent, '1');
+  });
+});
+
+suite('Built-in: set-data', () => {
+  test('set-data sets dataset key', () => {
+    const div = el('<div></div>');
+    Stick.handlers['set-data'](null, 'status:active', null, div);
+    eq(div.dataset.status, 'active');
+  });
+
+  test('set-data converts kebab key to camelCase', () => {
+    const div = el('<div></div>');
+    Stick.handlers['set-data'](null, 'user-id:42', null, div);
+    eq(div.dataset.userId, '42');
+  });
+
+  test('set-data preserves colons in value', () => {
+    const div = el('<div></div>');
+    Stick.handlers['set-data'](null, 'url:http://example.com', null, div);
+    eq(div.dataset.url, 'http://example.com');
+  });
+});
+
+suite('data-stick-passive / data-stick-capture', () => {
+  test('passive modifier does not throw', () => {
+    let fired = false;
+    Stick.add('_passive-test', () => { fired = true; });
+    const btn = el('<button data-stick="click:_passive-test:" data-stick-passive></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(fired, 'handler should still fire with passive modifier');
+  });
+
+  test('capture modifier does not throw', () => {
+    let fired = false;
+    Stick.add('_capture-test', () => { fired = true; });
+    const btn = el('<button data-stick="click:_capture-test:" data-stick-capture></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click', { bubbles: true }));
+    assert(fired, 'handler should still fire with capture modifier');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {

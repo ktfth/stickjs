@@ -50,6 +50,8 @@ data-stick="event:handler:param"
 | `data-stick-debounce="300"` | Debounce handler by N ms |
 | `data-stick-throttle="300"` | Throttle handler by N ms |
 | `data-stick-confirm="message"` | `window.confirm()` gate before handler |
+| `data-stick-passive` | Add event listener as passive (use for `scroll`/`touchmove`) |
+| `data-stick-capture` | Add event listener in capture phase |
 | `data-stick-method="POST"` | HTTP method for `fetch` handler |
 | `data-stick-swap="beforeend"` | Fetch insertion mode (default: `innerHTML`) |
 | `data-stick-loading="Loading…"` | Button label while fetch is in-flight |
@@ -164,6 +166,27 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | `disable` | `target.disabled = true` |
 | `enable` | `target.disabled = false` |
 
+### Checkboxes
+
+| Handler | Effect |
+|---------|--------|
+| `check` | `target.checked = true` |
+| `uncheck` | `target.checked = false` |
+| `toggle-check` | Toggle `target.checked` |
+
+### Counters
+
+| Handler | Effect |
+|---------|--------|
+| `increment` | Add `param` (default `1`) to `target` value or textContent |
+| `decrement` | Subtract `param` (default `1`) from `target` value or textContent |
+
+### Data attributes
+
+| Handler | Effect |
+|---------|--------|
+| `set-data` | `target.dataset[key] = val` — param: `"key:value"` |
+
 ### Storage
 
 | Handler | Effect |
@@ -248,7 +271,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 ## JavaScript API
 
 ```js
-Stick.version          // "2.0.0"
+Stick.version          // "2.1.0"
 
 Stick.add(name, fn)    // register a handler — chainable
 // fn signature: (el, param, event, target) => void | Promise<void>

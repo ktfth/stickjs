@@ -25,6 +25,8 @@ data-stick-once                    — remove listener after first fire
 data-stick-debounce="300"          — debounce N ms
 data-stick-throttle="300"          — throttle N ms
 data-stick-confirm="message"       — require window.confirm() before running
+data-stick-passive                 — addEventListener passive:true (scroll/touch perf)
+data-stick-capture                 — addEventListener capture:true
 data-stick-method="POST"           — HTTP method for fetch handler
 data-stick-swap="beforeend"        — fetch insertion mode
 data-stick-loading="Loading…"      — button text while fetch is in-flight
@@ -91,6 +93,12 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | store          | localStorage.setItem(key, value) — param: "key:value"|
 | restore        | localStorage.getItem(param) → set target value/text  |
 | fetch          | fetch(param) → inject response into target           |
+| check          | target.checked = true                                |
+| uncheck        | target.checked = false                               |
+| toggle-check   | toggle target.checked                                |
+| set-data       | target.dataset[key] = value — param: "key:value"     |
+| increment      | target value/textContent += step (default 1)         |
+| decrement      | target value/textContent -= step (default 1)         |
 | intersect      | fires via IntersectionObserver when el enters viewport |
 
 ## Synthetic events
@@ -102,7 +110,7 @@ intersect   — IntersectionObserver; fires when element enters viewport
 ## JavaScript API
 
 ```js
-Stick.version              // "2.0.0"
+Stick.version              // "2.1.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.handlers             // frozen snapshot of { name: fn, … }
 Stick.init(root?)          // scan and bind [data-stick] under root (default: document)
@@ -136,6 +144,12 @@ When generating HTML with Stick.js, map user intent to attributes:
 | "copy link on click" | `data-stick="click:copy:https://example.com"` |
 | "submit form via AJAX" | `data-stick="submit:prevent:" data-stick-2="submit:fetch:/api" data-stick-target="#response"` |
 | "dispatch event for other components" | `data-stick="click:dispatch:user-selected" data-stick-target="#app"` |
+| "increment counter on click" | `data-stick="click:increment:" data-stick-target="#count"` |
+| "decrement with custom step" | `data-stick="click:decrement:5" data-stick-target="#count"` |
+| "check all checkboxes in group" | `data-stick="click:check:" data-stick-target=".cb-item"` |
+| "toggle checkbox on click" | `data-stick="click:toggle-check:" data-stick-target="#my-checkbox"` |
+| "tag element with data attribute" | `data-stick="click:set-data:status:active" data-stick-target="#item"` |
+| "passive scroll listener" | `data-stick="scroll:log:scrolled" data-stick-passive` |
 
 ## Install
 

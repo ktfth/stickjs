@@ -11,6 +11,8 @@
  *   data-stick-debounce="300"            debounce handler by N ms
  *   data-stick-throttle="300"           throttle handler by N ms
  *   data-stick-confirm="Are you sure?"   confirmation dialog before handler
+ *   data-stick-passive                   add listener as passive (good for scroll/touch)
+ *   data-stick-capture                   add listener in capture phase
  *   data-stick-method="POST"             HTTP method for fetch handler
  *   data-stick-swap="beforeend"          fetch insertion mode (default: innerHTML)
  *   data-stick-loading="Loading…"        button label while fetch is in-flight
@@ -60,7 +62,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION  = '2.0.0';
+  const VERSION  = '2.1.0';
   const handlers = {};
 
   // ── helpers ────────────────────────────────────────────────────────
@@ -147,6 +149,8 @@
       el.setAttribute('data-stick-bound', '');
 
       const once        = 'stickOnce'    in el.dataset;
+      const passive     = 'stickPassive' in el.dataset;
+      const capture     = 'stickCapture' in el.dataset;
       const confirmMsg  = el.dataset.stickConfirm;
       const debounceMs  = parseInt(el.dataset.stickDebounce,  10) || 0;
       const throttleMs  = parseInt(el.dataset.stickThrottle,  10) || 0;
@@ -205,7 +209,7 @@
         if (debounceMs > 0) fn = debounce(fn, debounceMs);
         if (throttleMs > 0) fn = throttle(fn, throttleMs);
 
-        el.addEventListener(event, fn, { once });
+        el.addEventListener(event, fn, { once, passive, capture });
       });
     },
 
@@ -256,6 +260,23 @@
     .add('remove',       (el, p, e, t) => { t.remove(); })
     .add('disable',      (el, p, e, t) => { t.disabled = true; })
     .add('enable',       (el, p, e, t) => { t.disabled = false; })
+    // Checkbox
+    .add('check',        (el, p, e, t) => { t.checked = true; })
+    .add('uncheck',      (el, p, e, t) => { t.checked = false; })
+    .add('toggle-check', (el, p, e, t) => { t.checked = !t.checked; })
+    // Data attributes
+    .add('set-data',     (el, p, e, t) => { const [k, ...v] = p.split(':'); t.dataset[toCamel(k)] = v.join(':'); })
+    // Counters — param is optional step (default 1); works on inputs and text nodes
+    .add('increment', (el, p, e, t) => {
+      const step = parseFloat(p) || 1;
+      if (t.matches?.('input,select,textarea')) t.value = String((parseFloat(t.value) || 0) + step);
+      else t.textContent = String((parseFloat(t.textContent) || 0) + step);
+    })
+    .add('decrement', (el, p, e, t) => {
+      const step = parseFloat(p) || 1;
+      if (t.matches?.('input,select,textarea')) t.value = String((parseFloat(t.value) || 0) - step);
+      else t.textContent = String((parseFloat(t.textContent) || 0) - step);
+    })
     .add('reload',       ()            => { window.location.reload(); })
     .add('print',        ()            => { window.print(); })
     // Timing
