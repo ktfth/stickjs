@@ -88,7 +88,10 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | `{{id}}` | `el.id` |
 | `{{name}}` | `el.name` |
 | `{{checked}}` | `"true"` or `"false"` |
+| `{{index}}` | Position among parent's children (0-based) |
+| `{{length}}` | `el.children.length` |
 | `{{data-foo}}` | `el.dataset.foo` |
+| `{{href}}`, `{{src}}`, etc. | Any attribute via `el.getAttribute(name)` |
 
 ### Synthetic events
 
@@ -331,10 +334,13 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 ## JavaScript API
 
 ```js
-Stick.version          // "2.4.0"
+Stick.version          // "2.5.0"
 
 Stick.add(name, fn)    // register a handler — chainable
 Stick.remove(name)     // unregister a handler — chainable
+Stick.use(plugin)      // register a plugin — chainable
+                       // plugin: fn(stick) | { install(stick) } | { 'name': fn, … }
+Stick.unbind(el)       // remove all listeners from el, clear data-stick-bound — chainable
 // fn signature: (el, param, event, target) => void | Promise<void>
 //   el     — trigger element (has data-stick)
 //   param  — string after second colon, {{tokens}} already resolved

@@ -2,6 +2,18 @@
 
 All notable changes to Stick.js will be documented here.
 
+## [2.5.0] — 2026-02-20
+
+### Added (iter 16)
+- `Stick.use(plugin)` — plugin system: fn(stick) | { install } | { name: fn, … }
+- `Stick.unbind(el)` — remove all listeners from el, clear data-stick-bound (enables clean SPA unmount)
+- `{{index}}` interpolation — element's position among parent's children (0-based)
+- `{{length}}` interpolation — `el.children.length`
+- `{{attr}}` interpolation — any attribute via `el.getAttribute(attr)` (always worked, now documented)
+- Updated `stick.d.ts` — full TypeScript coverage: `StickPlugin`, `StickSyntheticEvent`, `use`, `unbind`
+- Internal: `listenerMap` WeakMap tracks attached listeners for `unbind` cleanup
+- 12 new browser tests
+
 ## [2.4.0] — 2026-02-20
 
 ### Added (iter 15)

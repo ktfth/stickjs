@@ -38,7 +38,10 @@
  *   {{id}}      el.id
  *   {{name}}    el.name
  *   {{checked}} el.checked (true/false)
+ *   {{index}}   el's index among parent's children
+ *   {{length}}  el.children.length
  *   {{data-*}}  any data attribute, e.g. {{data-id}}
+ *   {{attr}}    any attribute, e.g. {{href}}, {{src}}
  *
  *   Example: data-stick="input:fetch:/api/search?q={{value}}"
  *            data-stick="click:dispatch:item-selected:{{data-id}}"
@@ -54,6 +57,8 @@
  *   Stick.version          semver string
  *   Stick.add(name, fn)    register handler (chainable)
  *   Stick.remove(name)     unregister handler (chainable)
+ *   Stick.use(plugin)      register a plugin: fn(stick) | { install } | { name: fn }
+ *   Stick.unbind(el)       remove all listeners and reset data-stick-bound (chainable)
  *   Stick.handlers         read-only map of registered handler names → fns
  *   Stick.init(root?)      scan and bind [data-stick] elements (chainable)
  *   Stick.observe(root?)   auto-bind new elements via MutationObserver (chainable)
@@ -70,8 +75,9 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION  = '2.4.0';
-  const handlers = {};
+  const VERSION     = '2.5.0';
+  const handlers    = {};
+  const listenerMap = new WeakMap(); // el → [{event, fn, options}]
 
   // ── helpers ────────────────────────────────────────────────────────
 
@@ -107,6 +113,8 @@
       if (key === 'id')      return el.id      ?? '';
       if (key === 'name')    return el.name    ?? '';
       if (key === 'checked') return String(el.checked ?? false);
+      if (key === 'index')   return el.parentElement ? String([...el.parentElement.children].indexOf(el)) : '0';
+      if (key === 'length')  return String(el.children?.length ?? 0);
       if (key.startsWith('data-')) return el.dataset[toCamel(key.slice(5))] ?? '';
       return el.getAttribute(key) ?? '';
     });
@@ -143,6 +151,28 @@
 
     remove(name) {
       delete handlers[name];
+      return this;
+    },
+
+    // Register multiple handlers at once.
+    // Accepts: fn(stick), { install(stick) {} }, or { 'name': fn, … }
+    use(plugin) {
+      if (typeof plugin === 'function') plugin(this);
+      else if (plugin && typeof plugin.install === 'function') plugin.install(this);
+      else if (plugin && typeof plugin === 'object') {
+        Object.entries(plugin).forEach(([name, fn]) => this.add(name, fn));
+      }
+      return this;
+    },
+
+    // Remove all event listeners from el and reset its bound state
+    unbind(el) {
+      const listeners = listenerMap.get(el);
+      if (listeners) {
+        listeners.forEach(({ event, fn, options }) => el.removeEventListener(event, fn, options));
+        listenerMap.delete(el);
+      }
+      el.removeAttribute('data-stick-bound');
       return this;
     },
 
@@ -238,7 +268,10 @@
         if (debounceMs > 0) fn = debounce(fn, debounceMs);
         if (throttleMs > 0) fn = throttle(fn, throttleMs);
 
-        el.addEventListener(event, fn, { once, passive, capture });
+        const options = { once, passive, capture };
+        if (!listenerMap.has(el)) listenerMap.set(el, []);
+        if (!once) listenerMap.get(el).push({ event, fn, options });
+        el.addEventListener(event, fn, options);
       });
     },
 

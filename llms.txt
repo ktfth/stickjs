@@ -59,7 +59,10 @@ data-stick-error="#error-el"       — element to show fetch errors in
 {{id}}       el.id
 {{name}}     el.name
 {{checked}}  el.checked → "true"/"false"
+{{index}}    el's position among parent.children (0-based)
+{{length}}   el.children.length
 {{data-foo}} el.dataset.foo
+{{href}}     el.getAttribute("href") — any attribute name works
 ```
 
 ## All built-in handlers
@@ -125,9 +128,11 @@ intersect   — IntersectionObserver; fires when element enters viewport
 ## JavaScript API
 
 ```js
-Stick.version              // "2.4.0"
+Stick.version              // "2.5.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.remove(name)         // unregister handler
+Stick.use(plugin)          // register plugin: fn(stick) | { install } | { name: fn, … }
+Stick.unbind(el)           // remove all listeners, clear data-stick-bound (allows rebind)
 Stick.handlers             // frozen snapshot of { name: fn, … }
 Stick.init(root?)          // scan and bind [data-stick] under root (default: document)
 Stick.observe(root?)       // MutationObserver auto-bind (default: document.body)
@@ -180,6 +185,9 @@ When generating HTML with Stick.js, map user intent to attributes:
 | "show one panel, hide siblings" | `data-stick="click:show" data-stick-target="#panel" data-stick-2="click:hide" data-stick-target-2="all:.panel"` |
 | "restore theme preference on load" | `data-stick="ready:restore:theme" data-stick-target="self"` |
 | "animate element on click" | `data-stick="click:animate:shake" data-stick-target="#icon"` |
+| "dispatch with list index" | `data-stick="click:dispatch:item-click:{{index}}"` |
+| "register a plugin" | `Stick.use({ 'my-handler': (el, p, e, t) => { ... } })` |
+| "unbind element for cleanup" | `Stick.unbind(el)` |
 | "hide all matching elements" | `data-stick="click:hide:" data-stick-target="all:.notification"` |
 
 ## Install

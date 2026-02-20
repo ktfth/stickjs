@@ -729,6 +729,105 @@ suite('Built-in: set-data', () => {
   });
 });
 
+suite('Interpolation: {{index}} and {{length}}', () => {
+  let capturedParam;
+  Stick.add('_idx-capture', (el, param) => { capturedParam = param; });
+
+  function fireCapture(htmlEl, tpl) {
+    htmlEl.dataset.stick = `click:_idx-capture:${tpl}`;
+    document.getElementById('fixture').appendChild(htmlEl);
+    htmlEl.removeAttribute('data-stick-bound');
+    Stick.bind(htmlEl);
+    htmlEl.dispatchEvent(new Event('click'));
+    return capturedParam;
+  }
+
+  test('{{index}} resolves to 0 for first child', () => {
+    const ul = document.createElement('ul');
+    ul.innerHTML = '<li></li><li></li><li></li>';
+    document.getElementById('fixture').appendChild(ul);
+    const val = fireCapture(ul.children[0], '{{index}}');
+    eq(val, '0');
+  });
+
+  test('{{index}} resolves to 2 for third child', () => {
+    const ul = document.createElement('ul');
+    ul.innerHTML = '<li></li><li></li><li></li>';
+    document.getElementById('fixture').appendChild(ul);
+    const val = fireCapture(ul.children[2], '{{index}}');
+    eq(val, '2');
+  });
+
+  test('{{length}} resolves to child count', () => {
+    const ul = document.createElement('ul');
+    ul.innerHTML = '<li></li><li></li><li></li>';
+    document.getElementById('fixture').appendChild(ul);
+    const val = fireCapture(ul, '{{length}}');
+    eq(val, '3');
+  });
+});
+
+suite('Stick.use() plugin system', () => {
+  test('use() with plain object registers handlers', () => {
+    Stick.use({ '_plugin-a': () => {}, '_plugin-b': () => {} });
+    assert(typeof Stick.handlers['_plugin-a'] === 'function', 'plugin-a registered');
+    assert(typeof Stick.handlers['_plugin-b'] === 'function', 'plugin-b registered');
+    Stick.remove('_plugin-a').remove('_plugin-b');
+  });
+
+  test('use() with function calls it with Stick', () => {
+    let received;
+    Stick.use(stick => { received = stick; });
+    assert(received === Stick, 'function plugin receives Stick instance');
+  });
+
+  test('use() with { install } calls install', () => {
+    let called = false;
+    Stick.use({ install(stick) { called = true; assert(stick === Stick); } });
+    assert(called, 'install() should be called');
+  });
+
+  test('use() is chainable', () => {
+    const result = Stick.use({});
+    assert(result === Stick, 'use() should return Stick');
+  });
+});
+
+suite('Stick.unbind()', () => {
+  test('unbind removes event listener', () => {
+    let count = 0;
+    Stick.add('_unbind-test', () => { count++; });
+    const btn = el('<button data-stick="click:_unbind-test:"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    eq(count, 1);
+    Stick.unbind(btn);
+    btn.dispatchEvent(new Event('click')); // listener removed, should not fire
+    eq(count, 1);
+  });
+
+  test('unbind clears data-stick-bound allowing rebind', () => {
+    let count = 0;
+    Stick.add('_rebind-test', () => { count++; });
+    const btn = el('<button data-stick="click:_rebind-test:"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    Stick.bind(btn);
+    Stick.unbind(btn);
+    assert(!btn.hasAttribute('data-stick-bound'), 'data-stick-bound should be removed after unbind');
+    Stick.bind(btn); // rebind
+    btn.dispatchEvent(new Event('click'));
+    eq(count, 1);
+  });
+
+  test('unbind is chainable', () => {
+    const div = el('<div></div>');
+    const result = Stick.unbind(div);
+    assert(result === Stick, 'unbind() should return Stick');
+  });
+});
+
 suite('Multi-target: "siblings"', () => {
   test('"siblings" targets all sibling elements', () => {
     const container = document.createElement('div');
