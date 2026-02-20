@@ -33,7 +33,7 @@ data-stick-stop                    — always call event.stopPropagation() befor
 data-stick-passive                 — addEventListener passive:true (scroll/touch perf)
 data-stick-capture                 — addEventListener capture:true
 data-stick-method="POST"           — HTTP method for fetch handler
-data-stick-swap="beforeend"        — fetch insertion mode
+data-stick-swap="beforeend"        — fetch insertion mode (innerHTML|outerHTML|prepend|append|beforeend|afterbegin|…)
 data-stick-loading="Loading…"      — button text while fetch is in-flight
 data-stick-headers='{"Authorization":"Bearer TOKEN"}' — fetch headers (JSON string)
 data-stick-json='{"key":"{{value}}"}' — JSON body for fetch POST
@@ -87,7 +87,9 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | set-style      | target.style[prop] = value — param: "property:value" |
 | remove-attr    | target.removeAttribute(param)                        |
 | toggle-attr    | toggle attribute presence on target (e.g. "disabled", "open") |
-| clone-template | clone &lt;template id="param"&gt; content and append to target |
+| clone-template | clone &lt;template&gt; matched by param; resolves {{tokens}} from el; appends to target |
+| sort           | sort target.children by textContent (default) or param key (e.g. "data-price") |
+| count          | set target.textContent to count of querySelectorAll(param) or target.children.length |
 | animate        | target.classList.add(param); auto-removes class after animationend |
 | focus          | target.focus()                                       |
 | scroll-to      | target.scrollIntoView({ behavior: "smooth" })        |
@@ -136,7 +138,7 @@ intersect   — IntersectionObserver; fires when element enters viewport
 ## JavaScript API
 
 ```js
-Stick.version              // "2.8.0"
+Stick.version              // "2.9.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.remove(name)         // unregister handler
 Stick.use(plugin)          // register plugin: fn(stick) | { install } | { name: fn, … }
@@ -207,6 +209,11 @@ When generating HTML with Stick.js, map user intent to attributes:
 | "back to top button" | `data-stick="click:scroll-top"` |
 | "pre-fill input from URL param" | `data-stick="ready:set-value:{{url:q}}" data-stick-target="self"` |
 | "remove item by id (delegation)" | `data-stick="click:fetch:/api/item/{{data-id}}" data-stick-method="DELETE" data-stick-delegate="[data-id]" data-stick-target="parent"` |
+| "add task from input on Enter" | `data-stick="keydown:clone-template:#task-tpl" data-stick-key="Enter" data-stick-target="#list"` (template uses {{value}}) |
+| "sort list alphabetically" | `data-stick="click:sort" data-stick-target="#list"` |
+| "sort by data attribute" | `data-stick="click:sort:data-price" data-stick-target="#list"` |
+| "count matching items" | `data-stick="click:count:.item" data-stick-target="#count"` |
+| "fetch and prepend results" | `data-stick="click:fetch:/api/more" data-stick-swap="prepend" data-stick-target="#list"` |
 
 ## Install
 

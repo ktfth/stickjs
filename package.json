@@ -1,6 +1,6 @@
 {
   "name": "stickjs",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "Declarative behavior for HTML elements. Zero dependencies.",
   "main": "stick.js",
   "types": "stick.d.ts",

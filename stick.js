@@ -18,7 +18,7 @@
  *   data-stick-capture                   add listener in capture phase
  *   data-stick-delegate=".item"          event delegation — listen on el, fire for matching children
  *   data-stick-method="POST"             HTTP method for fetch handler
- *   data-stick-swap="beforeend"          fetch insertion mode (default: innerHTML)
+ *   data-stick-swap="beforeend"          fetch insertion mode: innerHTML|outerHTML|prepend|append|beforeend|afterbegin|…
  *   data-stick-loading="Loading…"        button label while fetch is in-flight
  *   data-stick-headers='{"Authorization":"Bearer token"}' fetch headers (JSON)
  *   data-stick-json='{"key":"{{value}}"}' send JSON body instead of FormData
@@ -80,7 +80,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION     = '2.8.0';
+  const VERSION     = '2.9.0';
   const handlers    = {};
   const listenerMap = new WeakMap(); // el → [{event, fn, options}]
   let   _debug      = false;
@@ -103,11 +103,28 @@
   function swap(target, html, mode) {
     switch (mode) {
       case 'outerHTML':   target.outerHTML = html;                       break;
+      case 'prepend':
+      case 'afterbegin':  target.insertAdjacentHTML('afterbegin',  html); break;
+      case 'append':
       case 'beforeend':   target.insertAdjacentHTML('beforeend',   html); break;
       case 'afterend':    target.insertAdjacentHTML('afterend',    html); break;
       case 'beforebegin': target.insertAdjacentHTML('beforebegin', html); break;
-      case 'afterbegin':  target.insertAdjacentHTML('afterbegin',  html); break;
       default:            target.innerHTML = html;                        break;
+    }
+  }
+
+  // Walk a cloned DocumentFragment and interpolate {{tokens}} in text nodes and attributes
+  function interpolateClone(fragment, sourceEl) {
+    const walk = document.createTreeWalker(fragment, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walk.nextNode())) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (node.nodeValue.includes('{{')) node.nodeValue = interpolate(node.nodeValue, sourceEl);
+      } else {
+        [...node.attributes].forEach(attr => {
+          if (attr.value.includes('{{')) attr.value = interpolate(attr.value, sourceEl);
+        });
+      }
     }
   }
 
@@ -404,15 +421,33 @@
       t.classList.add(p);
       t.addEventListener('animationend', () => t.classList.remove(p), { once: true });
     })
-    // Template cloning — duplicate <template> content into target (no fetch needed)
+    // Template cloning — duplicate <template> content into target; {{tokens}} resolved from el
     .add('clone-template', (el, p, e, t) => {
       const tpl = document.querySelector(p);
       if (!tpl || tpl.tagName !== 'TEMPLATE') {
         console.warn(`[Stick] clone-template: no <template> at "${p}"`);
         return;
       }
-      t.appendChild(tpl.content.cloneNode(true));
+      const clone = tpl.content.cloneNode(true);
+      interpolateClone(clone, el);   // resolve {{tokens}} from trigger element
+      t.appendChild(clone);
       Stick.init(t);
+    })
+    // Sort target's children by textContent or a data/attribute key (param: "data-price" or "" for text)
+    .add('sort', (el, p, e, t) => {
+      const items = [...t.children];
+      items.sort((a, b) => {
+        const val = (node) => p
+          ? (node.dataset[toCamel(p.replace(/^data-/, ''))] ?? node.getAttribute(p) ?? node.textContent)
+          : node.textContent.trim();
+        return val(a).localeCompare(val(b), undefined, { numeric: true });
+      });
+      items.forEach(i => t.appendChild(i));
+    })
+    // Count matching elements and set target text (param: CSS selector, or empty = target.children.length)
+    .add('count', (el, p, e, t) => {
+      const n = p ? document.querySelectorAll(p).length : (t.children?.length ?? 0);
+      t.textContent = String(n);
     })
     // Debug
     .add('log',          (el, p)       => { console.log('[Stick]', p || el); })

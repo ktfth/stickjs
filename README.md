@@ -57,7 +57,7 @@ data-stick="event:handler:param"
 | `data-stick-capture` | Add event listener in capture phase |
 | `data-stick-delegate=".item"` | Event delegation — listen on `el`, fire only for matching descendant elements. Handler receives the matched child as `el`. |
 | `data-stick-method="POST"` | HTTP method for `fetch` handler |
-| `data-stick-swap="beforeend"` | Fetch insertion mode (default: `innerHTML`) |
+| `data-stick-swap="beforeend"` | Fetch insertion mode (default: `innerHTML`). Aliases: `prepend` = `afterbegin`, `append` = `beforeend` |
 | `data-stick-loading="Loading…"` | Button label while fetch is in-flight |
 | `data-stick-headers='{"Authorization":"Bearer TOKEN"}'` | Fetch headers (JSON string) |
 | `data-stick-json='{"key":"{{value}}"}'` | JSON body for fetch POST (auto-sets Content-Type) |
@@ -226,8 +226,10 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 
 | Handler | Effect |
 |---------|--------|
-| `clone-template` | Clone `<template>` matched by param selector and append to target. Auto-binds new elements. |
+| `clone-template` | Clone `<template>` matched by param selector, resolve `{{tokens}}` from `el`, append to target. Auto-binds new elements. |
 | `animate` | `target.classList.add(param)` — removes the class automatically after `animationend` |
+| `sort` | Sort `target.children` by textContent (default) or param key (e.g. `"data-price"`) — numeric-aware |
+| `count` | Set `target.textContent` to count of elements matching CSS param, or `target.children.length` when empty |
 
 ### Network
 
@@ -335,6 +337,24 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 <button data-stick="click:animate:bounce" data-stick-target="#icon">Bounce</button>
 <span id="icon">🎉</span>
 
+<!-- clone-template with interpolation — add items from input, no JS needed -->
+<template id="task-tpl">
+  <li>{{value}} <button data-stick="click:remove" data-stick-target="parent">×</button></li>
+</template>
+<input id="task-input" placeholder="New task"
+  data-stick="keydown:clone-template:#task-tpl"
+  data-stick-key="Enter"
+  data-stick-target="#task-list"
+  data-stick-2="keydown:set-value:"
+  data-stick-target-2="self">
+<ul id="task-list"></ul>
+
+<!-- Sort a list alphabetically -->
+<button data-stick="click:sort" data-stick-target="#task-list">Sort A–Z</button>
+
+<!-- Count items -->
+<span data-stick="ready:count:.task" data-stick-target="self"></span>
+
 <!-- Event delegation — single listener handles dynamic list items -->
 <ul data-stick="click:remove" data-stick-target="parent" data-stick-delegate=".item">
   <li class="item">Task A <button>×</button></li>
@@ -353,7 +373,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 ## JavaScript API
 
 ```js
-Stick.version          // "2.8.0"
+Stick.version          // "2.9.0"
 
 Stick.add(name, fn)    // register a handler — chainable
 Stick.remove(name)     // unregister a handler — chainable

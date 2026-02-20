@@ -2,6 +2,15 @@
 
 All notable changes to Stick.js will be documented here.
 
+## [2.9.0] — 2026-02-19
+
+### Added (iter 20)
+- `clone-template` now resolves `{{tokens}}` from the trigger element inside cloned text nodes and attributes — dynamic list generation fully declarative
+- `sort` handler — sort `target.children` alphabetically by textContent (default) or any `data-*`/attribute key (numeric-aware)
+- `count` handler — set `target.textContent` to count of elements matching CSS selector param, or `target.children.length` when param is empty
+- `data-stick-swap` now accepts `"prepend"` (alias for `afterbegin`) and `"append"` (alias for `beforeend`) for more natural naming
+- 6 new browser tests
+
 ## [2.8.0] — 2026-02-19
 
 ### Added (iter 19)
