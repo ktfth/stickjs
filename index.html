@@ -1,152 +1,88 @@
 <!DOCTYPE html>
-<!-- paulirish.com/2008/conditional-stylesheets-vs-css-
-hacks-answer-neither/ --> <!--[if lt IE 7]> <html class="no-js ie6
-oldie" lang="en"> <![endif]--> <!--[if IE 7]>    <html class="no-js ie7
-oldie" lang="en"> <![endif]--> <!--[if IE 8]>    <html class="no-js ie8
-oldie" lang="en"> <![endif]--> <!-- Consider adding a manifest.appcache:
-h5bp.com/d/Offline --> <!--[if gt IE 8]><!-->
-<html class="no-js" lang="en"> <!--<![endif]-->
+<html lang="en">
 <head>
   <meta charset="utf-8">
-
-  <!-- Use the .htaccess and remove these lines to avoid edge case issues.
-       More info: h5bp.com/b/378 -->
-  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-
-  <title>Stick.js Framework</title>
-  <meta name="description" content="">
-  <meta name="author" content="">
-
-  <!-- Mobile viewport optimized: j.mp/bplateviewport -->
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-
-  <!-- Place favicon.ico and apple-touch-icon.png in the root directory: mathiasbynens.be/notes/touch-icons -->
-  <link href='http://fonts.googleapis.com/css?family=Antic' rel='stylesheet' type='text/css'>
-  <link rel="stylesheet" href="css/style.css">
-  <!-- More ideas for your <head> here: h5bp.com/d/head-Tips -->
-
-  <!-- All JavaScript at the bottom, except this Modernizr build incl. Respond.js
-       Respond is a polyfill for min/max-width media queries. Modernizr enables HTML5 elements & feature detects;
-       for optimal performance, create your own custom Modernizr build: www.modernizr.com/download/ -->
-  <script src="js/libs/modernizr-2.0.6.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stick.js</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; }
+    h1 span { color: #e7056b; }
+    pre { background: #f4f4f4; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+    button { cursor: pointer; padding: .4rem .9rem; margin: .25rem 0; }
+    input { padding: .4rem; margin: .25rem 0; border: 1px solid #ccc; border-radius: 3px; }
+    input.invalid { box-shadow: 0 0 4px #e7056b; }
+    input.valid   { box-shadow: 0 0 4px #2ecc71; }
+    #log-output   { font-size: .85rem; color: #555; min-height: 1.2em; }
+  </style>
 </head>
 <body>
 
-  <header>
-        <div class='logo'>
-                    <h1>Welcome to <span>Stick.js</span></h1>
-        </div>
-  </header>
-  <div class="main" role="main">
+<h1><span>Stick.js</span> — declarative behavior</h1>
+<p>Annotate any element with <code>data-stick="event:handler:param"</code> and behavior happens automatically — no JavaScript glue required.</p>
 
-  <h2 class='subtitle'><span>Behaviors</span></h2>
-  <hr class='separator'>
-        <div class="demos">
-    <h3><span>Default Window</span> Behaviors:</h3>
-                <ul>
-                        <li>
-                                <p id='alert' data-stick='$.alert:Testing a behavior !'>Testing alert behavior.</p>
+<hr>
 
-        <button id='demo1'>Alert</button>
-                        </li>
-                        <li>
-                                <p id='confirm' data-stick='$.confirm:Do you want confirm this demo ?'>
-                    Testing confirm behavior.
-        </p>
+<h2>Built-in handlers</h2>
 
-        <button id='demo2'>Confirm</button>
-                        </li>
-                        <li>
-                                <p id='log' data-stick='$.log:Code for debug!'>
-                    Testing log behavior.
-        </p>
+<h3>log</h3>
+<pre><code>&lt;button data-stick="click:log:hello from Stick"&gt;Log&lt;/button&gt;</code></pre>
+<button data-stick="click:log:hello from Stick">Log</button>
+<p id="log-output"></p>
 
-        <button id='demo3'>Console log</button>
-                        </li>
-    </ul>
+<h3>alert</h3>
+<pre><code>&lt;button data-stick="click:alert:Stick says hi!"&gt;Alert&lt;/button&gt;</code></pre>
+<button data-stick="click:alert:Stick says hi!">Alert</button>
 
-    <hr class='separator'>
+<h3>toggle-class</h3>
+<pre><code>&lt;button data-stick="click:toggle-class:active" id="tc-btn"&gt;Toggle 'active'&lt;/button&gt;</code></pre>
+<button data-stick="click:toggle-class:active" id="tc-btn">Toggle 'active'</button>
+<p style="font-size:.85rem;color:#555">Open DevTools → inspect #tc-btn to see the class toggle.</p>
 
-    <h3><span>Validation</span> Behaviors:</h3>
-    <ul>
-                        <li>
-                                <fieldset id='email'>
-                    <div><label for='email'>Email: </label></div>
-                    <input type="text" id="email_field" data-stick='$.valid:email' />
-                    <button id='demo4'>Validate this email</button>
-        </fieldset>
-                        </li>
+<h3>validate email</h3>
+<pre><code>&lt;input data-stick="input:validate-email:" type="text" placeholder="email@example.com"&gt;</code></pre>
+<input data-stick="input:validate-email:" type="text" placeholder="email@example.com">
 
-      <li>
-                                <fieldset id='date'>
-                    <div><label for='date'>Date: </label></div>
-                    <input type="text" id="date_field" data-stick='$.valid:date' />
-                    <button id='demo5'>Validate this date</button>
-        </fieldset>
-        </li>
+<hr>
 
-        <li>
-               <fieldset id='url'>
-                    <div><label for='url'>URL: </label></div>
-                    <input type="text" id="url_field" data-stick='$.valid:url' />
-                    <button id='demo6'>Validate this url</button>
-                </fieldset>
-                
-        </li>
+<h2>Register your own handler</h2>
+<pre><code>Stick.add('shout', (el, param) => {
+  el.textContent = param.toUpperCase() + '!!!';
+});
+</code></pre>
+<button data-stick="click:shout:hello world">Shout</button>
 
-      <li>
-        <fieldset id='cep'>
-                    <div><label for='cep'>CEP: </label></div>
-                    <input type="text" id="cep_field" data-stick='$.valid:cep' />
-                    <button id='demo7'>Validate this cep</button>
-        </fieldset>
-      </li>
-        <li>
-            <fieldset id='zip'>
-                    <div><label for='zip'>Zip: </label></div>
-                    <input type="text" id="zip_field" data-stick='$.valid:zip' />
-                    <button id='demo8'>Validate this Zip postal code</button>
-            </fieldset>
-        </li>
+<hr>
+<p style="font-size:.8rem;color:#aaa">
+  <a href="https://github.com/kaiquekandykoga/Stickjs">Stick.js</a> — zero dependencies, ~70 lines.
+</p>
 
-                </ul>
-    <hr class='separator'>
+<script src="stick.js"></script>
+<script>
+  // ── built-in handlers ───────────────────────────────────────────
+  Stick.add('log', (el, param) => {
+    const out = document.getElementById('log-output');
+    if (out) out.textContent = '→ ' + param;
+    console.log('[Stick:log]', param);
+  });
 
-        </div>
+  Stick.add('alert', (el, param) => {
+    window.alert(param);
+  });
 
-  </div>
-  <footer>
-      <center>
-        <div>&copy; 2011</div>
-      </center>
-  </footer>
+  Stick.add('toggle-class', (el, param) => {
+    el.classList.toggle(param);
+  });
 
-  <!-- JavaScript at the bottom for fast page loading -->
+  Stick.add('validate-email', (el) => {
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value);
+    el.classList.toggle('valid',   ok);
+    el.classList.toggle('invalid', !ok && el.value.length > 0);
+  });
 
-  <!-- Grab Google CDN's jQuery, with a protocol relative URL; fall back to local if offline -->
-  <script src="//ajax.googleapis.com/ajax/libs/jquery/1.6.4/jquery.min.js"></script>
-  <script>window.jQuery || document.write('<script src="js/libs/jquery-1.6.4.min.js"><\/script>')</script>
-
-  <!-- scripts concatenated and minified via build script -->
-  <script defer src="js/mylibs/stick.js"></script>
-  <script defer src="js/plugins.js"></script>
-  <script defer src="js/script.js"></script>
-  <!-- end scripts -->
-
-  <!-- Asynchronous Google Analytics snippet. Change UA-XXXXX-X to be your site's ID.
-       mathiasbynens.be/notes/async-analytics-snippet -->
-  <script>
-    var _gaq=[['_setAccount','UA-XXXXX-X'],['_trackPageview'],['_trackPageLoadTime']];
-    (function(d,t){var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
-    g.src=('https:'==location.protocol?'//ssl':'//www')+'.google-analytics.com/ga.js';
-    s.parentNode.insertBefore(g,s)}(document,'script'));
-  </script>
-
-  <!-- Prompt IE 6 users to install Chrome Frame. Remove this if you want to support IE 6.
-       chromium.org/developers/how-tos/chrome-frame-getting-started -->
-  <!--[if lt IE 7 ]>
-    <script defer src="//ajax.googleapis.com/ajax/libs/chrome-frame/1.0.3/CFInstall.min.js"></script>
-    <script defer>window.attachEvent('onload',function(){CFInstall.check({mode:'overlay'})})</script>
-  <![endif]-->
-
-</body> </html>
+  // ── custom handler example ──────────────────────────────────────
+  Stick.add('shout', (el, param) => {
+    el.textContent = param.toUpperCase() + '!!!';
+  });
+</script>
+</body>
+</html>

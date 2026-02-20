@@ -1,43 +1,80 @@
-Stick.js
-========
+# Stick.js
 
- Experimental lib for control behavior directly in html tag attribute.
- 
- ![alt text](http://zapatopi.net/blog/walking-stick_defence_barton-wright_1.gif 'Stick.js')
- 
-Simple to use:
-===============
+Declarative behavior for HTML elements. Zero dependencies, ~70 lines of vanilla JS.
 
-In your tag, add the simple command '$.bahavior:message', for elements who return one
-message.
+## Install
 
-Examples:
-=========
+```html
+<script src="stick.js"></script>
+```
 
-### Alert behavior
+## Syntax
 
-&lt;p id="demo" data-stick="$.alert: My personal message !"&gt; My tag ! &lt;/p&gt;
+```
+data-stick="event:handler:param"
+```
 
-The "data-stick", is a attribute of html5, but this lib to parse all tags marked, 
-an are executed in browser who doesn't support this property.
+| Part      | Example    | Description                          |
+|-----------|------------|--------------------------------------|
+| `event`   | `click`    | Any DOM event name                   |
+| `handler` | `log`      | Registered handler name              |
+| `param`   | `hello`    | String passed to the handler (optional, may contain `:`) |
 
-Use an event of jQuery, for run this action:
+## Usage
 
-'$("#demo").bind("load", function () {
-	Stick.collect(this);
-});'
+```html
+<button data-stick="click:log:hello world">Click me</button>
+<input  data-stick="input:validate-email:">
+<form   data-stick="submit:send:">
+```
 
-Done, His appointment was labeled.
+## Register handlers
 
-Notes:
-======
+```js
+Stick.add('name', (el, param, event) => {
+  // el    — the DOM element
+  // param — the string from the attribute
+  // event — the original Event object
+});
+```
 
-*	'data-stick' - Identification of a behavior to send for stick.js;
-*	'$.' - do one call to your object;
-*	':' - Separate your mark;
-*	'Stick.collect()' - Function to collect and research a method in a tag, who was marked;
+## Example — custom handler
 
-	
-	
-	
-	
+```js
+Stick.add('copy-to-clipboard', (el, param) => {
+  navigator.clipboard.writeText(param || el.textContent);
+});
+```
+
+```html
+<button data-stick="click:copy-to-clipboard:some text to copy">Copy</button>
+```
+
+## Scoped init
+
+```js
+// Bind only elements inside a container (useful after dynamic rendering)
+Stick.init(document.querySelector('#my-section'));
+```
+
+## API
+
+| Method            | Description                                         |
+|-------------------|-----------------------------------------------------|
+| `Stick.add(name, fn)` | Register a handler. Returns `Stick` (chainable). |
+| `Stick.init(root?)`   | Scan and bind `[data-stick]` elements. Defaults to `document`. Returns `Stick`. |
+| `Stick.parse(value)`  | Parse a `data-stick` string. Returns `{ event, handler, param }` or `null`. |
+
+## LLM-friendly
+
+The pattern is intentionally simple to generate and describe:
+
+- **Describe behavior in plain text:** "on click, log the message 'hello'"
+- **Maps directly to:** `data-stick="click:log:hello"`
+- **Add a handler in one sentence:** `Stick.add('name', (el, param) => { ... })`
+
+No build step. No framework. Drop in `stick.js`, annotate your HTML, register handlers if needed.
+
+## License
+
+GPL-3.0 © 2011–2026 Kaique Silva
