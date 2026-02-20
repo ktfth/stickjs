@@ -8,10 +8,12 @@
  *   data-stick-2="event:handler:param"   stack behaviors (up to data-stick-5)
  *   data-stick-once                      remove listener after first run
  *   data-stick-debounce="300"            debounce handler by N ms
+ *   data-stick-throttle="300"           throttle handler by N ms
  *   data-stick-confirm="Are you sure?"   confirmation dialog before handler
  *   data-stick-method="POST"             HTTP method for fetch handler
  *   data-stick-swap="beforeend"          fetch insertion mode (default: innerHTML)
  *   data-stick-loading="Loading…"        button label while fetch is in-flight
+ *   data-stick-headers='{"Authorization":"Bearer token"}' fetch headers (JSON)
  *
  * Param interpolation — use element properties inside param:
  *   {{value}}   el.value            (input, select, textarea)
@@ -32,6 +34,7 @@
  *
  * API:
  *   Stick.add(name, fn)    register handler (chainable)
+ *   Stick.handlers         read-only map of registered handler names → fns
  *   Stick.init(root?)      scan and bind [data-stick] elements (chainable)
  *   Stick.observe(root?)   auto-bind new elements via MutationObserver (chainable)
  *   Stick.parse(value)     parse string → { event, handler, param } | null
@@ -54,6 +57,14 @@
   function debounce(fn, ms) {
     let t;
     return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), ms); };
+  }
+
+  function throttle(fn, ms) {
+    let last = 0;
+    return function (...args) {
+      const now = Date.now();
+      if (now - last >= ms) { last = now; fn.apply(this, args); }
+    };
   }
 
   function swap(target, html, mode) {
@@ -92,6 +103,9 @@
       return this;
     },
 
+    // Read-only view of all registered handlers
+    get handlers() { return Object.freeze({ ...handlers }); },
+
     parse(value) {
       if (!value) return null;
       const i1 = value.indexOf(':');
@@ -112,9 +126,10 @@
       const target     = targetSel ? document.querySelector(targetSel) : el;
       if (targetSel && !target) console.warn(`[Stick] target not found: "${targetSel}"`);
 
-      const once       = 'stickOnce'   in el.dataset;
-      const confirmMsg = el.dataset.stickConfirm;
-      const debounceMs = parseInt(el.dataset.stickDebounce, 10) || 0;
+      const once        = 'stickOnce'    in el.dataset;
+      const confirmMsg  = el.dataset.stickConfirm;
+      const debounceMs  = parseInt(el.dataset.stickDebounce,  10) || 0;
+      const throttleMs  = parseInt(el.dataset.stickThrottle,  10) || 0;
 
       ['stick', 'stick2', 'stick3', 'stick4', 'stick5'].forEach((key) => {
         const value = el.dataset[key];
@@ -151,6 +166,7 @@
         };
 
         if (debounceMs > 0) fn = debounce(fn, debounceMs);
+        if (throttleMs > 0) fn = throttle(fn, throttleMs);
 
         el.addEventListener(event, fn, { once });
       });
@@ -198,6 +214,13 @@
     .add('reset',        (el, p, e, t) => { (t.tagName === 'FORM' ? t : t.closest('form'))?.reset(); })
     .add('prevent',      (el, p, e)    => { e.preventDefault(); })
     .add('stop',         (el, p, e)    => { e.stopPropagation(); })
+    // DOM mutations
+    .add('remove',       (el, p, e, t) => { t.remove(); })
+    .add('disable',      (el, p, e, t) => { t.disabled = true; })
+    .add('enable',       (el, p, e, t) => { t.disabled = false; })
+    .add('reload',       ()            => { window.location.reload(); })
+    .add('print',        ()            => { window.print(); })
+    // Debug
     .add('log',          (el, p)       => { console.log('[Stick]', p || el); })
     .add('alert',        (el, p)       => { window.alert(p); })
     // Dispatch a custom event — lets components talk without shared state
@@ -219,19 +242,29 @@
       const method   = (el.dataset.stickMethod  || 'GET').toUpperCase();
       const swapMode =  el.dataset.stickSwap    || 'innerHTML';
       const loading  =  el.dataset.stickLoading || '';
+      const errorSel =  el.dataset.stickError;
+      const errorEl  =  errorSel ? document.querySelector(errorSel) : null;
       const prev     = el.textContent;
+
+      let headers = {};
+      try { headers = JSON.parse(el.dataset.stickHeaders || '{}'); } catch (_) {}
+
       if (loading) el.textContent = loading;
       el.setAttribute('aria-busy', 'true');
+      if (errorEl) errorEl.hidden = true;
+
       try {
         const body = method === 'GET' ? undefined
           : new FormData(el.closest('form') || el);
-        const res  = await fetch(param, { method, body });
+        const res  = await fetch(param, { method, body, headers });
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
         const text = await res.text();
         swap(target, text, swapMode);
         Stick.init(target);
       } catch (err) {
         console.error('[Stick:fetch]', err);
-        target.textContent = `Error: ${err.message}`;
+        if (errorEl) { errorEl.textContent = err.message; errorEl.hidden = false; }
+        else target.textContent = `Error: ${err.message}`;
       } finally {
         if (loading) el.textContent = prev;
         el.removeAttribute('aria-busy');

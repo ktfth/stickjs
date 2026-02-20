@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Stick.js — tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.4rem; } h1 span { color: #e7056b; }
+    .suite { margin: 1.5rem 0; }
+    .suite h2 { font-size: 1rem; margin-bottom: .4rem; border-bottom: 1px solid #eee; padding-bottom: .25rem; }
+    .result { font-size: .85rem; padding: .2rem 0; display: flex; gap: .5rem; align-items: baseline; }
+    .pass { color: #2ecc71; } .fail { color: #e7056b; }
+    .icon { font-size: .75rem; }
+    #summary { margin-top: 1.5rem; font-weight: bold; font-size: .95rem; }
+    #summary.all-pass { color: #2ecc71; }
+    #summary.has-fail  { color: #e7056b; }
+  </style>
+</head>
+<body>
+
+<h1><span>Stick.js</span> test suite</h1>
+<div id="suites"></div>
+<div id="summary"></div>
+
+<!-- Fixture (hidden) -->
+<div id="fixture" hidden></div>
+
+<script src="../stick.js"></script>
+<script>
+// ── tiny test harness ─────────────────────────────────────────────
+
+const results = [];
+let currentSuite = null;
+
+function suite(name, fn) {
+  currentSuite = { name, tests: [] };
+  fn();
+  results.push(currentSuite);
+}
+
+function test(name, fn) {
+  try {
+    fn();
+    currentSuite.tests.push({ name, pass: true });
+  } catch (err) {
+    currentSuite.tests.push({ name, pass: false, err: err.message });
+  }
+}
+
+function assert(condition, msg = 'assertion failed') {
+  if (!condition) throw new Error(msg);
+}
+
+function eq(a, b) {
+  assert(a === b, `expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+}
+
+// Fresh fixture element
+function el(html) {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  document.getElementById('fixture').appendChild(div);
+  return div.firstElementChild;
+}
+
+// ── tests ─────────────────────────────────────────────────────────
+
+suite('Stick.parse()', () => {
+  test('parses event:handler:param', () => {
+    const r = Stick.parse('click:log:hello');
+    eq(r.event, 'click');
+    eq(r.handler, 'log');
+    eq(r.param, 'hello');
+  });
+
+  test('param may contain colons (URLs)', () => {
+    const r = Stick.parse('click:fetch:https://example.com/api');
+    eq(r.param, 'https://example.com/api');
+  });
+
+  test('returns null for invalid string', () => {
+    eq(Stick.parse('nocolons'), null);
+    eq(Stick.parse(''), null);
+    eq(Stick.parse(null), null);
+  });
+
+  test('trims whitespace from parts', () => {
+    const r = Stick.parse(' click : log : hello ');
+    eq(r.event, 'click');
+    eq(r.handler, 'log');
+    eq(r.param, 'hello');
+  });
+});
+
+suite('Stick.add() / Stick.handlers', () => {
+  test('registers a handler', () => {
+    Stick.add('_test-noop', () => {});
+    assert(typeof Stick.handlers['_test-noop'] === 'function');
+  });
+
+  test('Stick.handlers is frozen (read-only snapshot)', () => {
+    const h = Stick.handlers;
+    assert(Object.isFrozen(h), 'handlers should be frozen');
+  });
+
+  test('add() is chainable', () => {
+    const r = Stick.add('_test-chain', () => {});
+    assert(r === Stick, 'add() should return Stick');
+  });
+});
+
+suite('Built-in: show / hide / toggle', () => {
+  test('show removes hidden', () => {
+    const t = el('<div hidden></div>');
+    Stick.handlers.show(null, '', null, t);
+    assert(!t.hidden, 'should not be hidden');
+  });
+
+  test('hide adds hidden', () => {
+    const t = el('<div></div>');
+    Stick.handlers.hide(null, '', null, t);
+    assert(t.hidden, 'should be hidden');
+  });
+
+  test('toggle flips hidden', () => {
+    const t = el('<div></div>');
+    Stick.handlers.toggle(null, '', null, t);
+    assert(t.hidden, 'should be hidden after first toggle');
+    Stick.handlers.toggle(null, '', null, t);
+    assert(!t.hidden, 'should be visible after second toggle');
+  });
+});
+
+suite('Built-in: class manipulation', () => {
+  test('add-class adds a class', () => {
+    const t = el('<div></div>');
+    Stick.handlers['add-class'](null, 'active', null, t);
+    assert(t.classList.contains('active'));
+  });
+
+  test('remove-class removes a class', () => {
+    const t = el('<div class="active"></div>');
+    Stick.handlers['remove-class'](null, 'active', null, t);
+    assert(!t.classList.contains('active'));
+  });
+
+  test('toggle-class toggles a class', () => {
+    const t = el('<div></div>');
+    Stick.handlers['toggle-class'](null, 'open', null, t);
+    assert(t.classList.contains('open'));
+    Stick.handlers['toggle-class'](null, 'open', null, t);
+    assert(!t.classList.contains('open'));
+  });
+});
+
+suite('Built-in: content', () => {
+  test('set-text sets textContent', () => {
+    const t = el('<div></div>');
+    Stick.handlers['set-text'](null, 'hello', null, t);
+    eq(t.textContent, 'hello');
+  });
+
+  test('set-html sets innerHTML', () => {
+    const t = el('<div></div>');
+    Stick.handlers['set-html'](null, '<b>bold</b>', null, t);
+    eq(t.innerHTML, '<b>bold</b>');
+  });
+
+  test('clear empties textContent', () => {
+    const t = el('<div>text</div>');
+    Stick.handlers['clear'](null, '', null, t);
+    eq(t.textContent, '');
+  });
+
+  test('set-value sets .value', () => {
+    const t = el('<input value="old">');
+    Stick.handlers['set-value'](null, 'new', null, t);
+    eq(t.value, 'new');
+  });
+});
+
+suite('Built-in: attributes', () => {
+  test('set-attr sets an attribute', () => {
+    const t = el('<div></div>');
+    Stick.handlers['set-attr'](null, 'aria-expanded:true', null, t);
+    eq(t.getAttribute('aria-expanded'), 'true');
+  });
+
+  test('set-attr handles value with colons', () => {
+    const t = el('<div></div>');
+    Stick.handlers['set-attr'](null, 'data-url:https://example.com', null, t);
+    eq(t.getAttribute('data-url'), 'https://example.com');
+  });
+
+  test('remove-attr removes an attribute', () => {
+    const t = el('<div hidden></div>');
+    Stick.handlers['remove-attr'](null, 'hidden', null, t);
+    assert(!t.hasAttribute('hidden'));
+  });
+});
+
+suite('Built-in: DOM mutations', () => {
+  test('remove removes element from DOM', () => {
+    const parent = el('<div><span id="_rm"></span></div>');
+    document.getElementById('fixture').appendChild(parent);
+    const child = parent.querySelector('span');
+    Stick.handlers['remove'](null, '', null, child);
+    assert(!parent.contains(child), 'child should be removed');
+  });
+
+  test('disable sets disabled', () => {
+    const t = el('<button>click</button>');
+    Stick.handlers['disable'](null, '', null, t);
+    assert(t.disabled);
+  });
+
+  test('enable clears disabled', () => {
+    const t = el('<button disabled>click</button>');
+    Stick.handlers['enable'](null, '', null, t);
+    assert(!t.disabled);
+  });
+});
+
+suite('Built-in: dispatch', () => {
+  test('dispatches a CustomEvent that bubbles', () => {
+    const t = el('<div></div>');
+    document.getElementById('fixture').appendChild(t);
+    const trigger = el('<button></button>');
+    let received = null;
+    t.addEventListener('my-event', (e) => { received = e; });
+    Stick.handlers['dispatch'](trigger, 'my-event', null, t);
+    assert(received !== null, 'event should be received');
+    assert(received.bubbles, 'event should bubble');
+    assert(received.detail.source === trigger, 'detail.source should be trigger el');
+  });
+});
+
+suite('Built-in: store / restore', () => {
+  test('store saves to localStorage', () => {
+    localStorage.removeItem('_stick-test');
+    const trigger = el('<button></button>');
+    Stick.handlers['store'](trigger, '_stick-test:hello', null, null);
+    eq(localStorage.getItem('_stick-test'), 'hello');
+    localStorage.removeItem('_stick-test');
+  });
+
+  test('restore sets value on target', () => {
+    localStorage.setItem('_stick-test', 'restored');
+    const t = el('<input>');
+    Stick.handlers['restore'](null, '_stick-test', null, t);
+    eq(t.value, 'restored');
+    localStorage.removeItem('_stick-test');
+  });
+});
+
+suite('{{interpolation}}', () => {
+  // Access interpolate via a custom handler that captures resolved param
+  let captured;
+  Stick.add('_capture', (el, param) => { captured = param; });
+
+  test('{{value}} resolves input value', () => {
+    const inp = el('<input data-stick="input:_capture:val={{value}}">');
+    inp.value = 'test123';
+    // Manually trigger bind and fire
+    inp.removeAttribute('data-stick-bound');
+    Stick.bind(inp);
+    inp.dispatchEvent(new Event('input'));
+    eq(captured, 'val=test123');
+  });
+
+  test('{{data-id}} resolves data attribute', () => {
+    const btn = el('<button data-stick="click:_capture:id={{data-id}}" data-id="42"></button>');
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    eq(captured, 'id=42');
+  });
+
+  test('multiple tokens in one param', () => {
+    const inp = el('<input data-stick="input:_capture:{{value}}-{{id}}" id="myinput">');
+    inp.value = 'hi';
+    inp.removeAttribute('data-stick-bound');
+    Stick.bind(inp);
+    inp.dispatchEvent(new Event('input'));
+    eq(captured, 'hi-myinput');
+  });
+});
+
+suite('Stick.init() + data-stick-bound', () => {
+  test('does not double-bind elements', () => {
+    let count = 0;
+    Stick.add('_count', () => { count++; });
+    const btn = el('<button data-stick="click:_count:"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    Stick.init(document.getElementById('fixture'));
+    Stick.init(document.getElementById('fixture')); // second call
+    btn.dispatchEvent(new Event('click'));
+    eq(count, 1); // only fired once
+  });
+
+  test('removing data-stick-bound allows rebind', () => {
+    let count = 0;
+    Stick.add('_recount', () => { count++; });
+    const btn = el('<button data-stick="click:_recount:"></button>');
+    document.getElementById('fixture').appendChild(btn);
+    Stick.init(document.getElementById('fixture'));
+    btn.removeAttribute('data-stick-bound');
+    Stick.init(document.getElementById('fixture')); // rebind
+    btn.dispatchEvent(new Event('click'));
+    eq(count, 2); // two listeners now (expected for rebind)
+  });
+});
+
+suite('data-stick-once', () => {
+  test('listener fires once then is removed', () => {
+    let count = 0;
+    Stick.add('_once-test', () => { count++; });
+    const btn = el('<button data-stick="click:_once-test:" data-stick-once></button>');
+    document.getElementById('fixture').appendChild(btn);
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    btn.dispatchEvent(new Event('click'));
+    eq(count, 1);
+  });
+});
+
+// ── render results ─────────────────────────────────────────────────
+
+let total = 0, passed = 0;
+const container = document.getElementById('suites');
+
+results.forEach(({ name, tests }) => {
+  const div = document.createElement('div');
+  div.className = 'suite';
+  div.innerHTML = `<h2>${name}</h2>`;
+  tests.forEach(({ name: tname, pass, err }) => {
+    total++;
+    if (pass) passed++;
+    const r = document.createElement('div');
+    r.className = `result ${pass ? 'pass' : 'fail'}`;
+    r.innerHTML = `<span class="icon">${pass ? '✓' : '✗'}</span> ${tname}${err ? ` — <em>${err}</em>` : ''}`;
+    div.appendChild(r);
+  });
+  container.appendChild(div);
+});
+
+const summary = document.getElementById('summary');
+summary.textContent = `${passed}/${total} tests passed`;
+summary.className = passed === total ? 'all-pass' : 'has-fail';
+console.log(`[Stick tests] ${passed}/${total} passed`);
+</script>
+</body>
+</html>
