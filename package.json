@@ -1,5 +1,5 @@
 {
-  "name": "stickjs",
+  "name": "@ktfth/stickjs",
   "version": "3.0.0",
   "description": "Declarative behavior for HTML elements. Zero dependencies.",
   "main": "stick.js",
@@ -26,7 +26,7 @@
   "scripts": {
     "minify": "npx esbuild stick.js --bundle --minify --outfile=stick.min.js --platform=browser",
     "test": "echo 'Open test/stick.test.html in a browser to run tests'",
-    "release": "npm run minify && npm publish && vercel --prod ./docs"
+    "release": "npm run minify && npm publish --access=public && vercel --prod ./docs"
   },
   "keywords": ["declarative", "html", "behavior", "htmx", "vanilla", "framework", "no-js", "components", "ui", "cli"],
   "author": "Kaique Silva <kaique.developer@gmail.com>",
