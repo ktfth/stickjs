@@ -1,0 +1,28 @@
+<!-- Stick UI: Command Palette
+     Requires: stick.js, stick-ui/plugins/command-palette.js
+     Optional: stick-ui.css (for styled palette)
+     Global shortcut: Ctrl+K (Cmd+K on Mac)
+-->
+
+<!-- Button trigger -->
+<button class="stk-btn" data-stick="click:command-palette">
+  Open Command Palette
+  <span class="stk-command-palette-shortcut" style="margin-left:8px">Ctrl+K</span>
+</button>
+
+<!-- Register commands -->
+<script>
+  stkCommandPalette.register([
+    // Navigation group
+    { id: 'nav-home',     label: 'Go to Home',       group: 'Navigation', shortcut: 'G H', action: function() { console.log('Navigate: Home'); } },
+    { id: 'nav-settings', label: 'Go to Settings',   group: 'Navigation', shortcut: 'G S', action: function() { console.log('Navigate: Settings'); } },
+    { id: 'nav-profile',  label: 'Go to Profile',    group: 'Navigation', shortcut: 'G P', action: function() { console.log('Navigate: Profile'); } },
+    { id: 'nav-docs',     label: 'Open Documentation', group: 'Navigation',                 action: function() { console.log('Navigate: Docs'); } },
+
+    // Actions group
+    { id: 'act-theme',    label: 'Toggle Dark Mode',  group: 'Actions', shortcut: 'Ctrl+D', action: function() { document.documentElement.toggleAttribute('data-theme'); } },
+    { id: 'act-copy',     label: 'Copy Current URL',  group: 'Actions', shortcut: 'Ctrl+C', action: function() { navigator.clipboard.writeText(location.href); } },
+    { id: 'act-reload',   label: 'Reload Page',       group: 'Actions', shortcut: 'Ctrl+R', action: function() { location.reload(); } },
+    { id: 'act-print',    label: 'Print Page',        group: 'Actions', shortcut: 'Ctrl+P', action: function() { window.print(); } }
+  ]);
+</script>
