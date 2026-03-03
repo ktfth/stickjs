@@ -2,6 +2,21 @@
 
 All notable changes to Stick.js will be documented here.
 
+## v3.0.0 — core hardening + a11y + transitions
+
+### New features
+- **Error boundary** — handler failures are caught and logged; one failing handler no longer breaks siblings on the same element
+- **`Stick.fire(el, handler, param?)`** — invoke any handler programmatically without events (chainable)
+- **`Stick.on(event, fn)`** — lifecycle hooks for `bind` and `unbind` events (chainable)
+- **`data-stick-group="name"`** — mutual exclusivity: `show`/`toggle`/`show-modal` hides others in the same group
+- **`data-stick-transition="name"`** — CSS enter/leave transitions: adds `name-enter-active` / `name-leave-active` classes with automatic cleanup
+- **`set-aria` handler** — set ARIA attributes declaratively, auto-prefixes `aria-`
+- **`toggle-aria` handler** — flip ARIA boolean attributes (`true` ↔ `false`)
+
+### Improvements
+- `show`/`hide`/`toggle` auto-manage `aria-expanded` on trigger element
+- All handler invocations wrapped in try/catch (error boundary)
+
 ## [2.9.0] — 2026-02-19
 
 ### Added (iter 20)

@@ -4,9 +4,9 @@
  */
 
 /**
- * Stick.js 2.8.0
+ * Stick.js 3.0.0
  *
- * New in 2.8: data-stick-delegate, {{url:key}} interpolation, scroll-top handler
+ * New in 3.0: error boundary, fire(), on(), group, transition, set-aria, toggle-aria
  */
 
 /** Synthetic event passed for the "ready", "watch", and "intersect" events */
@@ -62,6 +62,9 @@ export interface StickInstance {
    * allowing it to be re-bound cleanly. Chainable.
    */
   unbind(el: Element): this;
+
+  /** Enable or disable verbose console logging (dev mode). Chainable. */
+  debug(enabled?: boolean): this;
 
   /** Register a lifecycle hook. Events: 'bind', 'unbind'. Chainable. */
   on(event: 'bind' | 'unbind', fn: (el: Element) => void): this;

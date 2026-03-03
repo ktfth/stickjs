@@ -38,6 +38,8 @@ data-stick-loading="Loading…"      — button text while fetch is in-flight
 data-stick-headers='{"Authorization":"Bearer TOKEN"}' — fetch headers (JSON string)
 data-stick-json='{"key":"{{value}}"}' — JSON body for fetch POST
 data-stick-error="#error-el"       — element to show fetch errors in
+data-stick-group="name"            — mutual exclusivity: show/toggle/show-modal hides others in same group
+data-stick-transition="name"       — CSS enter/leave transitions: adds name-enter-active / name-leave-active classes with automatic cleanup
 ```
 
 ## Target selectors (data-stick-target)
@@ -73,9 +75,9 @@ data-stick-error="#error-el"       — element to show fetch errors in
 
 | handler        | description                                          |
 |----------------|------------------------------------------------------|
-| show           | target.hidden = false                                |
-| hide           | target.hidden = true                                 |
-| toggle         | toggle target.hidden                                 |
+| show           | target.hidden = false; auto-manages aria-expanded on trigger |
+| hide           | target.hidden = true; auto-manages aria-expanded on trigger  |
+| toggle         | toggle target.hidden; auto-manages aria-expanded on trigger  |
 | add-class      | target.classList.add(param)                          |
 | remove-class   | target.classList.remove(param)                       |
 | toggle-class   | target.classList.toggle(param)                       |
@@ -125,7 +127,13 @@ data-stick-error="#error-el"       — element to show fetch errors in
 | set-data       | target.dataset[key] = value — param: "key:value"     |
 | increment      | target value/textContent += step (default 1)         |
 | decrement      | target value/textContent -= step (default 1)         |
+| set-aria       | set ARIA attribute — param: "name:value" (auto-prefixes aria-) |
+| toggle-aria    | flip ARIA boolean attribute true↔false — param: attribute name (auto-prefixes aria-) |
 | intersect      | fires via IntersectionObserver when el enters viewport |
+
+## Error boundary
+
+All handler invocations are wrapped in try/catch. A failing handler is logged to console.error but does not prevent sibling handlers on the same element from running.
 
 ## Synthetic events
 
@@ -138,7 +146,7 @@ intersect   — IntersectionObserver; fires when element enters viewport
 ## JavaScript API
 
 ```js
-Stick.version              // "2.9.0"
+Stick.version              // "3.0.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.remove(name)         // unregister handler
 Stick.use(plugin)          // register plugin: fn(stick) | { install } | { name: fn, … }
@@ -148,6 +156,8 @@ Stick.handlers             // frozen snapshot of { name: fn, … }
 Stick.init(root?)          // scan and bind [data-stick] under root (default: document)
 Stick.observe(root?)       // MutationObserver auto-bind (default: document.body)
 Stick.parse(value)         // → { event, handler, param } | null
+Stick.fire(el, handler, param?) // invoke handler programmatically (chainable)
+Stick.on(event, fn)        // lifecycle hooks: 'bind', 'unbind' (chainable)
 Stick.bind(el)             // bind a single element
 ```
 
@@ -209,6 +219,12 @@ When generating HTML with Stick.js, map user intent to attributes:
 | "back to top button" | `data-stick="click:scroll-top"` |
 | "pre-fill input from URL param" | `data-stick="ready:set-value:{{url:q}}" data-stick-target="self"` |
 | "remove item by id (delegation)" | `data-stick="click:fetch:/api/item/{{data-id}}" data-stick-method="DELETE" data-stick-delegate="[data-id]" data-stick-target="parent"` |
+| "set aria-expanded on click" | `data-stick="click:set-aria:expanded:true" data-stick-target="#menu"` |
+| "toggle aria-checked" | `data-stick="click:toggle-aria:checked" data-stick-target="self"` |
+| "exclusive accordion panels" | `data-stick="click:show" data-stick-target="#panel1" data-stick-group="accordion"` |
+| "fade-in transition on show" | `data-stick="click:show" data-stick-target="#box" data-stick-transition="fade"` |
+| "fire handler programmatically" | `Stick.fire(el, 'toggle-class', 'active')` |
+| "listen for bind events" | `Stick.on('bind', el => console.log('bound', el))` |
 | "add task from input on Enter" | `data-stick="keydown:clone-template:#task-tpl" data-stick-key="Enter" data-stick-target="#list"` (template uses {{value}}) |
 | "sort list alphabetically" | `data-stick="click:sort" data-stick-target="#list"` |
 | "sort by data attribute" | `data-stick="click:sort:data-price" data-stick-target="#list"` |
