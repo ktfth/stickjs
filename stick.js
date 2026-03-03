@@ -276,7 +276,13 @@
         if (event === 'ready') {
           const resolved = interpolate(param, el);
           if (_debug) console.log(`[Stick:ready] ${handler}`, el, 'param=', resolved);
-          targets.forEach(t => handlers[handler](el, resolved, { type: 'ready' }, t));
+          targets.forEach(t => {
+            try {
+              handlers[handler](el, resolved, { type: 'ready' }, t);
+            } catch (err) {
+              console.error(`[Stick] handler "${handler}" threw:`, err);
+            }
+          });
           return;
         }
 
@@ -285,7 +291,13 @@
           const fire = () => {
             const resolved = interpolate(param, el);
             if (_debug) console.log(`[Stick:watch] ${handler}`, el, 'param=', resolved);
-            targets.forEach(t => handlers[handler](el, resolved, { type: 'watch' }, t));
+            targets.forEach(t => {
+              try {
+                handlers[handler](el, resolved, { type: 'watch' }, t);
+              } catch (err) {
+                console.error(`[Stick] handler "${handler}" threw:`, err);
+              }
+            });
           };
           fire();
           new MutationObserver(fire).observe(el, { attributes: true });
@@ -298,7 +310,13 @@
               if (!entry.isIntersecting) return;
               if (confirmMsg && !window.confirm(confirmMsg)) return;
               const resolved = interpolate(param, el);
-              targets.forEach(t => handlers[handler](el, resolved, { type: 'intersect', entry }, t));
+              targets.forEach(t => {
+                try {
+                  handlers[handler](el, resolved, { type: 'intersect', entry }, t);
+                } catch (err) {
+                  console.error(`[Stick] handler "${handler}" threw:`, err);
+                }
+              });
               if (once) obs.unobserve(el);
             });
           });
@@ -322,7 +340,13 @@
           // With delegation, resolve targets fresh from the matched child element
           const liveTargets = delegateSel ? resolveTargets(targetSel, activeEl) : targets;
           if (_debug) console.log(`[Stick:fire] ${event}:${handler}`, activeEl, 'param=', resolved, 'targets=', liveTargets);
-          liveTargets.forEach(t => handlers[handler](activeEl, resolved, e, t));
+          liveTargets.forEach(t => {
+            try {
+              handlers[handler](activeEl, resolved, e, t);
+            } catch (err) {
+              console.error(`[Stick] handler "${handler}" threw:`, err);
+            }
+          });
         };
 
         if (debounceMs > 0) fn = debounce(fn, debounceMs);

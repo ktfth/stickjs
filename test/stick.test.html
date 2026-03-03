@@ -1466,6 +1466,32 @@ suite('fetch swap aliases: prepend / append', () => {
   });
 });
 
+suite('Error boundary', () => {
+  test('failing handler does not block sibling handler on same element', () => {
+    let called = false;
+    Stick.add('_err-throw', () => { throw new Error('boom'); });
+    Stick.add('_err-after', () => { called = true; });
+    const btn = el('<button data-stick="click:_err-throw:" data-stick-2="click:_err-after:"></button>');
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    assert(called, '_err-after should still fire after _err-throw throws');
+  });
+
+  test('failing handler logs error to console', () => {
+    const origErr = console.error;
+    let errorLogged = false;
+    console.error = (...args) => { if (String(args).includes('boom2')) errorLogged = true; };
+    Stick.add('_err-throw2', () => { throw new Error('boom2'); });
+    const btn = el('<button data-stick="click:_err-throw2:"></button>');
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    btn.dispatchEvent(new Event('click'));
+    console.error = origErr;
+    assert(errorLogged, 'error should be logged to console.error');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {
