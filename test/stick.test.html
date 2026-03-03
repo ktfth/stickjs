@@ -1609,6 +1609,38 @@ suite('data-stick-transition', () => {
   });
 });
 
+suite('a11y: aria-expanded', () => {
+  test('show sets aria-expanded=true on trigger element', () => {
+    const trigger = el('<button></button>');
+    const target = el('<div hidden></div>');
+    Stick.handlers.show(trigger, '', null, target);
+    eq(trigger.getAttribute('aria-expanded'), 'true');
+  });
+
+  test('hide sets aria-expanded=false on trigger element', () => {
+    const trigger = el('<button></button>');
+    const target = el('<div></div>');
+    Stick.handlers.hide(trigger, '', null, target);
+    eq(trigger.getAttribute('aria-expanded'), 'false');
+  });
+
+  test('toggle flips aria-expanded', () => {
+    const trigger = el('<button></button>');
+    const target = el('<div></div>');
+    Stick.handlers.toggle(trigger, '', null, target);
+    eq(trigger.getAttribute('aria-expanded'), 'false');
+    Stick.handlers.toggle(trigger, '', null, target);
+    eq(trigger.getAttribute('aria-expanded'), 'true');
+  });
+
+  test('does not set aria-expanded when trigger is null', () => {
+    const target = el('<div hidden></div>');
+    Stick.handlers.show(null, '', null, target);
+    assert(!target.hidden, 'target should be visible');
+    // No error should be thrown
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {

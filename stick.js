@@ -463,11 +463,18 @@
   // ── built-in handlers ─────────────────────────────────────────────
 
   Stick
-    .add('show',         (el, p, e, t) => { transitionShow(t); closeGroup(t); })
-    .add('hide',         (el, p, e, t) => { transitionHide(t); })
+    .add('show',         (el, p, e, t) => {
+      transitionShow(t); closeGroup(t);
+      if (el) el.setAttribute('aria-expanded', 'true');
+    })
+    .add('hide',         (el, p, e, t) => {
+      transitionHide(t);
+      if (el) el.setAttribute('aria-expanded', 'false');
+    })
     .add('toggle',       (el, p, e, t) => {
       if (t.hidden) { transitionShow(t); closeGroup(t); }
       else transitionHide(t);
+      if (el) el.setAttribute('aria-expanded', String(!t.hidden));
     })
     .add('add-class',    (el, p, e, t) => { t.classList.add(p); })
     .add('remove-class', (el, p, e, t) => { t.classList.remove(p); })
