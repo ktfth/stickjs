@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stick UI — The component library for people who don't want React</title>
+  <meta name="description" content="Copy-paste HTML components powered by Stick.js. Zero build step. Zero dependencies. Just HTML, CSS, and data-stick attributes.">
+  <link rel="stylesheet" href="../stick-ui/stick-ui.css">
+  <style>
+    /* ── Page reset & base ─────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--stk-font);
+      line-height: var(--stk-leading);
+      color: var(--stk-fg);
+      background: var(--stk-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--stk-fg); }
+
+    /* ── Nav ────────────────────────────────────────── */
+    .site-nav {
+      position: sticky; top: 0; z-index: var(--stk-z-sticky);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--stk-space-3) var(--stk-space-6);
+      border-bottom: 1px solid var(--stk-border);
+      background: var(--stk-bg);
+      backdrop-filter: blur(8px);
+    }
+    .site-nav-brand {
+      font-weight: 700; font-size: var(--stk-text-lg);
+      text-decoration: none; color: var(--stk-fg);
+    }
+    .site-nav-links { display: flex; align-items: center; gap: var(--stk-space-4); }
+    .site-nav-links a {
+      font-size: var(--stk-text-sm); text-decoration: none; color: var(--stk-muted);
+      transition: color var(--stk-duration) var(--stk-easing);
+    }
+    .site-nav-links a:hover { color: var(--stk-fg); }
+
+    /* ── Container ─────────────────────────────────── */
+    .container { max-width: 960px; margin: 0 auto; padding: 0 var(--stk-space-6); }
+
+    /* ── Hero ───────────────────────────────────────── */
+    .hero {
+      padding: 80px 0 64px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      font-family: var(--stk-font-mono); font-size: var(--stk-text-xs); font-weight: 600;
+      padding: var(--stk-space-1) var(--stk-space-3);
+      border: 1px solid var(--stk-border); border-radius: var(--stk-radius-full);
+      color: var(--stk-muted); margin-bottom: var(--stk-space-4);
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      font-weight: 800; letter-spacing: -0.025em;
+      line-height: 1.1; margin-bottom: var(--stk-space-4);
+    }
+    .hero-tagline {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--stk-muted); max-width: 600px; margin: 0 auto var(--stk-space-6);
+    }
+    .hero-desc {
+      font-size: var(--stk-text-sm); color: var(--stk-muted);
+      max-width: 520px; margin: 0 auto var(--stk-space-8);
+    }
+    .hero-actions { display: flex; gap: var(--stk-space-3); justify-content: center; flex-wrap: wrap; }
+
+    /* ── Sections ───────────────────────────────────── */
+    .section { padding: 64px 0; }
+    .section + .section { border-top: 1px solid var(--stk-border); }
+    .section-title {
+      font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em;
+      margin-bottom: var(--stk-space-2);
+    }
+    .section-desc {
+      font-size: var(--stk-text-sm); color: var(--stk-muted);
+      margin-bottom: var(--stk-space-8); max-width: 540px;
+    }
+
+    /* ── Code blocks ───────────────────────────────── */
+    .code-block {
+      position: relative;
+      background: #18181b; color: #e4e4e7;
+      border-radius: var(--stk-radius-md);
+      font-family: var(--stk-font-mono); font-size: var(--stk-text-sm);
+      line-height: 1.6; overflow-x: auto;
+    }
+    [data-theme="dark"] .code-block { background: #27272a; }
+    .code-block pre {
+      margin: 0; padding: var(--stk-space-4) var(--stk-space-5);
+      white-space: pre; overflow-x: auto;
+    }
+    .code-block-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--stk-space-2) var(--stk-space-4);
+      border-bottom: 1px solid #27272a;
+      font-size: var(--stk-text-xs); color: #a1a1aa;
+    }
+    [data-theme="dark"] .code-block-header { border-bottom-color: #3f3f46; }
+    .code-copy-btn {
+      background: none; border: none; color: #a1a1aa; cursor: pointer;
+      font-family: var(--stk-font); font-size: var(--stk-text-xs);
+      padding: var(--stk-space-1) var(--stk-space-2);
+      border-radius: var(--stk-radius-sm);
+      transition: color var(--stk-duration) var(--stk-easing), background var(--stk-duration) var(--stk-easing);
+    }
+    .code-copy-btn:hover { color: #fafafa; background: #3f3f46; }
+
+    /* ── Feature cards ─────────────────────────────── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--stk-space-4);
+    }
+    .feature-card {
+      padding: var(--stk-space-6);
+      border: 1px solid var(--stk-border);
+      border-radius: var(--stk-radius-lg);
+      transition: border-color var(--stk-duration) var(--stk-easing);
+    }
+    .feature-card:hover { border-color: var(--stk-muted); }
+    .feature-icon {
+      font-size: 1.5rem; margin-bottom: var(--stk-space-3);
+      display: block; line-height: 1;
+    }
+    .feature-card h3 {
+      font-size: var(--stk-text-sm); font-weight: 600;
+      margin-bottom: var(--stk-space-1);
+    }
+    .feature-card p {
+      font-size: var(--stk-text-xs); color: var(--stk-muted); line-height: 1.5;
+    }
+
+    /* ── Install tabs ──────────────────────────────── */
+    .install-options { margin-bottom: var(--stk-space-6); }
+
+    /* ── Quick example ─────────────────────────────── */
+    .quick-example {
+      display: grid; grid-template-columns: 1fr 1fr; gap: var(--stk-space-6);
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .quick-example { grid-template-columns: 1fr; }
+    }
+    .quick-example-preview {
+      padding: var(--stk-space-8);
+      border: 1px solid var(--stk-border);
+      border-radius: var(--stk-radius-lg);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── Footer ────────────────────────────────────── */
+    .site-footer {
+      border-top: 1px solid var(--stk-border);
+      padding: var(--stk-space-6);
+      text-align: center;
+      font-size: var(--stk-text-xs); color: var(--stk-muted);
+    }
+    .site-footer a { color: var(--stk-muted); text-decoration: underline; }
+    .site-footer a:hover { color: var(--stk-fg); }
+
+    /* ── Dark mode toggle button ───────────────────── */
+    .theme-toggle {
+      background: none; border: 1px solid var(--stk-border); border-radius: var(--stk-radius-md);
+      padding: var(--stk-space-1) var(--stk-space-2); cursor: pointer;
+      font-size: var(--stk-text-sm); color: var(--stk-fg);
+      transition: all var(--stk-duration) var(--stk-easing);
+    }
+    .theme-toggle:hover { background: var(--stk-muted-fg); }
+    .theme-toggle .icon-sun { display: none; }
+    .theme-toggle .icon-moon { display: inline; }
+    [data-theme="dark"] .theme-toggle .icon-sun { display: inline; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navigation ──────────────────────────────────── -->
+  <nav class="site-nav">
+    <a href="index.html" class="site-nav-brand">Stick UI</a>
+    <div class="site-nav-links">
+      <a href="index.html">Docs</a>
+      <a href="components.html">Components</a>
+      <a href="https://github.com/kaiquekandykoga/Stickjs" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle"
+              data-stick="click:toggle-theme"
+              aria-label="Toggle dark mode">
+        <span class="icon-moon">&#9790;</span>
+        <span class="icon-sun">&#9728;</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Hero ────────────────────────────────────────── -->
+  <section class="hero container">
+    <span class="hero-badge">v3.0.0</span>
+    <h1>Stick UI</h1>
+    <p class="hero-tagline">The component library for people who don't want React.</p>
+    <p class="hero-desc">
+      Copy-paste HTML components powered by Stick.js. Zero build step. Zero dependencies. Just HTML, CSS, and <code>data-stick</code> attributes.
+    </p>
+    <div class="hero-actions">
+      <a href="#getting-started" class="stk-btn stk-btn-primary stk-btn-lg">Get Started</a>
+      <a href="components.html" class="stk-btn stk-btn-lg">Browse Components</a>
+    </div>
+  </section>
+
+  <!-- ── Features ────────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true">&#9881;</span>
+          <h3>Zero Dependencies</h3>
+          <p>No npm install, no bundler, no framework. Drop two files into your project and go.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true">&#9789;</span>
+          <h3>Dark Mode</h3>
+          <p>Every component supports light and dark themes via a single <code>data-theme</code> attribute on the root.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true">&#9855;</span>
+          <h3>Accessible</h3>
+          <p>ARIA attributes, keyboard navigation, focus management, and semantic HTML built in from day one.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true">&#10697;</span>
+          <h3>Copy-Paste</h3>
+          <p>Each component is a self-contained HTML snippet. Copy it, paste it, ship it. No imports, no props, no JSX.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Getting Started ─────────────────────────────── -->
+  <section class="section" id="getting-started">
+    <div class="container">
+      <h2 class="section-title">Getting Started</h2>
+      <p class="section-desc">Add two files to your page and start using components immediately.</p>
+
+      <!-- Install options: CDN vs npm -->
+      <div class="install-options">
+        <div class="stk-tabs">
+          <div class="stk-tab-list" role="tablist">
+            <button class="stk-tab" role="tab" aria-selected="true"
+                    data-stick="click:set-aria:selected:true"
+                    data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+                    data-stick-3="click:hide:" data-stick-target-3="all:.install-panel"
+                    data-stick-4="click:show:" data-stick-target-4="#install-cdn">CDN</button>
+            <button class="stk-tab" role="tab" aria-selected="false"
+                    data-stick="click:set-aria:selected:true"
+                    data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+                    data-stick-3="click:hide:" data-stick-target-3="all:.install-panel"
+                    data-stick-4="click:show:" data-stick-target-4="#install-npm">npm</button>
+          </div>
+          <div id="install-cdn" class="stk-tab-panel install-panel" role="tabpanel">
+            <div class="code-block">
+              <div class="code-block-header">
+                <span>HTML</span>
+                <button class="code-copy-btn"
+                        data-stick="click:copy:&lt;link rel=&quot;stylesheet&quot; href=&quot;stick-ui/stick-ui.css&quot;&gt;\n&lt;script src=&quot;stick.js&quot;&gt;&lt;/script&gt;"
+                        data-stick-2="click:set-text:Copied!"
+                        data-stick-3="click:wait:1500"
+                        data-stick-4="click:set-text:Copy">Copy</button>
+              </div>
+<pre>&lt;link rel="stylesheet" href="stick-ui/stick-ui.css"&gt;
+&lt;script src="stick.js"&gt;&lt;/script&gt;</pre>
+            </div>
+          </div>
+          <div id="install-npm" class="stk-tab-panel install-panel" role="tabpanel" hidden>
+            <div class="code-block">
+              <div class="code-block-header">
+                <span>Terminal</span>
+                <button class="code-copy-btn"
+                        data-stick="click:copy:npm install stickjs"
+                        data-stick-2="click:set-text:Copied!"
+                        data-stick-3="click:wait:1500"
+                        data-stick-4="click:set-text:Copy">Copy</button>
+              </div>
+<pre>npm install stickjs</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick example -->
+      <h3 style="font-size: var(--stk-text-base); font-weight: 600; margin-bottom: var(--stk-space-4);">Quick Example</h3>
+      <p style="font-size: var(--stk-text-sm); color: var(--stk-muted); margin-bottom: var(--stk-space-6);">A working toggle component in 5 lines of HTML. No JavaScript required.</p>
+
+      <div class="quick-example">
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>toggle.html</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;button class=&quot;stk-toggle&quot; role=&quot;switch&quot;\n        aria-checked=&quot;false&quot;\n        data-stick=&quot;click:toggle-aria:checked&quot;&gt;\n  &lt;span class=&quot;stk-toggle-track&quot;&gt;&lt;/span&gt;\n  &lt;span class=&quot;stk-toggle-label&quot;&gt;Dark mode&lt;/span&gt;\n&lt;/button&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;button class="stk-toggle" role="switch"
+        aria-checked="false"
+        data-stick="click:toggle-aria:checked"&gt;
+  &lt;span class="stk-toggle-track"&gt;&lt;/span&gt;
+  &lt;span class="stk-toggle-label"&gt;Dark mode&lt;/span&gt;
+&lt;/button&gt;</pre>
+        </div>
+        <div class="quick-example-preview">
+          <button class="stk-toggle" role="switch" aria-checked="false"
+                  data-stick="click:toggle-aria:checked">
+            <span class="stk-toggle-track"></span>
+            <span class="stk-toggle-label">Dark mode</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How It Works ────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-desc">Every behavior is declared with a single HTML attribute.</p>
+
+      <div class="code-block" style="max-width: 560px;">
+        <div class="code-block-header"><span>Syntax</span></div>
+<pre>data-stick="<span style="color:#93c5fd">event</span>:<span style="color:#86efac">handler</span>:<span style="color:#fde68a">param</span>"
+
+<span style="color:#6b7280">Examples:</span>
+data-stick="click:toggle"           <span style="color:#6b7280">show/hide next element</span>
+data-stick="click:copy:Hello"       <span style="color:#6b7280">copy text to clipboard</span>
+data-stick="click:add-class:active" <span style="color:#6b7280">add CSS class</span>
+data-stick="click:toast:Saved!"     <span style="color:#6b7280">show a toast (plugin)</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ──────────────────────────────────────── -->
+  <footer class="site-footer">
+    <p>
+      Stick UI is part of <a href="https://github.com/kaiquekandykoga/Stickjs">Stick.js</a>.
+      MIT License.
+    </p>
+  </footer>
+
+  <script src="../stick.js"></script>
+  <script>
+    Stick.add('toggle-theme', function (el, p, e, t) {
+      var root = document.documentElement;
+      if (root.getAttribute('data-theme') === 'dark') root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', 'dark');
+    });
+  </script>
+</body>
+</html>

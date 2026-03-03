@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Components — Stick UI</title>
+  <meta name="description" content="Browse all 15 Stick UI components with live previews and copy-paste code.">
+  <link rel="stylesheet" href="../stick-ui/stick-ui.css">
+  <style>
+    /* ── Reset & base ──────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--stk-font);
+      line-height: var(--stk-leading);
+      color: var(--stk-fg);
+      background: var(--stk-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--stk-fg); }
+
+    /* ── Nav ────────────────────────────────────────── */
+    .site-nav {
+      position: sticky; top: 0; z-index: var(--stk-z-sticky);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--stk-space-3) var(--stk-space-6);
+      border-bottom: 1px solid var(--stk-border);
+      background: var(--stk-bg);
+      backdrop-filter: blur(8px);
+    }
+    .site-nav-brand {
+      font-weight: 700; font-size: var(--stk-text-lg);
+      text-decoration: none; color: var(--stk-fg);
+    }
+    .site-nav-links { display: flex; align-items: center; gap: var(--stk-space-4); }
+    .site-nav-links a {
+      font-size: var(--stk-text-sm); text-decoration: none; color: var(--stk-muted);
+      transition: color var(--stk-duration) var(--stk-easing);
+    }
+    .site-nav-links a:hover { color: var(--stk-fg); }
+    .theme-toggle {
+      background: none; border: 1px solid var(--stk-border); border-radius: var(--stk-radius-md);
+      padding: var(--stk-space-1) var(--stk-space-2); cursor: pointer;
+      font-size: var(--stk-text-sm); color: var(--stk-fg);
+      transition: all var(--stk-duration) var(--stk-easing);
+    }
+    .theme-toggle:hover { background: var(--stk-muted-fg); }
+    .theme-toggle .icon-sun { display: none; }
+    .theme-toggle .icon-moon { display: inline; }
+    [data-theme="dark"] .theme-toggle .icon-sun { display: inline; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+    /* ── Layout ─────────────────────────────────────── */
+    .page-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 49px);
+    }
+    @media (max-width: 768px) {
+      .page-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* ── Sidebar ────────────────────────────────────── */
+    .sidebar {
+      position: sticky; top: 49px; height: calc(100vh - 49px);
+      overflow-y: auto; border-right: 1px solid var(--stk-border);
+      padding: var(--stk-space-4) 0;
+      font-size: var(--stk-text-sm);
+    }
+    .sidebar-group-label {
+      padding: var(--stk-space-2) var(--stk-space-4) var(--stk-space-1);
+      font-size: var(--stk-text-xs); font-weight: 600; color: var(--stk-muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .sidebar-link {
+      display: block;
+      padding: var(--stk-space-1) var(--stk-space-4) var(--stk-space-1) var(--stk-space-6);
+      color: var(--stk-muted); text-decoration: none;
+      transition: color var(--stk-duration) var(--stk-easing), background var(--stk-duration) var(--stk-easing);
+      border-radius: 0;
+    }
+    .sidebar-link:hover { color: var(--stk-fg); background: var(--stk-muted-fg); }
+
+    /* ── Main content ──────────────────────────────── */
+    .main-content {
+      padding: var(--stk-space-8) var(--stk-space-8);
+      max-width: 800px;
+    }
+    @media (max-width: 768px) {
+      .main-content { padding: var(--stk-space-4); }
+    }
+
+    .page-title {
+      font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em;
+      margin-bottom: var(--stk-space-1);
+    }
+    .page-desc {
+      font-size: var(--stk-text-sm); color: var(--stk-muted);
+      margin-bottom: var(--stk-space-8);
+    }
+
+    /* ── Component section ─────────────────────────── */
+    .comp-section { margin-bottom: 64px; }
+    .comp-section:last-child { margin-bottom: 0; }
+    .comp-name {
+      font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em;
+      margin-bottom: var(--stk-space-1);
+    }
+    .comp-desc {
+      font-size: var(--stk-text-sm); color: var(--stk-muted);
+      margin-bottom: var(--stk-space-4);
+    }
+    .comp-deps {
+      font-size: var(--stk-text-xs); color: var(--stk-muted);
+      margin-bottom: var(--stk-space-4);
+      padding: var(--stk-space-2) var(--stk-space-3);
+      background: var(--stk-muted-fg);
+      border-radius: var(--stk-radius-sm);
+      display: inline-block;
+    }
+    .comp-deps code { font-family: var(--stk-font-mono); }
+
+    /* ── Preview / Code toggle ─────────────────────── */
+    .comp-preview-wrapper {
+      border: 1px solid var(--stk-border);
+      border-radius: var(--stk-radius-lg);
+      overflow: hidden; margin-bottom: var(--stk-space-4);
+    }
+    .comp-preview {
+      padding: var(--stk-space-6);
+      display: flex; flex-wrap: wrap; gap: var(--stk-space-3);
+      align-items: flex-start;
+    }
+    .comp-preview-full {
+      padding: var(--stk-space-6);
+    }
+
+    /* ── Code blocks ───────────────────────────────── */
+    .code-block {
+      position: relative;
+      background: #18181b; color: #e4e4e7;
+      border-radius: var(--stk-radius-md);
+      font-family: var(--stk-font-mono); font-size: var(--stk-text-xs);
+      line-height: 1.6; overflow-x: auto;
+    }
+    [data-theme="dark"] .code-block { background: #27272a; }
+    .code-block pre {
+      margin: 0; padding: var(--stk-space-4) var(--stk-space-5);
+      white-space: pre; overflow-x: auto;
+    }
+    .code-block-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--stk-space-2) var(--stk-space-4);
+      border-bottom: 1px solid #27272a;
+      font-size: var(--stk-text-xs); color: #a1a1aa;
+    }
+    [data-theme="dark"] .code-block-header { border-bottom-color: #3f3f46; }
+    .code-copy-btn {
+      background: none; border: none; color: #a1a1aa; cursor: pointer;
+      font-family: var(--stk-font); font-size: var(--stk-text-xs);
+      padding: var(--stk-space-1) var(--stk-space-2);
+      border-radius: var(--stk-radius-sm);
+      transition: color var(--stk-duration) var(--stk-easing), background var(--stk-duration) var(--stk-easing);
+    }
+    .code-copy-btn:hover { color: #fafafa; background: #3f3f46; }
+
+    /* ── Tier label ─────────────────────────────────── */
+    .tier-label {
+      font-size: var(--stk-text-xs); font-weight: 600; color: var(--stk-muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      padding-bottom: var(--stk-space-2);
+      border-bottom: 1px solid var(--stk-border);
+      margin-bottom: var(--stk-space-8);
+    }
+
+    /* ── Footer ────────────────────────────────────── */
+    .site-footer {
+      border-top: 1px solid var(--stk-border);
+      padding: var(--stk-space-6);
+      text-align: center;
+      font-size: var(--stk-text-xs); color: var(--stk-muted);
+    }
+    .site-footer a { color: var(--stk-muted); text-decoration: underline; }
+    .site-footer a:hover { color: var(--stk-fg); }
+
+    /* ── Utility ───────────────────────────────────── */
+    .mb-6 { margin-bottom: var(--stk-space-6); }
+    .gap-2 { gap: var(--stk-space-2); }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navigation ──────────────────────────────────── -->
+  <nav class="site-nav">
+    <a href="index.html" class="site-nav-brand">Stick UI</a>
+    <div class="site-nav-links">
+      <a href="index.html">Docs</a>
+      <a href="components.html">Components</a>
+      <a href="https://github.com/kaiquekandykoga/Stickjs" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle"
+              data-stick="click:toggle-theme"
+              aria-label="Toggle dark mode">
+        <span class="icon-moon">&#9790;</span>
+        <span class="icon-sun">&#9728;</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="page-layout">
+
+    <!-- ── Sidebar ───────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-group-label">Tier 1 — Built-in</div>
+      <a class="sidebar-link" href="#accordion">Accordion</a>
+      <a class="sidebar-link" href="#tabs">Tabs</a>
+      <a class="sidebar-link" href="#toggle">Toggle / Switch</a>
+      <a class="sidebar-link" href="#notification">Notification</a>
+      <a class="sidebar-link" href="#copy-button">Copy Button</a>
+      <a class="sidebar-link" href="#skeleton">Skeleton</a>
+
+      <div class="sidebar-group-label" style="margin-top: var(--stk-space-4);">Tier 2 — Plugins</div>
+      <a class="sidebar-link" href="#toast">Toast</a>
+      <a class="sidebar-link" href="#dropdown">Dropdown</a>
+      <a class="sidebar-link" href="#tooltip">Tooltip</a>
+      <a class="sidebar-link" href="#dialog">Dialog</a>
+      <a class="sidebar-link" href="#toggle-group">Toggle Group</a>
+
+      <div class="sidebar-group-label" style="margin-top: var(--stk-space-4);">Tier 3 — Advanced</div>
+      <a class="sidebar-link" href="#command-palette">Command Palette</a>
+      <a class="sidebar-link" href="#data-table">Data Table</a>
+      <a class="sidebar-link" href="#stepper">Stepper</a>
+      <a class="sidebar-link" href="#autocomplete">Autocomplete</a>
+    </aside>
+
+    <!-- ── Main ──────────────────────────────────────── -->
+    <main class="main-content">
+      <h1 class="page-title">Components</h1>
+      <p class="page-desc">15 copy-paste components. Every preview below is the real component running live with Stick.js.</p>
+
+      <!-- ════════════════════════════════════════════════ -->
+      <!--  TIER 1 — Built-in handlers                     -->
+      <!-- ════════════════════════════════════════════════ -->
+      <div class="tier-label">Tier 1 — Built-in Handlers (no plugins needed)</div>
+
+      <!-- ── 1. Accordion ─────────────────────────────── -->
+      <section class="comp-section" id="accordion">
+        <h2 class="comp-name">Accordion</h2>
+        <p class="comp-desc">Expand and collapse content sections. Uses the built-in <code>toggle</code> handler with <code>data-stick-target="next"</code>.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>stick-ui.css</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview-full">
+            <div class="stk-accordion">
+              <div class="stk-accordion-item">
+                <button class="stk-accordion-trigger" aria-expanded="false"
+                        data-stick="click:toggle" data-stick-target="next">
+                  Is this really zero dependencies?
+                </button>
+                <div class="stk-accordion-content" hidden>
+                  <p>Yes. Stick.js is a single vanilla JavaScript file. No build step, no npm install, no framework required.</p>
+                </div>
+              </div>
+              <div class="stk-accordion-item">
+                <button class="stk-accordion-trigger" aria-expanded="false"
+                        data-stick="click:toggle" data-stick-target="next">
+                  Does it work with React/Vue/Svelte?
+                </button>
+                <div class="stk-accordion-content" hidden>
+                  <p>Stick.js targets vanilla HTML projects. If you already use React, you probably don't need this. That's fine.</p>
+                </div>
+              </div>
+              <div class="stk-accordion-item">
+                <button class="stk-accordion-trigger" aria-expanded="false"
+                        data-stick="click:toggle" data-stick-target="next">
+                  How do I customize the styles?
+                </button>
+                <div class="stk-accordion-content" hidden>
+                  <p>Override the <code>--stk-*</code> CSS custom properties on <code>:root</code> to change colors, spacing, and radii globally.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;div class=&quot;stk-accordion&quot;&gt;\n  &lt;div class=&quot;stk-accordion-item&quot;&gt;\n    &lt;button class=&quot;stk-accordion-trigger&quot; aria-expanded=&quot;false&quot;\n            data-stick=&quot;click:toggle&quot; data-stick-target=&quot;next&quot;&gt;\n      Section title\n    &lt;/button&gt;\n    &lt;div class=&quot;stk-accordion-content&quot; hidden&gt;\n      &lt;p&gt;Section content goes here.&lt;/p&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n&lt;/div&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;div class="stk-accordion"&gt;
+  &lt;div class="stk-accordion-item"&gt;
+    &lt;button class="stk-accordion-trigger" aria-expanded="false"
+            data-stick="click:toggle" data-stick-target="next"&gt;
+      Section title
+    &lt;/button&gt;
+    &lt;div class="stk-accordion-content" hidden&gt;
+      &lt;p&gt;Section content goes here.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 2. Tabs ──────────────────────────────────── -->
+      <section class="comp-section" id="tabs">
+        <h2 class="comp-name">Tabs</h2>
+        <p class="comp-desc">Tab navigation using stacked <code>data-stick</code> attributes to toggle ARIA states and panel visibility.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>stick-ui.css</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview-full">
+            <div class="stk-tabs">
+              <div class="stk-tab-list" role="tablist">
+                <button class="stk-tab" role="tab" aria-selected="true"
+                        data-stick="click:set-aria:selected:true"
+                        data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+                        data-stick-3="click:hide:" data-stick-target-3="all:.demo-tab-panel"
+                        data-stick-4="click:show:" data-stick-target-4="#demo-tab-1">Account</button>
+                <button class="stk-tab" role="tab" aria-selected="false"
+                        data-stick="click:set-aria:selected:true"
+                        data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+                        data-stick-3="click:hide:" data-stick-target-3="all:.demo-tab-panel"
+                        data-stick-4="click:show:" data-stick-target-4="#demo-tab-2">Password</button>
+                <button class="stk-tab" role="tab" aria-selected="false"
+                        data-stick="click:set-aria:selected:true"
+                        data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+                        data-stick-3="click:hide:" data-stick-target-3="all:.demo-tab-panel"
+                        data-stick-4="click:show:" data-stick-target-4="#demo-tab-3">Notifications</button>
+              </div>
+              <div id="demo-tab-1" class="stk-tab-panel demo-tab-panel" role="tabpanel">
+                <p>Manage your account settings and profile information.</p>
+              </div>
+              <div id="demo-tab-2" class="stk-tab-panel demo-tab-panel" role="tabpanel" hidden>
+                <p>Update your password and security preferences.</p>
+              </div>
+              <div id="demo-tab-3" class="stk-tab-panel demo-tab-panel" role="tabpanel" hidden>
+                <p>Configure email and push notification settings.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;div class=&quot;stk-tabs&quot;&gt;\n  &lt;div class=&quot;stk-tab-list&quot; role=&quot;tablist&quot;&gt;\n    &lt;button class=&quot;stk-tab&quot; role=&quot;tab&quot; aria-selected=&quot;true&quot;\n            data-stick=&quot;click:set-aria:selected:true&quot;\n            data-stick-2=&quot;click:set-aria:selected:false&quot; data-stick-target-2=&quot;siblings&quot;\n            data-stick-3=&quot;click:hide:&quot; data-stick-target-3=&quot;all:.stk-tab-panel&quot;\n            data-stick-4=&quot;click:show:&quot; data-stick-target-4=&quot;#tab-1&quot;&gt;Tab 1&lt;/button&gt;\n    &lt;button class=&quot;stk-tab&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot;\n            data-stick=&quot;click:set-aria:selected:true&quot;\n            data-stick-2=&quot;click:set-aria:selected:false&quot; data-stick-target-2=&quot;siblings&quot;\n            data-stick-3=&quot;click:hide:&quot; data-stick-target-3=&quot;all:.stk-tab-panel&quot;\n            data-stick-4=&quot;click:show:&quot; data-stick-target-4=&quot;#tab-2&quot;&gt;Tab 2&lt;/button&gt;\n  &lt;/div&gt;\n  &lt;div id=&quot;tab-1&quot; class=&quot;stk-tab-panel&quot; role=&quot;tabpanel&quot;&gt;Content for Tab 1.&lt;/div&gt;\n  &lt;div id=&quot;tab-2&quot; class=&quot;stk-tab-panel&quot; role=&quot;tabpanel&quot; hidden&gt;Content for Tab 2.&lt;/div&gt;\n&lt;/div&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;div class="stk-tabs"&gt;
+  &lt;div class="stk-tab-list" role="tablist"&gt;
+    &lt;button class="stk-tab" role="tab" aria-selected="true"
+            data-stick="click:set-aria:selected:true"
+            data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+            data-stick-3="click:hide:" data-stick-target-3="all:.stk-tab-panel"
+            data-stick-4="click:show:" data-stick-target-4="#tab-1"&gt;Tab 1&lt;/button&gt;
+    &lt;!-- repeat for each tab --&gt;
+  &lt;/div&gt;
+  &lt;div id="tab-1" class="stk-tab-panel" role="tabpanel"&gt;Content for Tab 1.&lt;/div&gt;
+  &lt;div id="tab-2" class="stk-tab-panel" role="tabpanel" hidden&gt;Content for Tab 2.&lt;/div&gt;
+&lt;/div&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 3. Toggle / Switch ───────────────────────── -->
+      <section class="comp-section" id="toggle">
+        <h2 class="comp-name">Toggle / Switch</h2>
+        <p class="comp-desc">An accessible on/off toggle using <code>toggle-aria:checked</code>. Pure CSS animation, no JavaScript state management.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>stick-ui.css</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview">
+            <button class="stk-toggle" role="switch" aria-checked="false"
+                    data-stick="click:toggle-aria:checked">
+              <span class="stk-toggle-track"></span>
+              <span class="stk-toggle-label">Notifications</span>
+            </button>
+            <button class="stk-toggle" role="switch" aria-checked="true"
+                    data-stick="click:toggle-aria:checked">
+              <span class="stk-toggle-track"></span>
+              <span class="stk-toggle-label">Auto-save</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;button class=&quot;stk-toggle&quot; role=&quot;switch&quot; aria-checked=&quot;false&quot;\n        data-stick=&quot;click:toggle-aria:checked&quot;&gt;\n  &lt;span class=&quot;stk-toggle-track&quot;&gt;&lt;/span&gt;\n  &lt;span class=&quot;stk-toggle-label&quot;&gt;Feature toggle&lt;/span&gt;\n&lt;/button&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;button class="stk-toggle" role="switch" aria-checked="false"
+        data-stick="click:toggle-aria:checked"&gt;
+  &lt;span class="stk-toggle-track"&gt;&lt;/span&gt;
+  &lt;span class="stk-toggle-label"&gt;Feature toggle&lt;/span&gt;
+&lt;/button&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 4. Notification ──────────────────────────── -->
+      <section class="comp-section" id="notification">
+        <h2 class="comp-name">Notification</h2>
+        <p class="comp-desc">Alert banners in four variants: info, success, warning, and error. Dismissible with the built-in <code>hide</code> handler.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>stick-ui.css</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview-full" style="display: flex; flex-direction: column; gap: var(--stk-space-3);">
+            <div class="stk-notification stk-notification-info" data-stick-transition="fade">
+              <span class="stk-notification-content">This is an informational message.</span>
+              <button class="stk-notification-dismiss" data-stick="click:hide:" data-stick-target="parent" aria-label="Dismiss">&times;</button>
+            </div>
+            <div class="stk-notification stk-notification-success" data-stick-transition="fade">
+              <span class="stk-notification-content">Changes saved successfully.</span>
+              <button class="stk-notification-dismiss" data-stick="click:hide:" data-stick-target="parent" aria-label="Dismiss">&times;</button>
+            </div>
+            <div class="stk-notification stk-notification-warning" data-stick-transition="fade">
+              <span class="stk-notification-content">Your trial expires in 3 days.</span>
+              <button class="stk-notification-dismiss" data-stick="click:hide:" data-stick-target="parent" aria-label="Dismiss">&times;</button>
+            </div>
+            <div class="stk-notification stk-notification-error" data-stick-transition="fade">
+              <span class="stk-notification-content">Something went wrong. Please try again.</span>
+              <button class="stk-notification-dismiss" data-stick="click:hide:" data-stick-target="parent" aria-label="Dismiss">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;div class=&quot;stk-notification stk-notification-info&quot;&gt;\n  &lt;span class=&quot;stk-notification-content&quot;&gt;Your message here.&lt;/span&gt;\n  &lt;button class=&quot;stk-notification-dismiss&quot;\n          data-stick=&quot;click:hide:&quot; data-stick-target=&quot;parent&quot;\n          aria-label=&quot;Dismiss&quot;&gt;&amp;times;&lt;/button&gt;\n&lt;/div&gt;\n\n&lt;!-- Variants: stk-notification-info | -success | -warning | -error --&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;div class="stk-notification stk-notification-info"&gt;
+  &lt;span class="stk-notification-content"&gt;Your message here.&lt;/span&gt;
+  &lt;button class="stk-notification-dismiss"
+          data-stick="click:hide:" data-stick-target="parent"
+          aria-label="Dismiss"&gt;&amp;times;&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;!-- Variants: stk-notification-info | -success | -warning | -error --&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 5. Copy Button ───────────────────────────── -->
+      <section class="comp-section" id="copy-button">
+        <h2 class="comp-name">Copy Button</h2>
+        <p class="comp-desc">Copies text to the clipboard with visual feedback. Uses stacked handlers: <code>copy</code>, <code>set-text</code>, <code>wait</code>, then restore.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview">
+            <button class="stk-btn stk-btn-sm"
+                    data-stick="click:copy:npm install stickjs"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+            <span style="font-size: var(--stk-text-sm); color: var(--stk-muted); align-self: center;">Copies "npm install stickjs"</span>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;button class=&quot;stk-btn stk-btn-sm&quot;\n        data-stick=&quot;click:copy:Text to copy&quot;\n        data-stick-2=&quot;click:set-text:Copied!&quot;\n        data-stick-3=&quot;click:wait:1500&quot;\n        data-stick-4=&quot;click:set-text:Copy&quot;&gt;\n  Copy\n&lt;/button&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;button class="stk-btn stk-btn-sm"
+        data-stick="click:copy:Text to copy"
+        data-stick-2="click:set-text:Copied!"
+        data-stick-3="click:wait:1500"
+        data-stick-4="click:set-text:Copy"&gt;
+  Copy
+&lt;/button&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 6. Skeleton ──────────────────────────────── -->
+      <section class="comp-section" id="skeleton">
+        <h2 class="comp-name">Skeleton</h2>
+        <p class="comp-desc">Animated loading placeholders. CSS-only — no JavaScript required. Combine with <code>data-stick="ready:hide:"</code> to auto-remove on load.</p>
+        <div class="comp-deps">Requires: <code>stick-ui.css</code> only</div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview-full">
+            <div style="display: flex; gap: var(--stk-space-3); align-items: flex-start;">
+              <div class="stk-skeleton stk-skeleton-avatar"></div>
+              <div style="flex: 1;">
+                <div class="stk-skeleton stk-skeleton-heading"></div>
+                <div class="stk-skeleton stk-skeleton-text" style="width:90%"></div>
+                <div class="stk-skeleton stk-skeleton-text" style="width:75%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;div class=&quot;stk-skeleton stk-skeleton-avatar&quot;&gt;&lt;/div&gt;\n&lt;div class=&quot;stk-skeleton stk-skeleton-heading&quot;&gt;&lt;/div&gt;\n&lt;div class=&quot;stk-skeleton stk-skeleton-text&quot; style=&quot;width:90%&quot;&gt;&lt;/div&gt;\n&lt;div class=&quot;stk-skeleton stk-skeleton-text&quot; style=&quot;width:75%&quot;&gt;&lt;/div&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;div class="stk-skeleton stk-skeleton-avatar"&gt;&lt;/div&gt;
+&lt;div class="stk-skeleton stk-skeleton-heading"&gt;&lt;/div&gt;
+&lt;div class="stk-skeleton stk-skeleton-text" style="width:90%"&gt;&lt;/div&gt;
+&lt;div class="stk-skeleton stk-skeleton-text" style="width:75%"&gt;&lt;/div&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════ -->
+      <!--  TIER 2 — With plugins                          -->
+      <!-- ════════════════════════════════════════════════ -->
+      <div class="tier-label">Tier 2 — With Plugins</div>
+
+      <!-- ── 7. Toast ─────────────────────────────────── -->
+      <section class="comp-section" id="toast">
+        <h2 class="comp-name">Toast</h2>
+        <p class="comp-desc">Ephemeral notifications that appear at the bottom-right and auto-dismiss. Four variants: default, success, error, and warning.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>plugins/toast.js</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview">
+            <button class="stk-btn" data-stick="click:toast:Item saved!">Default</button>
+            <button class="stk-btn" data-stick="click:toast:success:Changes saved!">Success</button>
+            <button class="stk-btn" data-stick="click:toast:error:Something went wrong.">Error</button>
+            <button class="stk-btn" data-stick="click:toast:warning:Check your input.">Warning</button>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;button class=&quot;stk-btn&quot;\n        data-stick=&quot;click:toast:Item saved!&quot;&gt;\n  Show Toast\n&lt;/button&gt;\n\n&lt;!-- Variants: &quot;success:Message&quot; | &quot;error:Message&quot; | &quot;warning:Message&quot; --&gt;\n\n&lt;script src=&quot;stick-ui/plugins/toast.js&quot;&gt;&lt;/script&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;button class="stk-btn"
+        data-stick="click:toast:Item saved!"&gt;
+  Show Toast
+&lt;/button&gt;
+
+&lt;!-- Variants: "success:Message" | "error:Message" | "warning:Message" --&gt;
+
+&lt;script src="stick-ui/plugins/toast.js"&gt;&lt;/script&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 8. Dropdown ──────────────────────────────── -->
+      <section class="comp-section" id="dropdown">
+        <h2 class="comp-name">Dropdown</h2>
+        <p class="comp-desc">A dropdown menu with keyboard navigation and click-outside-to-close. The plugin handles open/close, focus trapping, and Escape.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>plugins/dropdown.js</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview">
+            <div class="stk-dropdown">
+              <button class="stk-btn stk-dropdown-trigger" aria-expanded="false" aria-haspopup="true"
+                      data-stick="click:dropdown" data-stick-target="next">
+                Options
+              </button>
+              <div class="stk-dropdown-menu" role="menu" hidden>
+                <button class="stk-dropdown-item" role="menuitem">Edit</button>
+                <button class="stk-dropdown-item" role="menuitem">Duplicate</button>
+                <div class="stk-dropdown-separator"></div>
+                <button class="stk-dropdown-item stk-dropdown-item-danger" role="menuitem">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;div class=&quot;stk-dropdown&quot;&gt;\n  &lt;button class=&quot;stk-btn stk-dropdown-trigger&quot;\n          aria-expanded=&quot;false&quot; aria-haspopup=&quot;true&quot;\n          data-stick=&quot;click:dropdown&quot; data-stick-target=&quot;next&quot;&gt;\n    Options\n  &lt;/button&gt;\n  &lt;div class=&quot;stk-dropdown-menu&quot; role=&quot;menu&quot; hidden&gt;\n    &lt;button class=&quot;stk-dropdown-item&quot; role=&quot;menuitem&quot;&gt;Edit&lt;/button&gt;\n    &lt;button class=&quot;stk-dropdown-item&quot; role=&quot;menuitem&quot;&gt;Duplicate&lt;/button&gt;\n    &lt;div class=&quot;stk-dropdown-separator&quot;&gt;&lt;/div&gt;\n    &lt;button class=&quot;stk-dropdown-item stk-dropdown-item-danger&quot; role=&quot;menuitem&quot;&gt;Delete&lt;/button&gt;\n  &lt;/div&gt;\n&lt;/div&gt;\n\n&lt;script src=&quot;stick-ui/plugins/dropdown.js&quot;&gt;&lt;/script&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;div class="stk-dropdown"&gt;
+  &lt;button class="stk-btn stk-dropdown-trigger"
+          aria-expanded="false" aria-haspopup="true"
+          data-stick="click:dropdown" data-stick-target="next"&gt;
+    Options
+  &lt;/button&gt;
+  &lt;div class="stk-dropdown-menu" role="menu" hidden&gt;
+    &lt;button class="stk-dropdown-item" role="menuitem"&gt;Edit&lt;/button&gt;
+    &lt;button class="stk-dropdown-item" role="menuitem"&gt;Duplicate&lt;/button&gt;
+    &lt;div class="stk-dropdown-separator"&gt;&lt;/div&gt;
+    &lt;button class="stk-dropdown-item stk-dropdown-item-danger"
+            role="menuitem"&gt;Delete&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script src="stick-ui/plugins/dropdown.js"&gt;&lt;/script&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 9. Tooltip ───────────────────────────────── -->
+      <section class="comp-section" id="tooltip">
+        <h2 class="comp-name">Tooltip</h2>
+        <p class="comp-desc">Lightweight hover tooltips positioned automatically. Shows on mouseenter/focus, hides on mouseleave/blur.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>plugins/tooltip.js</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview">
+            <button class="stk-btn"
+                    data-stick="mouseenter:tooltip:This is a tooltip"
+                    data-stick-2="mouseleave:tooltip-hide:"
+                    data-stick-3="focus:tooltip:This is a tooltip"
+                    data-stick-4="blur:tooltip-hide:">
+              Hover me
+            </button>
+            <button class="stk-btn"
+                    data-stick="mouseenter:tooltip:Tooltip on the right"
+                    data-stick-2="mouseleave:tooltip-hide:"
+                    data-stick-3="focus:tooltip:Tooltip on the right"
+                    data-stick-4="blur:tooltip-hide:"
+                    data-stk-tooltip-pos="right">
+              Right tooltip
+            </button>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;button class=&quot;stk-btn&quot;\n        data-stick=&quot;mouseenter:tooltip:Tooltip text&quot;\n        data-stick-2=&quot;mouseleave:tooltip-hide:&quot;\n        data-stick-3=&quot;focus:tooltip:Tooltip text&quot;\n        data-stick-4=&quot;blur:tooltip-hide:&quot;&gt;\n  Hover me\n&lt;/button&gt;\n\n&lt;!-- Position: data-stk-tooltip-pos=&quot;top|bottom|left|right&quot; --&gt;\n\n&lt;script src=&quot;stick-ui/plugins/tooltip.js&quot;&gt;&lt;/script&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;button class="stk-btn"
+        data-stick="mouseenter:tooltip:Tooltip text"
+        data-stick-2="mouseleave:tooltip-hide:"
+        data-stick-3="focus:tooltip:Tooltip text"
+        data-stick-4="blur:tooltip-hide:"&gt;
+  Hover me
+&lt;/button&gt;
+
+&lt;!-- Position: data-stk-tooltip-pos="top|bottom|left|right" --&gt;
+
+&lt;script src="stick-ui/plugins/tooltip.js"&gt;&lt;/script&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 10. Dialog ───────────────────────────────── -->
+      <section class="comp-section" id="dialog">
+        <h2 class="comp-name">Dialog</h2>
+        <p class="comp-desc">A modal dialog using the native <code>&lt;dialog&gt;</code> element. Opened with <code>show-modal</code>, closed with <code>close-modal</code>. No plugin needed.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>stick-ui.css</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview">
+            <button class="stk-btn" data-stick="click:show-modal:" data-stick-target="#demo-dialog">
+              Open Dialog
+            </button>
+            <dialog id="demo-dialog" class="stk-dialog">
+              <div class="stk-dialog-header">
+                <h3 class="stk-dialog-title">Are you sure?</h3>
+                <button class="stk-dialog-close" data-stick="click:close-modal:" data-stick-target="closest:dialog" aria-label="Close">&times;</button>
+              </div>
+              <div class="stk-dialog-body">
+                <p>This action cannot be undone. This will permanently delete your account and all associated data.</p>
+              </div>
+              <div class="stk-dialog-footer">
+                <button class="stk-btn" data-stick="click:close-modal:" data-stick-target="closest:dialog">Cancel</button>
+                <button class="stk-btn stk-btn-destructive" data-stick="click:close-modal:confirmed" data-stick-target="closest:dialog">Delete Account</button>
+              </div>
+            </dialog>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;button class=&quot;stk-btn&quot;\n        data-stick=&quot;click:show-modal:&quot;\n        data-stick-target=&quot;#my-dialog&quot;&gt;\n  Open Dialog\n&lt;/button&gt;\n\n&lt;dialog id=&quot;my-dialog&quot; class=&quot;stk-dialog&quot;&gt;\n  &lt;div class=&quot;stk-dialog-header&quot;&gt;\n    &lt;h3 class=&quot;stk-dialog-title&quot;&gt;Title&lt;/h3&gt;\n    &lt;button class=&quot;stk-dialog-close&quot;\n            data-stick=&quot;click:close-modal:&quot;\n            data-stick-target=&quot;closest:dialog&quot;&gt;&amp;times;&lt;/button&gt;\n  &lt;/div&gt;\n  &lt;div class=&quot;stk-dialog-body&quot;&gt;\n    &lt;p&gt;Dialog content.&lt;/p&gt;\n  &lt;/div&gt;\n  &lt;div class=&quot;stk-dialog-footer&quot;&gt;\n    &lt;button class=&quot;stk-btn&quot;\n            data-stick=&quot;click:close-modal:&quot;\n            data-stick-target=&quot;closest:dialog&quot;&gt;Cancel&lt;/button&gt;\n    &lt;button class=&quot;stk-btn stk-btn-primary&quot;\n            data-stick=&quot;click:close-modal:confirmed&quot;\n            data-stick-target=&quot;closest:dialog&quot;&gt;Confirm&lt;/button&gt;\n  &lt;/div&gt;\n&lt;/dialog&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;button class="stk-btn"
+        data-stick="click:show-modal:"
+        data-stick-target="#my-dialog"&gt;
+  Open Dialog
+&lt;/button&gt;
+
+&lt;dialog id="my-dialog" class="stk-dialog"&gt;
+  &lt;div class="stk-dialog-header"&gt;
+    &lt;h3 class="stk-dialog-title"&gt;Title&lt;/h3&gt;
+    &lt;button class="stk-dialog-close"
+            data-stick="click:close-modal:"
+            data-stick-target="closest:dialog"&gt;&amp;times;&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="stk-dialog-body"&gt;
+    &lt;p&gt;Dialog content.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="stk-dialog-footer"&gt;
+    &lt;button class="stk-btn"
+            data-stick="click:close-modal:"
+            data-stick-target="closest:dialog"&gt;Cancel&lt;/button&gt;
+    &lt;button class="stk-btn stk-btn-primary"
+            data-stick="click:close-modal:confirmed"
+            data-stick-target="closest:dialog"&gt;Confirm&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/dialog&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 11. Toggle Group ─────────────────────────── -->
+      <section class="comp-section" id="toggle-group">
+        <h2 class="comp-name">Toggle Group</h2>
+        <p class="comp-desc">Radio-style button group. Clicking one item deselects all siblings using stacked ARIA handlers.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>stick-ui.css</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview">
+            <div class="stk-toggle-group" role="group" aria-label="View mode">
+              <button class="stk-toggle-group-item" role="radio" aria-pressed="true"
+                      data-stick="click:set-aria:pressed:true"
+                      data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">Grid</button>
+              <button class="stk-toggle-group-item" role="radio" aria-pressed="false"
+                      data-stick="click:set-aria:pressed:true"
+                      data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">List</button>
+              <button class="stk-toggle-group-item" role="radio" aria-pressed="false"
+                      data-stick="click:set-aria:pressed:true"
+                      data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">Table</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;div class=&quot;stk-toggle-group&quot; role=&quot;group&quot; aria-label=&quot;View&quot;&gt;\n  &lt;button class=&quot;stk-toggle-group-item&quot; role=&quot;radio&quot;\n          aria-pressed=&quot;true&quot;\n          data-stick=&quot;click:set-aria:pressed:true&quot;\n          data-stick-2=&quot;click:set-aria:pressed:false&quot;\n          data-stick-target-2=&quot;siblings&quot;&gt;Grid&lt;/button&gt;\n  &lt;button class=&quot;stk-toggle-group-item&quot; role=&quot;radio&quot;\n          aria-pressed=&quot;false&quot;\n          data-stick=&quot;click:set-aria:pressed:true&quot;\n          data-stick-2=&quot;click:set-aria:pressed:false&quot;\n          data-stick-target-2=&quot;siblings&quot;&gt;List&lt;/button&gt;\n&lt;/div&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;div class="stk-toggle-group" role="group" aria-label="View"&gt;
+  &lt;button class="stk-toggle-group-item" role="radio"
+          aria-pressed="true"
+          data-stick="click:set-aria:pressed:true"
+          data-stick-2="click:set-aria:pressed:false"
+          data-stick-target-2="siblings"&gt;Grid&lt;/button&gt;
+  &lt;button class="stk-toggle-group-item" role="radio"
+          aria-pressed="false"
+          data-stick="click:set-aria:pressed:true"
+          data-stick-2="click:set-aria:pressed:false"
+          data-stick-target-2="siblings"&gt;List&lt;/button&gt;
+&lt;/div&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════ -->
+      <!--  TIER 3 — Advanced plugins                      -->
+      <!-- ════════════════════════════════════════════════ -->
+      <div class="tier-label">Tier 3 — Advanced Plugins</div>
+
+      <!-- ── 12. Command Palette ──────────────────────── -->
+      <section class="comp-section" id="command-palette">
+        <h2 class="comp-name">Command Palette</h2>
+        <p class="comp-desc">A searchable command launcher triggered by <kbd>Ctrl+K</kbd> (or <kbd>Cmd+K</kbd>). Register commands with groups, shortcuts, and actions.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>plugins/command-palette.js</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview">
+            <button class="stk-btn" data-stick="click:command-palette">
+              Open Command Palette
+              <span class="stk-command-palette-shortcut" style="margin-left: 8px;">Ctrl+K</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML + JS</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;button class=&quot;stk-btn&quot;\n        data-stick=&quot;click:command-palette&quot;&gt;\n  Open Command Palette\n&lt;/button&gt;\n\n&lt;script src=&quot;stick-ui/plugins/command-palette.js&quot;&gt;&lt;/script&gt;\n&lt;script&gt;\n  stkCommandPalette.register([\n    { id: 'home', label: 'Go to Home', group: 'Navigation',\n      action: () =&gt; console.log('Home') },\n    { id: 'theme', label: 'Toggle Dark Mode', group: 'Actions',\n      shortcut: 'Ctrl+D',\n      action: () =&gt; document.documentElement.toggleAttribute('data-theme') }\n  ]);\n&lt;/script&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;button class="stk-btn"
+        data-stick="click:command-palette"&gt;
+  Open Command Palette
+&lt;/button&gt;
+
+&lt;script src="stick-ui/plugins/command-palette.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  stkCommandPalette.register([
+    { id: 'home', label: 'Go to Home', group: 'Navigation',
+      action: () =&gt; console.log('Home') },
+    { id: 'theme', label: 'Toggle Dark Mode', group: 'Actions',
+      shortcut: 'Ctrl+D',
+      action: () =&gt; document.documentElement.toggleAttribute('data-theme') }
+  ]);
+&lt;/script&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 13. Data Table ───────────────────────────── -->
+      <section class="comp-section" id="data-table">
+        <h2 class="comp-name">Data Table</h2>
+        <p class="comp-desc">A sortable, filterable, paginated table. Click column headers to sort. Type to filter. Pagination is automatic.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>plugins/data-table.js</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview-full">
+            <div class="stk-table-wrapper" id="demo-table-wrapper">
+              <div class="stk-table-toolbar">
+                <input class="stk-table-filter" type="text" placeholder="Filter rows..." aria-label="Filter table"
+                       data-stick="input:table-filter:#demo-table">
+                <label style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:var(--stk-text-sm); color:var(--stk-muted);">
+                  Rows
+                  <select class="stk-table-page-size" data-stick="change:table-page-size:#demo-table">
+                    <option value="5" selected>5</option>
+                    <option value="10">10</option>
+                  </select>
+                </label>
+              </div>
+              <table class="stk-table" id="demo-table" data-stk-paginate>
+                <thead>
+                  <tr>
+                    <th data-stk-sortable data-stick="click:table-sort:0">Name</th>
+                    <th>Email</th>
+                    <th data-stk-sortable data-stick="click:table-sort:2">Role</th>
+                    <th data-stk-sortable data-stick="click:table-sort:3">Joined</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Alice Johnson</td><td>alice@example.com</td><td>Admin</td><td data-sort-value="2023-01-15">Jan 15, 2023</td></tr>
+                  <tr><td>Bob Smith</td><td>bob@example.com</td><td>Editor</td><td data-sort-value="2023-02-20">Feb 20, 2023</td></tr>
+                  <tr><td>Carol Williams</td><td>carol@example.com</td><td>Viewer</td><td data-sort-value="2023-03-10">Mar 10, 2023</td></tr>
+                  <tr><td>Dave Brown</td><td>dave@example.com</td><td>Editor</td><td data-sort-value="2023-04-05">Apr 5, 2023</td></tr>
+                  <tr><td>Eve Davis</td><td>eve@example.com</td><td>Admin</td><td data-sort-value="2023-05-18">May 18, 2023</td></tr>
+                  <tr><td>Frank Miller</td><td>frank@example.com</td><td>Viewer</td><td data-sort-value="2023-06-22">Jun 22, 2023</td></tr>
+                  <tr><td>Grace Wilson</td><td>grace@example.com</td><td>Editor</td><td data-sort-value="2023-07-01">Jul 1, 2023</td></tr>
+                  <tr><td>Hank Moore</td><td>hank@example.com</td><td>Viewer</td><td data-sort-value="2023-08-14">Aug 14, 2023</td></tr>
+                </tbody>
+              </table>
+              <div class="stk-table-pagination">
+                <span class="stk-table-page-info" aria-live="polite" role="status"></span>
+                <span class="stk-table-page-nav">
+                  <button class="stk-table-page-btn" type="button" data-stk-page="prev" data-stick="click:table-paginate:prev">&lsaquo; Prev</button>
+                  <span class="stk-table-page-num"></span>
+                  <button class="stk-table-page-btn" type="button" data-stk-page="next" data-stick="click:table-paginate:next">Next &rsaquo;</button>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;div class=&quot;stk-table-wrapper&quot;&gt;\n  &lt;div class=&quot;stk-table-toolbar&quot;&gt;\n    &lt;input class=&quot;stk-table-filter&quot; type=&quot;text&quot;\n           placeholder=&quot;Filter rows...&quot;\n           data-stick=&quot;input:table-filter:.stk-table&quot;&gt;\n  &lt;/div&gt;\n  &lt;table class=&quot;stk-table&quot; data-stk-paginate&gt;\n    &lt;thead&gt;\n      &lt;tr&gt;\n        &lt;th data-stk-sortable data-stick=&quot;click:table-sort:0&quot;&gt;Name&lt;/th&gt;\n        &lt;th&gt;Email&lt;/th&gt;\n      &lt;/tr&gt;\n    &lt;/thead&gt;\n    &lt;tbody&gt;\n      &lt;tr&gt;&lt;td&gt;Alice&lt;/td&gt;&lt;td&gt;alice@example.com&lt;/td&gt;&lt;/tr&gt;\n    &lt;/tbody&gt;\n  &lt;/table&gt;\n&lt;/div&gt;\n\n&lt;script src=&quot;stick-ui/plugins/data-table.js&quot;&gt;&lt;/script&gt;\n&lt;script&gt;\n  stkDataTable.init(document.querySelector('.stk-table'), { pageSize: 5 });\n&lt;/script&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;div class="stk-table-wrapper"&gt;
+  &lt;div class="stk-table-toolbar"&gt;
+    &lt;input class="stk-table-filter" type="text"
+           placeholder="Filter rows..."
+           data-stick="input:table-filter:.stk-table"&gt;
+  &lt;/div&gt;
+  &lt;table class="stk-table" data-stk-paginate&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th data-stk-sortable
+            data-stick="click:table-sort:0"&gt;Name&lt;/th&gt;
+        &lt;th&gt;Email&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;...&lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;
+
+&lt;script src="stick-ui/plugins/data-table.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  stkDataTable.init(
+    document.querySelector('.stk-table'),
+    { pageSize: 5 }
+  );
+&lt;/script&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 14. Stepper ──────────────────────────────── -->
+      <section class="comp-section" id="stepper">
+        <h2 class="comp-name">Stepper / Wizard</h2>
+        <p class="comp-desc">A multi-step form with progress indicators, validation, and back/next navigation. The plugin manages step state and connectors automatically.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>plugins/stepper.js</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview-full">
+            <div id="demo-stepper" class="stk-stepper" data-stk-stepper role="group" aria-label="Demo wizard">
+              <div class="stk-stepper-header">
+                <div class="stk-stepper-indicator" data-stk-step-indicator aria-current="step">
+                  1 <span class="stk-stepper-indicator-label">Details</span>
+                </div>
+                <div class="stk-stepper-connector"></div>
+                <div class="stk-stepper-indicator" data-stk-step-indicator>
+                  2 <span class="stk-stepper-indicator-label">Preferences</span>
+                </div>
+                <div class="stk-stepper-connector"></div>
+                <div class="stk-stepper-indicator" data-stk-step-indicator>
+                  3 <span class="stk-stepper-indicator-label">Confirm</span>
+                </div>
+              </div>
+              <div class="stk-stepper-body">
+                <div class="stk-stepper-step" data-stk-step aria-label="Step 1">
+                  <div style="max-width:360px; display:flex; flex-direction:column; gap:var(--stk-space-3);">
+                    <div>
+                      <label class="stk-label" for="demo-name">Name</label>
+                      <input id="demo-name" class="stk-input" type="text" placeholder="Your name" required>
+                    </div>
+                    <div>
+                      <label class="stk-label" for="demo-email">Email</label>
+                      <input id="demo-email" class="stk-input" type="email" placeholder="you@example.com" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="stk-stepper-step" data-stk-step hidden aria-label="Step 2">
+                  <p style="font-size: var(--stk-text-sm); color: var(--stk-fg);">Choose your preferences. This step has no required fields.</p>
+                </div>
+                <div class="stk-stepper-step" data-stk-step hidden aria-label="Step 3">
+                  <p style="font-size: var(--stk-text-sm); color: var(--stk-fg);">Review and confirm. Click Submit to finish.</p>
+                </div>
+              </div>
+              <div class="stk-stepper-footer">
+                <button class="stk-btn" data-stick="click:step-prev" data-stick-target="#demo-stepper">&larr; Previous</button>
+                <button class="stk-btn stk-btn-primary" data-stick="click:step-next" data-stick-target="#demo-stepper">Next &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;div id=&quot;my-wizard&quot; class=&quot;stk-stepper&quot; data-stk-stepper&gt;\n  &lt;div class=&quot;stk-stepper-header&quot;&gt;\n    &lt;div class=&quot;stk-stepper-indicator&quot; data-stk-step-indicator\n         aria-current=&quot;step&quot;&gt;1&lt;/div&gt;\n    &lt;div class=&quot;stk-stepper-connector&quot;&gt;&lt;/div&gt;\n    &lt;div class=&quot;stk-stepper-indicator&quot; data-stk-step-indicator&gt;2&lt;/div&gt;\n  &lt;/div&gt;\n  &lt;div class=&quot;stk-stepper-body&quot;&gt;\n    &lt;div class=&quot;stk-stepper-step&quot; data-stk-step&gt;Step 1 content&lt;/div&gt;\n    &lt;div class=&quot;stk-stepper-step&quot; data-stk-step hidden&gt;Step 2 content&lt;/div&gt;\n  &lt;/div&gt;\n  &lt;div class=&quot;stk-stepper-footer&quot;&gt;\n    &lt;button class=&quot;stk-btn&quot;\n            data-stick=&quot;click:step-prev&quot;\n            data-stick-target=&quot;#my-wizard&quot;&gt;Previous&lt;/button&gt;\n    &lt;button class=&quot;stk-btn stk-btn-primary&quot;\n            data-stick=&quot;click:step-next&quot;\n            data-stick-target=&quot;#my-wizard&quot;&gt;Next&lt;/button&gt;\n  &lt;/div&gt;\n&lt;/div&gt;\n\n&lt;script src=&quot;stick-ui/plugins/stepper.js&quot;&gt;&lt;/script&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;div id="my-wizard" class="stk-stepper" data-stk-stepper&gt;
+  &lt;div class="stk-stepper-header"&gt;
+    &lt;div class="stk-stepper-indicator" data-stk-step-indicator
+         aria-current="step"&gt;1&lt;/div&gt;
+    &lt;div class="stk-stepper-connector"&gt;&lt;/div&gt;
+    &lt;div class="stk-stepper-indicator"
+         data-stk-step-indicator&gt;2&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="stk-stepper-body"&gt;
+    &lt;div class="stk-stepper-step" data-stk-step&gt;
+      Step 1 content
+    &lt;/div&gt;
+    &lt;div class="stk-stepper-step" data-stk-step hidden&gt;
+      Step 2 content
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="stk-stepper-footer"&gt;
+    &lt;button class="stk-btn"
+            data-stick="click:step-prev"
+            data-stick-target="#my-wizard"&gt;Previous&lt;/button&gt;
+    &lt;button class="stk-btn stk-btn-primary"
+            data-stick="click:step-next"
+            data-stick-target="#my-wizard"&gt;Next&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script src="stick-ui/plugins/stepper.js"&gt;&lt;/script&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ── 15. Autocomplete ─────────────────────────── -->
+      <section class="comp-section" id="autocomplete">
+        <h2 class="comp-name">Autocomplete</h2>
+        <p class="comp-desc">Search-as-you-type with suggestions. Supports static lists (hidden <code>&lt;ul&gt;</code>), remote URLs, or programmatic option injection.</p>
+        <div class="comp-deps">Requires: <code>stick.js</code> + <code>plugins/autocomplete.js</code></div>
+
+        <div class="comp-preview-wrapper">
+          <div class="comp-preview-full">
+            <div class="stk-autocomplete" style="width: 300px;">
+              <label class="stk-label" for="demo-lang-input" style="display:block; font-size:var(--stk-text-sm); font-weight:500; color:var(--stk-fg); margin-bottom:var(--stk-space-1);">Programming Language</label>
+              <input id="demo-lang-input"
+                     class="stk-autocomplete-input"
+                     type="text"
+                     placeholder="Search languages..."
+                     data-stick="input:autocomplete:#demo-lang-list"
+                     data-stk-autocomplete-min="1">
+              <ul id="demo-lang-list" hidden>
+                <li data-value="javascript">JavaScript</li>
+                <li data-value="typescript">TypeScript</li>
+                <li data-value="python">Python</li>
+                <li data-value="rust">Rust</li>
+                <li data-value="go">Go</li>
+                <li data-value="java">Java</li>
+                <li data-value="ruby">Ruby</li>
+                <li data-value="swift">Swift</li>
+                <li data-value="kotlin">Kotlin</li>
+                <li data-value="php">PHP</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <span>HTML</span>
+            <button class="code-copy-btn"
+                    data-stick="click:copy:&lt;div class=&quot;stk-autocomplete&quot; style=&quot;width:300px&quot;&gt;\n  &lt;input class=&quot;stk-autocomplete-input&quot; type=&quot;text&quot;\n         placeholder=&quot;Search...&quot;\n         data-stick=&quot;input:autocomplete:#lang-list&quot;\n         data-stk-autocomplete-min=&quot;1&quot;&gt;\n  &lt;ul id=&quot;lang-list&quot; hidden&gt;\n    &lt;li data-value=&quot;javascript&quot;&gt;JavaScript&lt;/li&gt;\n    &lt;li data-value=&quot;python&quot;&gt;Python&lt;/li&gt;\n    &lt;li data-value=&quot;rust&quot;&gt;Rust&lt;/li&gt;\n  &lt;/ul&gt;\n&lt;/div&gt;\n\n&lt;script src=&quot;stick-ui/plugins/autocomplete.js&quot;&gt;&lt;/script&gt;"
+                    data-stick-2="click:set-text:Copied!"
+                    data-stick-3="click:wait:1500"
+                    data-stick-4="click:set-text:Copy">Copy</button>
+          </div>
+<pre>&lt;div class="stk-autocomplete" style="width:300px"&gt;
+  &lt;input class="stk-autocomplete-input" type="text"
+         placeholder="Search..."
+         data-stick="input:autocomplete:#lang-list"
+         data-stk-autocomplete-min="1"&gt;
+  &lt;ul id="lang-list" hidden&gt;
+    &lt;li data-value="javascript"&gt;JavaScript&lt;/li&gt;
+    &lt;li data-value="python"&gt;Python&lt;/li&gt;
+    &lt;li data-value="rust"&gt;Rust&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;
+
+&lt;script src="stick-ui/plugins/autocomplete.js"&gt;&lt;/script&gt;</pre>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ── Footer ──────────────────────────────────────── -->
+  <footer class="site-footer">
+    <p>
+      Stick UI is part of <a href="https://github.com/kaiquekandykoga/Stickjs">Stick.js</a>.
+      MIT License.
+    </p>
+  </footer>
+
+  <!-- ── Scripts ─────────────────────────────────────── -->
+  <!-- Core (must come first) -->
+  <script src="../stick.js"></script>
+  <script>
+    Stick.add('toggle-theme', function (el, p, e, t) {
+      var root = document.documentElement;
+      if (root.getAttribute('data-theme') === 'dark') root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', 'dark');
+    });
+  </script>
+  <!-- Plugins (load all for live previews) -->
+  <script src="../stick-ui/plugins/toast.js"></script>
+  <script src="../stick-ui/plugins/dropdown.js"></script>
+  <script src="../stick-ui/plugins/tooltip.js"></script>
+  <script src="../stick-ui/plugins/command-palette.js"></script>
+  <script src="../stick-ui/plugins/data-table.js"></script>
+  <script src="../stick-ui/plugins/stepper.js"></script>
+  <script src="../stick-ui/plugins/autocomplete.js"></script>
+
+  <!-- Init data table and command palette demos -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Data Table
+      if (typeof stkDataTable !== 'undefined') {
+        stkDataTable.init(document.getElementById('demo-table'), { pageSize: 5 });
+      }
+
+      // Command Palette
+      if (typeof stkCommandPalette !== 'undefined') {
+        stkCommandPalette.register([
+          { id: 'nav-home', label: 'Go to Home', group: 'Navigation', action: function () { window.location.href = 'index.html'; } },
+          { id: 'nav-components', label: 'Browse Components', group: 'Navigation', action: function () { window.location.href = 'components.html'; } },
+          { id: 'act-theme', label: 'Toggle Dark Mode', group: 'Actions', shortcut: 'Ctrl+D', action: function () { document.documentElement.toggleAttribute('data-theme'); } },
+          { id: 'act-top', label: 'Scroll to Top', group: 'Actions', action: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); } },
+          { id: 'comp-accordion', label: 'Accordion', group: 'Components', action: function () { document.getElementById('accordion').scrollIntoView({ behavior: 'smooth' }); } },
+          { id: 'comp-tabs', label: 'Tabs', group: 'Components', action: function () { document.getElementById('tabs').scrollIntoView({ behavior: 'smooth' }); } },
+          { id: 'comp-toggle', label: 'Toggle', group: 'Components', action: function () { document.getElementById('toggle').scrollIntoView({ behavior: 'smooth' }); } },
+          { id: 'comp-toast', label: 'Toast', group: 'Components', action: function () { document.getElementById('toast').scrollIntoView({ behavior: 'smooth' }); } },
+          { id: 'comp-dialog', label: 'Dialog', group: 'Components', action: function () { document.getElementById('dialog').scrollIntoView({ behavior: 'smooth' }); } },
+          { id: 'comp-datatable', label: 'Data Table', group: 'Components', action: function () { document.getElementById('data-table').scrollIntoView({ behavior: 'smooth' }); } }
+        ]);
+      }
+    });
+  </script>
+
+</body>
+</html>
