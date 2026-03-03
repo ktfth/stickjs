@@ -1515,6 +1515,31 @@ suite('Stick.fire()', () => {
   });
 });
 
+suite('Stick.on() lifecycle hooks', () => {
+  test('fires "bind" hook when element is bound', () => {
+    let hookEl = null;
+    Stick.on('bind', (el) => { hookEl = el; });
+    const btn = el('<button data-stick="click:log:x"></button>');
+    Stick.bind(btn);
+    assert(hookEl === btn, 'bind hook should receive the bound element');
+  });
+
+  test('fires "unbind" hook when element is unbound', () => {
+    let hookEl = null;
+    Stick.on('unbind', (el) => { hookEl = el; });
+    const btn = el('<button data-stick="click:log:x"></button>');
+    btn.removeAttribute('data-stick-bound');
+    Stick.bind(btn);
+    Stick.unbind(btn);
+    assert(hookEl === btn, 'unbind hook should receive the unbound element');
+  });
+
+  test('on() is chainable', () => {
+    const result = Stick.on('bind', () => {});
+    assert(result === Stick, 'on() should return Stick');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {

@@ -63,6 +63,9 @@ export interface StickInstance {
    */
   unbind(el: Element): this;
 
+  /** Register a lifecycle hook. Events: 'bind', 'unbind'. Chainable. */
+  on(event: 'bind' | 'unbind', fn: (el: Element) => void): this;
+
   /** Frozen snapshot of all registered handler names → functions. */
   readonly handlers: Readonly<Record<string, StickHandler>>;
 

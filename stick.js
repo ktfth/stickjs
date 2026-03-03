@@ -84,6 +84,13 @@
   const handlers    = {};
   const listenerMap = new WeakMap(); // el → [{event, fn, options}]
   let   _debug      = false;
+  const _hooks       = {};
+
+  function emitHook(name, ...args) {
+    (_hooks[name] || []).forEach(fn => {
+      try { fn(...args); } catch (err) { console.error('[Stick] hook "' + name + '" threw:', err); }
+    });
+  }
 
   // ── helpers ────────────────────────────────────────────────────────
 
@@ -193,6 +200,13 @@
     /** Enable/disable verbose console logging. Chainable. */
     debug(on = true) { _debug = !!on; return this; },
 
+    /** Register a lifecycle hook. Events: 'bind', 'unbind'. Chainable. */
+    on(event, fn) {
+      if (!_hooks[event]) _hooks[event] = [];
+      _hooks[event].push(fn);
+      return this;
+    },
+
     // Remove all event listeners from el and reset its bound state
     unbind(el) {
       const listeners = listenerMap.get(el);
@@ -201,6 +215,7 @@
         listenerMap.delete(el);
       }
       el.removeAttribute('data-stick-bound');
+      emitHook('unbind', el);
       return this;
     },
 
@@ -241,6 +256,7 @@
     bind(el) {
       if (el.hasAttribute('data-stick-bound')) return;
       el.setAttribute('data-stick-bound', '');
+      emitHook('bind', el);
 
       const once          = 'stickOnce'    in el.dataset;
       const passive       = 'stickPassive' in el.dataset;
