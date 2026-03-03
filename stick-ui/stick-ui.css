@@ -1,0 +1,157 @@
+/*!
+ * Stick UI — design tokens + component styles
+ * https://github.com/kaiquekandykoga/Stickjs
+ *
+ * This file is OPTIONAL. Without it, data-stick behavior works identically.
+ * Import for styled components. Customize by overriding --stk-* variables on :root.
+ * Target: < 5KB gzipped.
+ */
+
+/* ── Tokens ─────────────────────────────────────────── */
+:root {
+  /* Colors */
+  --stk-bg: #ffffff;
+  --stk-fg: #09090b;
+  --stk-muted: #71717a;
+  --stk-muted-fg: #f4f4f5;
+  --stk-border: #e4e4e7;
+  --stk-ring: #18181b;
+  --stk-primary: #18181b;
+  --stk-primary-fg: #fafafa;
+  --stk-destructive: #ef4444;
+  --stk-destructive-fg: #fafafa;
+  --stk-success: #22c55e;
+  --stk-success-fg: #fafafa;
+  --stk-warning: #f59e0b;
+  --stk-warning-fg: #09090b;
+
+  /* Radius */
+  --stk-radius-sm: 4px;
+  --stk-radius-md: 8px;
+  --stk-radius-lg: 12px;
+  --stk-radius-full: 9999px;
+
+  /* Spacing */
+  --stk-space-1: 4px;
+  --stk-space-2: 8px;
+  --stk-space-3: 12px;
+  --stk-space-4: 16px;
+  --stk-space-5: 20px;
+  --stk-space-6: 24px;
+  --stk-space-8: 32px;
+
+  /* Typography */
+  --stk-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --stk-font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+  --stk-text-xs: 0.75rem;
+  --stk-text-sm: 0.875rem;
+  --stk-text-base: 1rem;
+  --stk-text-lg: 1.125rem;
+  --stk-leading: 1.5;
+
+  /* Transitions */
+  --stk-duration: 150ms;
+  --stk-duration-slow: 300ms;
+  --stk-easing: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Shadows */
+  --stk-shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --stk-shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+  --stk-shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+
+  /* Z-index scale */
+  --stk-z-dropdown: 50;
+  --stk-z-sticky: 100;
+  --stk-z-modal: 200;
+  --stk-z-toast: 300;
+  --stk-z-tooltip: 400;
+}
+
+/* ── Dark mode ──────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --stk-bg: #09090b;
+    --stk-fg: #fafafa;
+    --stk-muted: #a1a1aa;
+    --stk-muted-fg: #27272a;
+    --stk-border: #27272a;
+    --stk-ring: #d4d4d8;
+    --stk-primary: #fafafa;
+    --stk-primary-fg: #18181b;
+    --stk-shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --stk-shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+    --stk-shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+  }
+}
+[data-theme="dark"] {
+  --stk-bg: #09090b;
+  --stk-fg: #fafafa;
+  --stk-muted: #a1a1aa;
+  --stk-muted-fg: #27272a;
+  --stk-border: #27272a;
+  --stk-ring: #d4d4d8;
+  --stk-primary: #fafafa;
+  --stk-primary-fg: #18181b;
+  --stk-shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --stk-shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+  --stk-shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+}
+
+/* ── Transition classes (used by data-stick-transition) ── */
+.fade-enter-active {
+  animation: stk-fade-in var(--stk-duration) var(--stk-easing);
+}
+.fade-leave-active {
+  animation: stk-fade-out var(--stk-duration) var(--stk-easing);
+}
+@keyframes stk-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes stk-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+.slide-enter-active {
+  animation: stk-slide-in var(--stk-duration) var(--stk-easing);
+}
+.slide-leave-active {
+  animation: stk-slide-out var(--stk-duration) var(--stk-easing);
+}
+@keyframes stk-slide-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes stk-slide-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-4px); }
+}
+
+/* ── Base component reset ───────────────────────────── */
+[class^="stk-"],
+[class*=" stk-"] {
+  box-sizing: border-box;
+  font-family: var(--stk-font);
+  line-height: var(--stk-leading);
+}
+
+/* ── Button base ────────────────────────────────────── */
+.stk-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--stk-space-2);
+  padding: var(--stk-space-2) var(--stk-space-4);
+  border-radius: var(--stk-radius-md); font-size: var(--stk-text-sm); font-weight: 500;
+  cursor: pointer; transition: all var(--stk-duration) var(--stk-easing);
+  border: 1px solid var(--stk-border); background: var(--stk-bg); color: var(--stk-fg);
+  text-decoration: none;
+}
+.stk-btn:hover { background: var(--stk-muted-fg); }
+.stk-btn:focus-visible { outline: 2px solid var(--stk-ring); outline-offset: 2px; }
+.stk-btn-primary { background: var(--stk-primary); color: var(--stk-primary-fg); border-color: var(--stk-primary); }
+.stk-btn-primary:hover { opacity: 0.9; }
+.stk-btn-destructive { background: var(--stk-destructive); color: var(--stk-destructive-fg); border-color: var(--stk-destructive); }
+.stk-btn-destructive:hover { opacity: 0.9; }
+.stk-btn-ghost { background: transparent; border-color: transparent; }
+.stk-btn-ghost:hover { background: var(--stk-muted-fg); }
+.stk-btn-sm { padding: var(--stk-space-1) var(--stk-space-2); font-size: var(--stk-text-xs); }
+.stk-btn-lg { padding: var(--stk-space-3) var(--stk-space-6); font-size: var(--stk-text-base); }
