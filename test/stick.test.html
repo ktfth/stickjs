@@ -1641,6 +1641,40 @@ suite('a11y: aria-expanded', () => {
   });
 });
 
+suite('Built-in: set-aria / toggle-aria', () => {
+  test('set-aria sets an aria attribute', () => {
+    const t = el('<div></div>');
+    Stick.handlers['set-aria'](null, 'expanded:true', null, t);
+    eq(t.getAttribute('aria-expanded'), 'true');
+  });
+
+  test('set-aria auto-prefixes aria-', () => {
+    const t = el('<div></div>');
+    Stick.handlers['set-aria'](null, 'hidden:true', null, t);
+    eq(t.getAttribute('aria-hidden'), 'true');
+  });
+
+  test('set-aria does not double-prefix', () => {
+    const t = el('<div></div>');
+    Stick.handlers['set-aria'](null, 'aria-label:My label', null, t);
+    eq(t.getAttribute('aria-label'), 'My label');
+  });
+
+  test('toggle-aria flips true/false', () => {
+    const t = el('<div aria-checked="false"></div>');
+    Stick.handlers['toggle-aria'](null, 'checked', null, t);
+    eq(t.getAttribute('aria-checked'), 'true');
+    Stick.handlers['toggle-aria'](null, 'checked', null, t);
+    eq(t.getAttribute('aria-checked'), 'false');
+  });
+
+  test('toggle-aria handles aria- prefix', () => {
+    const t = el('<div aria-expanded="true"></div>');
+    Stick.handlers['toggle-aria'](null, 'aria-expanded', null, t);
+    eq(t.getAttribute('aria-expanded'), 'false');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {

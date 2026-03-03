@@ -510,6 +510,17 @@
     .add('toggle-check', (el, p, e, t) => { t.checked = !t.checked; })
     // Data attributes
     .add('set-data',     (el, p, e, t) => { const [k, ...v] = p.split(':'); t.dataset[toCamel(k)] = v.join(':'); })
+    // ARIA attributes
+    .add('set-aria', (el, p, e, t) => {
+      const [attr, ...v] = p.split(':');
+      const name = attr.startsWith('aria-') ? attr : 'aria-' + attr;
+      t.setAttribute(name, v.join(':'));
+    })
+    .add('toggle-aria', (el, p, e, t) => {
+      const name = p.startsWith('aria-') ? p : 'aria-' + p;
+      const cur = t.getAttribute(name);
+      t.setAttribute(name, cur === 'true' ? 'false' : 'true');
+    })
     // Counters — param is optional step (default 1); works on inputs and text nodes
     .add('increment', (el, p, e, t) => {
       const step = parseFloat(p) || 1;
