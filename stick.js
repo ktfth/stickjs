@@ -171,6 +171,14 @@
     return found ? [found] : [];
   }
 
+  function closeGroup(target) {
+    var group = target.dataset && target.dataset.stickGroup;
+    if (!group) return;
+    document.querySelectorAll('[data-stick-group="' + group + '"]').forEach(function(el) {
+      if (el !== target) el.hidden = true;
+    });
+  }
+
   // ── core ──────────────────────────────────────────────────────────
 
   const Stick = {
@@ -410,9 +418,9 @@
   // ── built-in handlers ─────────────────────────────────────────────
 
   Stick
-    .add('show',         (el, p, e, t) => { t.hidden = false; })
+    .add('show',         (el, p, e, t) => { t.hidden = false; closeGroup(t); })
     .add('hide',         (el, p, e, t) => { t.hidden = true; })
-    .add('toggle',       (el, p, e, t) => { t.hidden = !t.hidden; })
+    .add('toggle',       (el, p, e, t) => { t.hidden = !t.hidden; if (!t.hidden) closeGroup(t); })
     .add('add-class',    (el, p, e, t) => { t.classList.add(p); })
     .add('remove-class', (el, p, e, t) => { t.classList.remove(p); })
     .add('toggle-class', (el, p, e, t) => { t.classList.toggle(p); })
@@ -462,7 +470,7 @@
     .add('reload',       ()            => { window.location.reload(); })
     .add('print',        ()            => { window.print(); })
     // Native <dialog>
-    .add('show-modal',   (el, p, e, t) => { t.showModal?.(); })
+    .add('show-modal',   (el, p, e, t) => { closeGroup(t); t.showModal?.(); })
     .add('close-modal',  (el, p, e, t) => { t.close?.(p || undefined); })
     // Timing
     .add('wait', (el, p, e, t) => {

@@ -1540,6 +1540,42 @@ suite('Stick.on() lifecycle hooks', () => {
   });
 });
 
+suite('data-stick-group', () => {
+  test('showing one element hides others in the same group', () => {
+    const a = el('<div data-stick-group="grp1"></div>');
+    const b = el('<div data-stick-group="grp1"></div>');
+    const c = el('<div data-stick-group="grp1" hidden></div>');
+    document.getElementById('fixture').appendChild(a);
+    document.getElementById('fixture').appendChild(b);
+    document.getElementById('fixture').appendChild(c);
+    // Show c — a and b should hide
+    Stick.handlers.show(null, '', null, c);
+    assert(!c.hidden, 'c should be visible');
+    assert(a.hidden, 'a should be hidden');
+    assert(b.hidden, 'b should be hidden');
+  });
+
+  test('elements without group are not affected', () => {
+    const a = el('<div data-stick-group="grp2"></div>');
+    const b = el('<div></div>'); // no group
+    document.getElementById('fixture').appendChild(a);
+    document.getElementById('fixture').appendChild(b);
+    Stick.handlers.show(null, '', null, a);
+    assert(!b.hidden, 'b should NOT be hidden (no group)');
+  });
+
+  test('toggle respects group when showing', () => {
+    const a = el('<div data-stick-group="grp3"></div>');
+    const b = el('<div data-stick-group="grp3" hidden></div>');
+    document.getElementById('fixture').appendChild(a);
+    document.getElementById('fixture').appendChild(b);
+    // Toggle b to show — a should hide
+    Stick.handlers.toggle(null, '', null, b);
+    assert(!b.hidden, 'b should be visible after toggle');
+    assert(a.hidden, 'a should be hidden after toggle shows b');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {
