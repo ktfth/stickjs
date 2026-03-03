@@ -148,9 +148,9 @@
 .stk-btn:hover { background: var(--stk-muted-fg); }
 .stk-btn:focus-visible { outline: 2px solid var(--stk-ring); outline-offset: 2px; }
 .stk-btn-primary { background: var(--stk-primary); color: var(--stk-primary-fg); border-color: var(--stk-primary); }
-.stk-btn-primary:hover { opacity: 0.9; }
+.stk-btn-primary:hover { background: var(--stk-primary); opacity: 0.9; }
 .stk-btn-destructive { background: var(--stk-destructive); color: var(--stk-destructive-fg); border-color: var(--stk-destructive); }
-.stk-btn-destructive:hover { opacity: 0.9; }
+.stk-btn-destructive:hover { background: var(--stk-destructive); opacity: 0.9; }
 .stk-btn-ghost { background: transparent; border-color: transparent; }
 .stk-btn-ghost:hover { background: var(--stk-muted-fg); }
 .stk-btn-sm { padding: var(--stk-space-1) var(--stk-space-2); font-size: var(--stk-text-xs); }
@@ -231,6 +231,7 @@
   transition: color var(--stk-duration) var(--stk-easing);
 }
 .stk-notification-dismiss:hover { color: var(--stk-fg); }
+.stk-notification[hidden] { display: none; }
 
 /* ── Loading Skeleton ───────────────────────────────── */
 .stk-skeleton {
