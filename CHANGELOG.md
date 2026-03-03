@@ -2,6 +2,21 @@
 
 All notable changes to Stick.js will be documented here.
 
+## v3.1.0 — CLI + CDN + Vercel docs
+
+### New features
+- **CLI** — `npx stickjs add <component>` copies component files to `./stick-ui/` (shadcn/ui-style)
+- **`npx stickjs list`** — list all 15 available components
+- **`npx stickjs add --all`** — add all components at once
+- **`--force` flag** — overwrite existing files
+- **CDN** — all files available via jsdelivr and unpkg after npm publish
+- **Release script** — `npm run release` minifies, publishes to npm, and deploys docs to Vercel
+
+### Infrastructure
+- Vercel deployment for documentation site (`docs/vercel.json`)
+- `bin/registry.json` component manifest
+- `bin/stickjs.js` zero-dependency CLI (Node built-ins only)
+
 ## v3.0.0 — core hardening + a11y + transitions
 
 ### New features
