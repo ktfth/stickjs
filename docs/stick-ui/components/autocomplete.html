@@ -1,0 +1,82 @@
+<!-- Stick UI: Autocomplete
+     Requires: stick.js + stick-ui/plugins/autocomplete.js
+     Optional: stick-ui.css
+-->
+
+<!-- ── Variant 1: Static options (from a hidden <ul>) ─────── -->
+
+<div class="stk-autocomplete" style="width: 300px;">
+  <label class="stk-label" for="lang-input">Programming Language</label>
+  <input id="lang-input"
+         class="stk-autocomplete-input"
+         type="text"
+         placeholder="Search languages…"
+         data-stick="input:autocomplete:#language-list"
+         data-stk-autocomplete-min="1">
+
+  <!-- Hidden source list -->
+  <ul id="language-list" hidden>
+    <li data-value="javascript">JavaScript</li>
+    <li data-value="typescript">TypeScript</li>
+    <li data-value="python">Python</li>
+    <li data-value="rust">Rust</li>
+    <li data-value="go">Go</li>
+    <li data-value="java">Java</li>
+    <li data-value="csharp">C#</li>
+    <li data-value="cpp">C++</li>
+    <li data-value="ruby">Ruby</li>
+    <li data-value="swift">Swift</li>
+    <li data-value="kotlin">Kotlin</li>
+    <li data-value="php">PHP</li>
+  </ul>
+</div>
+
+<!-- ── Variant 2: Remote / programmatic ───────────────────── -->
+
+<!--
+  Remote example: set data-stk-autocomplete-url to your API endpoint.
+  The plugin appends the query string, e.g. /api/search?q=reac
+  Expects a JSON response: ["React","React Native"] or [{label,value}]
+-->
+<div class="stk-autocomplete" style="width: 300px; margin-top: 24px;">
+  <label class="stk-label" for="remote-input">Search Packages</label>
+  <input id="remote-input"
+         class="stk-autocomplete-input"
+         type="text"
+         placeholder="Search npm packages…"
+         data-stick="input:autocomplete"
+         data-stk-autocomplete-url="https://api.example.com/packages?q="
+         data-stk-autocomplete-min="2">
+</div>
+
+<!--
+  Programmatic example: use stkAutocomplete.setOptions() to populate
+  options from your own script or after an API call.
+-->
+<div class="stk-autocomplete" style="width: 300px; margin-top: 24px;">
+  <label class="stk-label" for="custom-input">City</label>
+  <input id="custom-input"
+         class="stk-autocomplete-input"
+         type="text"
+         placeholder="Type a city name…"
+         data-stick="input:autocomplete"
+         data-stk-autocomplete-min="1">
+</div>
+
+<script>
+  // After stick.js and autocomplete.js are loaded:
+  stkAutocomplete.setOptions(document.getElementById('custom-input'), [
+    'New York',
+    'Los Angeles',
+    'Chicago',
+    'Houston',
+    'Phoenix',
+    'San Francisco',
+    'Seattle',
+    'Denver',
+    'Boston',
+    'Miami',
+    'Austin',
+    'Portland'
+  ]);
+</script>

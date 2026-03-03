@@ -1,6 +1,26 @@
 node_modules/
 stick.min.js
-*.swp
-*.swo
+
+# OS
 .DS_Store
 Thumbs.db
+Desktop.ini
+
+# Editor / IDE
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Claude Code
+.claude/
+
+# Playwright MCP artifacts
+.playwright-mcp/
+
+# Debug/test screenshots
+*.png
+
+# Planning docs
+docs/plans/

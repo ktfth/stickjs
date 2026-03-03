@@ -1,0 +1,191 @@
+<!-- Stick UI: Data Table
+     Requires: stick.js + stick-ui/plugins/data-table.js
+     Optional: stick-ui.css (provides .stk-table-* styles)
+     Features: sort (click headers), filter (type in search), pagination (prev/next)
+-->
+<div class="stk-table-wrapper">
+
+  <!-- Toolbar: filter + page size selector -->
+  <div class="stk-table-toolbar">
+    <input
+      class="stk-table-filter"
+      type="text"
+      placeholder="Filter rows..."
+      aria-label="Filter table"
+      data-stick="input:table-filter:.stk-table"
+    >
+    <label style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:var(--stk-text-sm); color:var(--stk-muted);">
+      Rows
+      <select
+        class="stk-table-page-size"
+        data-stick="change:table-page-size:.stk-table"
+      >
+        <option value="5" selected>5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+    </label>
+  </div>
+
+  <!-- Table -->
+  <table class="stk-table" data-stk-paginate>
+    <thead>
+      <tr>
+        <th data-stk-sortable data-stick="click:table-sort:0">Name</th>
+        <th>Email</th>
+        <th data-stk-sortable data-stick="click:table-sort:2">Role</th>
+        <th>Status</th>
+        <th data-stk-sortable data-stick="click:table-sort:4">Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Alice Johnson</td>
+        <td>alice@example.com</td>
+        <td>Admin</td>
+        <td>Active</td>
+        <td data-sort-value="2023-01-15">Jan 15, 2023</td>
+      </tr>
+      <tr>
+        <td>Bob Smith</td>
+        <td>bob@example.com</td>
+        <td>Editor</td>
+        <td>Active</td>
+        <td data-sort-value="2023-02-20">Feb 20, 2023</td>
+      </tr>
+      <tr>
+        <td>Carol Williams</td>
+        <td>carol@example.com</td>
+        <td>Viewer</td>
+        <td>Inactive</td>
+        <td data-sort-value="2023-03-10">Mar 10, 2023</td>
+      </tr>
+      <tr>
+        <td>Dave Brown</td>
+        <td>dave@example.com</td>
+        <td>Editor</td>
+        <td>Active</td>
+        <td data-sort-value="2023-04-05">Apr 5, 2023</td>
+      </tr>
+      <tr>
+        <td>Eve Davis</td>
+        <td>eve@example.com</td>
+        <td>Admin</td>
+        <td>Active</td>
+        <td data-sort-value="2023-05-18">May 18, 2023</td>
+      </tr>
+      <tr>
+        <td>Frank Miller</td>
+        <td>frank@example.com</td>
+        <td>Viewer</td>
+        <td>Inactive</td>
+        <td data-sort-value="2023-06-22">Jun 22, 2023</td>
+      </tr>
+      <tr>
+        <td>Grace Wilson</td>
+        <td>grace@example.com</td>
+        <td>Editor</td>
+        <td>Active</td>
+        <td data-sort-value="2023-07-01">Jul 1, 2023</td>
+      </tr>
+      <tr>
+        <td>Hank Moore</td>
+        <td>hank@example.com</td>
+        <td>Viewer</td>
+        <td>Active</td>
+        <td data-sort-value="2023-08-14">Aug 14, 2023</td>
+      </tr>
+      <tr>
+        <td>Ivy Taylor</td>
+        <td>ivy@example.com</td>
+        <td>Admin</td>
+        <td>Active</td>
+        <td data-sort-value="2023-09-30">Sep 30, 2023</td>
+      </tr>
+      <tr>
+        <td>Jack Anderson</td>
+        <td>jack@example.com</td>
+        <td>Editor</td>
+        <td>Inactive</td>
+        <td data-sort-value="2023-10-12">Oct 12, 2023</td>
+      </tr>
+      <tr>
+        <td>Karen Thomas</td>
+        <td>karen@example.com</td>
+        <td>Viewer</td>
+        <td>Active</td>
+        <td data-sort-value="2023-11-08">Nov 8, 2023</td>
+      </tr>
+      <tr>
+        <td>Leo Martinez</td>
+        <td>leo@example.com</td>
+        <td>Editor</td>
+        <td>Active</td>
+        <td data-sort-value="2023-12-01">Dec 1, 2023</td>
+      </tr>
+      <tr>
+        <td>Mia Jackson</td>
+        <td>mia@example.com</td>
+        <td>Admin</td>
+        <td>Inactive</td>
+        <td data-sort-value="2024-01-20">Jan 20, 2024</td>
+      </tr>
+      <tr>
+        <td>Noah White</td>
+        <td>noah@example.com</td>
+        <td>Viewer</td>
+        <td>Active</td>
+        <td data-sort-value="2024-02-14">Feb 14, 2024</td>
+      </tr>
+      <tr>
+        <td>Olivia Harris</td>
+        <td>olivia@example.com</td>
+        <td>Editor</td>
+        <td>Active</td>
+        <td data-sort-value="2024-03-05">Mar 5, 2024</td>
+      </tr>
+      <tr>
+        <td>Paul Clark</td>
+        <td>paul@example.com</td>
+        <td>Viewer</td>
+        <td>Active</td>
+        <td data-sort-value="2024-04-11">Apr 11, 2024</td>
+      </tr>
+      <tr>
+        <td>Quinn Lewis</td>
+        <td>quinn@example.com</td>
+        <td>Admin</td>
+        <td>Inactive</td>
+        <td data-sort-value="2024-05-28">May 28, 2024</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination (auto-managed by the plugin, but you can also place manually) -->
+  <div class="stk-table-pagination">
+    <span class="stk-table-page-info" aria-live="polite" role="status"></span>
+    <span class="stk-table-page-nav">
+      <button
+        class="stk-table-page-btn"
+        type="button"
+        data-stk-page="prev"
+        data-stick="click:table-paginate:prev"
+      >&lsaquo; Prev</button>
+      <span class="stk-table-page-num"></span>
+      <button
+        class="stk-table-page-btn"
+        type="button"
+        data-stk-page="next"
+        data-stick="click:table-paginate:next"
+      >Next &rsaquo;</button>
+    </span>
+  </div>
+
+</div>
+
+<script>
+  // Initialise after DOM is ready
+  document.addEventListener('DOMContentLoaded', function () {
+    stkDataTable.init(document.querySelector('.stk-table'), { pageSize: 5 });
+  });
+</script>

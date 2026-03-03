@@ -1,0 +1,16 @@
+<!-- Stick UI: Toggle Group
+     Requires: stick.js + set-aria handler
+     Optional: stick-ui.css
+     Radio behavior: clicking one deselects siblings.
+-->
+<div class="stk-toggle-group" role="group" aria-label="View mode">
+  <button class="stk-toggle-group-item" role="radio" aria-pressed="true"
+          data-stick="click:set-aria:pressed:true"
+          data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">Grid</button>
+  <button class="stk-toggle-group-item" role="radio" aria-pressed="false"
+          data-stick="click:set-aria:pressed:true"
+          data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">List</button>
+  <button class="stk-toggle-group-item" role="radio" aria-pressed="false"
+          data-stick="click:set-aria:pressed:true"
+          data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">Table</button>
+</div>

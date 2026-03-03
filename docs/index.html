@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stick UI — The component library for people who don't want React</title>
   <meta name="description" content="Copy-paste HTML components powered by Stick.js. Zero build step. Zero dependencies. Just HTML, CSS, and data-stick attributes.">
-  <link rel="stylesheet" href="../stick-ui/stick-ui.css">
+  <link rel="stylesheet" href="stick-ui/stick-ui.css">
   <style>
     /* ── Page reset & base ─────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -262,13 +262,13 @@
               <div class="code-block-header">
                 <span>HTML</span>
                 <button class="code-copy-btn"
-                        data-stick="click:copy:&lt;link rel=&quot;stylesheet&quot; href=&quot;stick-ui/stick-ui.css&quot;&gt;\n&lt;script src=&quot;stick.js&quot;&gt;&lt;/script&gt;"
+                        data-stick="click:copy:&lt;link rel=&quot;stylesheet&quot; href=&quot;https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css&quot;&gt;\n&lt;script src=&quot;https://unpkg.com/@ktfth/stickjs/stick.js&quot;&gt;&lt;/script&gt;"
                         data-stick-2="click:set-text:Copied!"
                         data-stick-3="click:wait:1500"
                         data-stick-4="click:set-text:Copy">Copy</button>
               </div>
-<pre>&lt;link rel="stylesheet" href="stick-ui/stick-ui.css"&gt;
-&lt;script src="stick.js"&gt;&lt;/script&gt;</pre>
+<pre>&lt;link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css"&gt;
+&lt;script src="https://unpkg.com/@ktfth/stickjs/stick.js"&gt;&lt;/script&gt;</pre>
             </div>
           </div>
           <div id="install-npm" class="stk-tab-panel install-panel" role="tabpanel" hidden>
@@ -276,12 +276,12 @@
               <div class="code-block-header">
                 <span>Terminal</span>
                 <button class="code-copy-btn"
-                        data-stick="click:copy:npm install stickjs"
+                        data-stick="click:copy:npm install @ktfth/stickjs"
                         data-stick-2="click:set-text:Copied!"
                         data-stick-3="click:wait:1500"
                         data-stick-4="click:set-text:Copy">Copy</button>
               </div>
-<pre>npm install stickjs</pre>
+<pre>npm install @ktfth/stickjs</pre>
             </div>
           </div>
         </div>
@@ -346,7 +346,7 @@ data-stick="click:toast:Saved!"     <span style="color:#6b7280">show a toast (pl
     </p>
   </footer>
 
-  <script src="../stick.js"></script>
+  <script src="stick.js"></script>
   <script>
     Stick.add('toggle-theme', function (el, p, e, t) {
       var root = document.documentElement;
