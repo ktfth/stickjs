@@ -326,12 +326,14 @@
       // data-stick      → data-stick-target   (or data-stick-target-1)
       // data-stick-2    → data-stick-target-2
       // data-stick-3    → data-stick-target-3  …
+      // Note: data-stick-2 maps to dataset["stick-2"] (not "stick2")
+      // because the HTML spec only camelCases hyphens before letters, not digits.
       const slots = [
-        { key: 'stick',  targetKey: 'stickTarget' },
-        { key: 'stick2', targetKey: 'stickTarget2' },
-        { key: 'stick3', targetKey: 'stickTarget3' },
-        { key: 'stick4', targetKey: 'stickTarget4' },
-        { key: 'stick5', targetKey: 'stickTarget5' },
+        { key: 'stick',   targetKey: 'stickTarget' },
+        { key: 'stick-2', targetKey: 'stickTarget-2' },
+        { key: 'stick-3', targetKey: 'stickTarget-3' },
+        { key: 'stick-4', targetKey: 'stickTarget-4' },
+        { key: 'stick-5', targetKey: 'stickTarget-5' },
       ];
 
       slots.forEach(({ key, targetKey }) => {
