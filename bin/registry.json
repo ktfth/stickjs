@@ -1,0 +1,20 @@
+{
+  "components": {
+    "accordion":        { "html": "components/accordion.html", "plugin": null },
+    "tabs":             { "html": "components/tabs.html", "plugin": null },
+    "toggle":           { "html": "components/toggle.html", "plugin": null },
+    "notification":     { "html": "components/notification.html", "plugin": null },
+    "copy-button":      { "html": "components/copy-button.html", "plugin": null },
+    "skeleton":         { "html": "components/skeleton.html", "plugin": null },
+    "dialog":           { "html": "components/dialog.html", "plugin": null },
+    "toast":            { "html": "components/toast.html", "plugin": "plugins/toast.js" },
+    "dropdown":         { "html": "components/dropdown.html", "plugin": "plugins/dropdown.js" },
+    "tooltip":          { "html": "components/tooltip.html", "plugin": "plugins/tooltip.js" },
+    "toggle-group":     { "html": "components/toggle-group.html", "plugin": null },
+    "command-palette":  { "html": "components/command-palette.html", "plugin": "plugins/command-palette.js" },
+    "data-table":       { "html": "components/data-table.html", "plugin": "plugins/data-table.js" },
+    "stepper":          { "html": "components/stepper.html", "plugin": "plugins/stepper.js" },
+    "autocomplete":     { "html": "components/autocomplete.html", "plugin": "plugins/autocomplete.js" }
+  },
+  "css": "stick-ui.css"
+}
