@@ -225,6 +225,19 @@
       };
     },
 
+    fire(el, handler, param, event) {
+      if (typeof handlers[handler] !== 'function') {
+        console.warn('[Stick] fire: unknown handler "' + handler + '"');
+        return this;
+      }
+      try {
+        handlers[handler](el, param || '', event || { type: 'fire' }, el);
+      } catch (err) {
+        console.error('[Stick] handler "' + handler + '" threw:', err);
+      }
+      return this;
+    },
+
     bind(el) {
       if (el.hasAttribute('data-stick-bound')) return;
       el.setAttribute('data-stick-bound', '');

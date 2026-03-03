@@ -72,6 +72,9 @@ export interface StickInstance {
    */
   parse(value: string): { event: string; handler: string; param: string } | null;
 
+  /** Invoke a handler programmatically on an element. Chainable. */
+  fire(el: Element, handler: string, param?: string, event?: Event | StickSyntheticEvent): this;
+
   /**
    * Bind a single element (attaches its declared listeners).
    * No-op if already bound (data-stick-bound present).

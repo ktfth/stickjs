@@ -1492,6 +1492,29 @@ suite('Error boundary', () => {
   });
 });
 
+suite('Stick.fire()', () => {
+  test('invokes a handler on target element', () => {
+    const t = el('<div>original</div>');
+    Stick.fire(t, 'set-text', 'fired!');
+    eq(t.textContent, 'fired!');
+  });
+
+  test('returns Stick for chaining', () => {
+    const t = el('<div></div>');
+    const result = Stick.fire(t, 'set-text', 'x');
+    assert(result === Stick, 'fire() should return Stick');
+  });
+
+  test('warns on unknown handler', () => {
+    const origWarn = console.warn;
+    let warned = false;
+    console.warn = (...args) => { if (String(args).includes('nonexistent')) warned = true; };
+    Stick.fire(el('<div></div>'), 'nonexistent', '');
+    console.warn = origWarn;
+    assert(warned, 'should warn about unknown handler');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {
