@@ -1,0 +1,26 @@
+<!-- Stick UI: Tabs
+     Requires: stick.js + set-aria handler
+     Optional: stick-ui.css
+-->
+<div class="stk-tabs">
+  <div class="stk-tab-list" role="tablist">
+    <button class="stk-tab" role="tab" aria-selected="true"
+            data-stick="click:set-aria:selected:true"
+            data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+            data-stick-3="click:hide:" data-stick-target-3="all:.stk-tab-panel"
+            data-stick-4="click:show:" data-stick-target-4="#tab-1">Tab 1</button>
+    <button class="stk-tab" role="tab" aria-selected="false"
+            data-stick="click:set-aria:selected:true"
+            data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+            data-stick-3="click:hide:" data-stick-target-3="all:.stk-tab-panel"
+            data-stick-4="click:show:" data-stick-target-4="#tab-2">Tab 2</button>
+    <button class="stk-tab" role="tab" aria-selected="false"
+            data-stick="click:set-aria:selected:true"
+            data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+            data-stick-3="click:hide:" data-stick-target-3="all:.stk-tab-panel"
+            data-stick-4="click:show:" data-stick-target-4="#tab-3">Tab 3</button>
+  </div>
+  <div id="tab-1" class="stk-tab-panel" role="tabpanel">Content for Tab 1.</div>
+  <div id="tab-2" class="stk-tab-panel" role="tabpanel" hidden>Content for Tab 2.</div>
+  <div id="tab-3" class="stk-tab-panel" role="tabpanel" hidden>Content for Tab 3.</div>
+</div>

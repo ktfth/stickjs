@@ -1,0 +1,25 @@
+<!-- Stick UI: Accordion
+     Requires: stick.js
+     Optional: stick-ui.css (for .stk-* styles)
+     For exclusive mode, add data-stick-group="accordion-name" to each content panel.
+-->
+<div class="stk-accordion">
+  <div class="stk-accordion-item">
+    <button class="stk-accordion-trigger" aria-expanded="false"
+            data-stick="click:toggle" data-stick-target="next">
+      Section title
+    </button>
+    <div class="stk-accordion-content" hidden>
+      <p>Section content goes here.</p>
+    </div>
+  </div>
+  <div class="stk-accordion-item">
+    <button class="stk-accordion-trigger" aria-expanded="false"
+            data-stick="click:toggle" data-stick-target="next">
+      Another section
+    </button>
+    <div class="stk-accordion-content" hidden>
+      <p>More content here.</p>
+    </div>
+  </div>
+</div>
