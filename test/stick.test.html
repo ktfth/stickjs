@@ -1576,6 +1576,39 @@ suite('data-stick-group', () => {
   });
 });
 
+suite('data-stick-transition', () => {
+  test('show adds enter class when transition is set', () => {
+    const t = el('<div hidden data-stick-transition="fade"></div>');
+    document.getElementById('fixture').appendChild(t);
+    Stick.handlers.show(null, '', null, t);
+    assert(!t.hidden, 'should be visible');
+    assert(t.classList.contains('fade-enter-active'), 'should have fade-enter-active class');
+  });
+
+  test('hide adds leave class when transition is set', () => {
+    return new Promise((resolve, reject) => {
+      const t = el('<div data-stick-transition="fade"></div>');
+      document.getElementById('fixture').appendChild(t);
+      Stick.handlers.hide(null, '', null, t);
+      assert(t.classList.contains('fade-leave-active'), 'should have fade-leave-active class');
+      // Without real CSS animation, fallback should hide immediately
+      setTimeout(() => {
+        try {
+          assert(t.hidden, 'should be hidden after fallback');
+          resolve();
+        } catch (e) { reject(e); }
+      }, 50);
+    });
+  });
+
+  test('elements without data-stick-transition work as before', () => {
+    const t = el('<div hidden></div>');
+    Stick.handlers.show(null, '', null, t);
+    assert(!t.hidden, 'should be visible');
+    assert(!t.classList.contains('undefined-enter-active'), 'should not have transition classes');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {

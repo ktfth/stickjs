@@ -179,6 +179,51 @@
     });
   }
 
+  function transitionShow(target) {
+    var name = target.dataset && target.dataset.stickTransition;
+    if (!name) { target.hidden = false; return; }
+    target.hidden = false;
+    target.classList.add(name + '-enter-active');
+    var done = function() { target.classList.remove(name + '-enter-active'); };
+    target.addEventListener('animationend', done, { once: true });
+    target.addEventListener('transitionend', done, { once: true });
+    // Fallback: if no animation/transition is defined, clean up on next frame
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        if (target.classList.contains(name + '-enter-active')) {
+          var cs = getComputedStyle(target);
+          var dur = (parseFloat(cs.animationDuration) || 0) + (parseFloat(cs.transitionDuration) || 0);
+          if (dur === 0) done();
+        }
+      });
+    });
+  }
+
+  function transitionHide(target) {
+    var name = target.dataset && target.dataset.stickTransition;
+    if (!name) { target.hidden = true; return; }
+    target.classList.add(name + '-leave-active');
+    var cleaned = false;
+    var done = function() {
+      if (cleaned) return;
+      cleaned = true;
+      target.classList.remove(name + '-leave-active');
+      target.hidden = true;
+    };
+    target.addEventListener('animationend', done, { once: true });
+    target.addEventListener('transitionend', done, { once: true });
+    // Fallback: if no animation/transition, hide immediately
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        if (!cleaned) {
+          var cs = getComputedStyle(target);
+          var dur = (parseFloat(cs.animationDuration) || 0) + (parseFloat(cs.transitionDuration) || 0);
+          if (dur === 0) done();
+        }
+      });
+    });
+  }
+
   // ── core ──────────────────────────────────────────────────────────
 
   const Stick = {
@@ -418,9 +463,12 @@
   // ── built-in handlers ─────────────────────────────────────────────
 
   Stick
-    .add('show',         (el, p, e, t) => { t.hidden = false; closeGroup(t); })
-    .add('hide',         (el, p, e, t) => { t.hidden = true; })
-    .add('toggle',       (el, p, e, t) => { t.hidden = !t.hidden; if (!t.hidden) closeGroup(t); })
+    .add('show',         (el, p, e, t) => { transitionShow(t); closeGroup(t); })
+    .add('hide',         (el, p, e, t) => { transitionHide(t); })
+    .add('toggle',       (el, p, e, t) => {
+      if (t.hidden) { transitionShow(t); closeGroup(t); }
+      else transitionHide(t);
+    })
     .add('add-class',    (el, p, e, t) => { t.classList.add(p); })
     .add('remove-class', (el, p, e, t) => { t.classList.remove(p); })
     .add('toggle-class', (el, p, e, t) => { t.classList.toggle(p); })
