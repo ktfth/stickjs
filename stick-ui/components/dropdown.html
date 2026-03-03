@@ -1,0 +1,16 @@
+<!-- Stick UI: Dropdown
+     Requires: stick.js + stick-ui/plugins/dropdown.js
+     Optional: stick-ui.css
+-->
+<div class="stk-dropdown">
+  <button class="stk-btn stk-dropdown-trigger" aria-expanded="false" aria-haspopup="true"
+          data-stick="click:dropdown" data-stick-target="next">
+    Options
+  </button>
+  <div class="stk-dropdown-menu" role="menu" hidden>
+    <button class="stk-dropdown-item" role="menuitem">Edit</button>
+    <button class="stk-dropdown-item" role="menuitem">Duplicate</button>
+    <div class="stk-dropdown-separator"></div>
+    <button class="stk-dropdown-item stk-dropdown-item-danger" role="menuitem">Delete</button>
+  </div>
+</div>

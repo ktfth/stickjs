@@ -1,0 +1,23 @@
+<!-- Stick UI: Dialog (Modal)
+     Requires: stick.js
+     Optional: stick-ui.css
+     Uses native <dialog> — no plugin needed.
+-->
+<button class="stk-btn" data-stick="click:show-modal:" data-stick-target="#my-dialog">
+  Open dialog
+</button>
+<dialog id="my-dialog" class="stk-dialog">
+  <div class="stk-dialog-header">
+    <h3 class="stk-dialog-title">Dialog title</h3>
+    <button class="stk-dialog-close"
+            data-stick="click:close-modal:" data-stick-target="closest:dialog"
+            aria-label="Close">&times;</button>
+  </div>
+  <div class="stk-dialog-body">
+    <p>Dialog content goes here.</p>
+  </div>
+  <div class="stk-dialog-footer">
+    <button class="stk-btn" data-stick="click:close-modal:" data-stick-target="closest:dialog">Cancel</button>
+    <button class="stk-btn stk-btn-primary" data-stick="click:close-modal:confirmed" data-stick-target="closest:dialog">Confirm</button>
+  </div>
+</dialog>
