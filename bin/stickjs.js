@@ -128,6 +128,7 @@ function addComponents(args) {
 
       if (fs.existsSync(pluginDest) && !force) {
         console.log(yellow('  ~ ') + 'plugins/' + path.basename(entry.plugin) + dim(' (exists, use --force)'));
+        skipped++;
       } else {
         copyFile(pluginSrc, pluginDest);
         console.log(green('  + ') + 'plugins/' + path.basename(entry.plugin));
