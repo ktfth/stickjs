@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Command Palette — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+  <script src="https://unpkg.com/@ktfth/stickjs/stick-ui/plugins/command-palette.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Command Palette</h1>
+  <p>Press <kbd>Ctrl+K</kbd> (or <kbd>Cmd+K</kbd> on Mac) to open, or click the button below.</p>
+
+  <button class="stk-btn stk-btn-primary" data-stick="click:command-palette">
+    Open Command Palette
+    <span class="stk-command-palette-shortcut" style="margin-left: 8px;">Ctrl+K</span>
+  </button>
+
+  <script>
+    stkCommandPalette.register([
+      // Navigation
+      { id: 'nav-home',     label: 'Go to Home',         group: 'Navigation', shortcut: 'G H', action: function() { alert('Navigate: Home'); } },
+      { id: 'nav-settings', label: 'Go to Settings',     group: 'Navigation', shortcut: 'G S', action: function() { alert('Navigate: Settings'); } },
+      { id: 'nav-profile',  label: 'Go to Profile',      group: 'Navigation', shortcut: 'G P', action: function() { alert('Navigate: Profile'); } },
+      { id: 'nav-docs',     label: 'Open Documentation', group: 'Navigation',                   action: function() { alert('Navigate: Docs'); } },
+
+      // Actions
+      { id: 'act-theme',  label: 'Toggle Dark Mode', group: 'Actions', shortcut: 'Ctrl+D', action: function() { document.documentElement.toggleAttribute('data-theme'); } },
+      { id: 'act-copy',   label: 'Copy Current URL', group: 'Actions', shortcut: 'Ctrl+C', action: function() { navigator.clipboard.writeText(location.href); } },
+      { id: 'act-reload', label: 'Reload Page',      group: 'Actions', shortcut: 'Ctrl+R', action: function() { location.reload(); } },
+      { id: 'act-print',  label: 'Print Page',       group: 'Actions', shortcut: 'Ctrl+P', action: function() { window.print(); } }
+    ]);
+  </script>
+
+</body>
+</html>

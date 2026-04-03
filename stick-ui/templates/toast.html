@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toast — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+  <script src="https://unpkg.com/@ktfth/stickjs/stick-ui/plugins/toast.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Toast Notifications</h1>
+  <p>Click a button to trigger a toast message.</p>
+
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <button class="stk-btn" data-stick="click:toast:This is a default toast.">
+      Default
+    </button>
+    <button class="stk-btn" data-stick="click:toast:success:Changes saved!">
+      Success
+    </button>
+    <button class="stk-btn" data-stick="click:toast:error:Something went wrong.">
+      Error
+    </button>
+    <button class="stk-btn" data-stick="click:toast:warning:Check your input.">
+      Warning
+    </button>
+    <button class="stk-btn" data-stick="click:toast:info:New version available.">
+      Info
+    </button>
+  </div>
+
+</body>
+</html>

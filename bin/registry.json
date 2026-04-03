@@ -1,20 +1,20 @@
 {
   "components": {
-    "accordion":        { "html": "components/accordion.html", "plugin": null },
-    "tabs":             { "html": "components/tabs.html", "plugin": null },
-    "toggle":           { "html": "components/toggle.html", "plugin": null },
-    "notification":     { "html": "components/notification.html", "plugin": null },
-    "copy-button":      { "html": "components/copy-button.html", "plugin": null },
-    "skeleton":         { "html": "components/skeleton.html", "plugin": null },
-    "dialog":           { "html": "components/dialog.html", "plugin": null },
-    "toast":            { "html": "components/toast.html", "plugin": "plugins/toast.js" },
-    "dropdown":         { "html": "components/dropdown.html", "plugin": "plugins/dropdown.js" },
-    "tooltip":          { "html": "components/tooltip.html", "plugin": "plugins/tooltip.js" },
-    "toggle-group":     { "html": "components/toggle-group.html", "plugin": null },
-    "command-palette":  { "html": "components/command-palette.html", "plugin": "plugins/command-palette.js" },
-    "data-table":       { "html": "components/data-table.html", "plugin": "plugins/data-table.js" },
-    "stepper":          { "html": "components/stepper.html", "plugin": "plugins/stepper.js" },
-    "autocomplete":     { "html": "components/autocomplete.html", "plugin": "plugins/autocomplete.js" }
+    "accordion":        { "html": "components/accordion.html", "plugin": null, "template": "templates/accordion.html" },
+    "tabs":             { "html": "components/tabs.html", "plugin": null, "template": "templates/tabs.html" },
+    "toggle":           { "html": "components/toggle.html", "plugin": null, "template": "templates/toggle.html" },
+    "notification":     { "html": "components/notification.html", "plugin": null, "template": "templates/notification.html" },
+    "copy-button":      { "html": "components/copy-button.html", "plugin": null, "template": "templates/copy-button.html" },
+    "skeleton":         { "html": "components/skeleton.html", "plugin": null, "template": "templates/skeleton.html" },
+    "dialog":           { "html": "components/dialog.html", "plugin": null, "template": "templates/dialog.html" },
+    "toast":            { "html": "components/toast.html", "plugin": "plugins/toast.js", "template": "templates/toast.html" },
+    "dropdown":         { "html": "components/dropdown.html", "plugin": "plugins/dropdown.js", "template": "templates/dropdown.html" },
+    "tooltip":          { "html": "components/tooltip.html", "plugin": "plugins/tooltip.js", "template": "templates/tooltip.html" },
+    "toggle-group":     { "html": "components/toggle-group.html", "plugin": null, "template": "templates/toggle-group.html" },
+    "command-palette":  { "html": "components/command-palette.html", "plugin": "plugins/command-palette.js", "template": "templates/command-palette.html" },
+    "data-table":       { "html": "components/data-table.html", "plugin": "plugins/data-table.js", "template": "templates/data-table.html" },
+    "stepper":          { "html": "components/stepper.html", "plugin": "plugins/stepper.js", "template": "templates/stepper.html" },
+    "autocomplete":     { "html": "components/autocomplete.html", "plugin": "plugins/autocomplete.js", "template": "templates/autocomplete.html" }
   },
   "css": "stick-ui.css"
 }

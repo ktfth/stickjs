@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stepper — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+  <script src="https://unpkg.com/@ktfth/stickjs/stick-ui/plugins/stepper.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 700px; margin: 0 auto;">
+
+  <h1>Stepper / Wizard</h1>
+  <p>Multi-step form with Previous/Next navigation.</p>
+
+  <div id="signup-wizard" class="stk-stepper" data-stk-stepper
+       role="group" aria-label="Sign-up wizard">
+
+    <!-- Step indicators -->
+    <div class="stk-stepper-header">
+      <div class="stk-stepper-indicator" data-stk-step-indicator aria-current="step">
+        1
+        <span class="stk-stepper-indicator-label">Personal Info</span>
+      </div>
+      <div class="stk-stepper-connector"></div>
+      <div class="stk-stepper-indicator" data-stk-step-indicator>
+        2
+        <span class="stk-stepper-indicator-label">Preferences</span>
+      </div>
+      <div class="stk-stepper-connector"></div>
+      <div class="stk-stepper-indicator" data-stk-step-indicator>
+        3
+        <span class="stk-stepper-indicator-label">Review</span>
+      </div>
+    </div>
+
+    <!-- Step panels -->
+    <div class="stk-stepper-body">
+      <!-- Step 1 -->
+      <div class="stk-stepper-step" data-stk-step aria-label="Step 1 — Personal Info">
+        <div style="display:flex; flex-direction:column; gap:var(--stk-space-4); max-width:400px;">
+          <div>
+            <label class="stk-label" for="wiz-name">Full Name</label>
+            <input id="wiz-name" class="stk-input" type="text" placeholder="Jane Doe" required>
+          </div>
+          <div>
+            <label class="stk-label" for="wiz-email">Email</label>
+            <input id="wiz-email" class="stk-input" type="email" placeholder="jane@example.com" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="stk-stepper-step" data-stk-step hidden aria-label="Step 2 — Preferences">
+        <div style="display:flex; flex-direction:column; gap:var(--stk-space-3); max-width:400px;">
+          <p style="margin:0; font-weight:500;">How would you like to be contacted?</p>
+          <label style="display:flex; align-items:center; gap:var(--stk-space-2);">
+            <input type="checkbox" name="contact" value="email"> Email updates
+          </label>
+          <label style="display:flex; align-items:center; gap:var(--stk-space-2);">
+            <input type="checkbox" name="contact" value="sms"> SMS notifications
+          </label>
+          <p style="margin:var(--stk-space-3) 0 0; font-weight:500;">Preferred theme</p>
+          <label style="display:flex; align-items:center; gap:var(--stk-space-2);">
+            <input type="radio" name="theme" value="light" checked> Light
+          </label>
+          <label style="display:flex; align-items:center; gap:var(--stk-space-2);">
+            <input type="radio" name="theme" value="dark"> Dark
+          </label>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="stk-stepper-step" data-stk-step hidden aria-label="Step 3 — Review">
+        <div style="max-width:400px;">
+          <p style="font-weight:500;">Review your information</p>
+          <p>Please verify everything looks correct before submitting.
+             You can go back to previous steps to make changes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="stk-stepper-footer">
+      <button class="stk-btn"
+              data-stick="click:step-prev"
+              data-stick-target="#signup-wizard">&larr; Previous</button>
+      <button class="stk-btn stk-btn-primary"
+              data-stick="click:step-next"
+              data-stick-target="#signup-wizard">Next &rarr;</button>
+    </div>
+  </div>
+
+</body>
+</html>

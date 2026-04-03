@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copy Button — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Copy Button</h1>
+  <p>Click to copy text to clipboard with visual feedback.</p>
+
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <button class="stk-btn stk-btn-sm"
+            data-stick="click:copy:npm install @ktfth/stickjs"
+            data-stick-2="click:set-text:Copied!"
+            data-stick-3="click:wait:1500"
+            data-stick-4="click:set-text:Copy install command">
+      Copy install command
+    </button>
+
+    <button class="stk-btn stk-btn-sm"
+            data-stick="click:copy:https://github.com/ktfth/Stickjs"
+            data-stick-2="click:set-text:Copied!"
+            data-stick-3="click:wait:1500"
+            data-stick-4="click:set-text:Copy repo URL">
+      Copy repo URL
+    </button>
+
+    <button class="stk-btn stk-btn-sm"
+            data-stick='click:copy:&lt;script src="https://unpkg.com/@ktfth/stickjs/stick.js"&gt;&lt;/script&gt;'
+            data-stick-2="click:set-text:Copied!"
+            data-stick-3="click:wait:1500"
+            data-stick-4="click:set-text:Copy script tag">
+      Copy script tag
+    </button>
+  </div>
+
+</body>
+</html>

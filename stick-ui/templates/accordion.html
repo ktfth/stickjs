@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accordion — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Accordion</h1>
+  <p>Click a section to expand or collapse it.</p>
+
+  <div class="stk-accordion">
+    <div class="stk-accordion-item">
+      <button class="stk-accordion-trigger" aria-expanded="false"
+              data-stick="click:toggle" data-stick-target="next">
+        What is Stick.js?
+      </button>
+      <div class="stk-accordion-content" hidden>
+        <p>Stick.js is a declarative behavior framework for HTML elements.
+           Zero dependencies, zero build step — just add data attributes.</p>
+      </div>
+    </div>
+    <div class="stk-accordion-item">
+      <button class="stk-accordion-trigger" aria-expanded="false"
+              data-stick="click:toggle" data-stick-target="next">
+        How do I install it?
+      </button>
+      <div class="stk-accordion-content" hidden>
+        <p>Include the script tag:
+           <code>&lt;script src="https://unpkg.com/@ktfth/stickjs/stick.js"&gt;&lt;/script&gt;</code>
+           or install via npm: <code>npm install @ktfth/stickjs</code></p>
+      </div>
+    </div>
+    <div class="stk-accordion-item">
+      <button class="stk-accordion-trigger" aria-expanded="false"
+              data-stick="click:toggle" data-stick-target="next">
+        Does it require a build step?
+      </button>
+      <div class="stk-accordion-content" hidden>
+        <p>No. Stick.js works directly in the browser with zero configuration.</p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

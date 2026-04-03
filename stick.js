@@ -1,6 +1,6 @@
 /*!
  * Stick.js — declarative behavior for HTML elements
- * https://github.com/kaiquekandykoga/Stickjs
+ * https://github.com/ktfth/Stickjs
  *
  * Syntax:
  *   data-stick="event:handler:param"

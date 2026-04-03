@@ -50,15 +50,19 @@ ${bold('Usage:')}
   npx stickjs ${cyan('add')} <name> [name...]        Add component(s) to ./stick-ui/
   npx stickjs ${cyan('add')} ${dim('--all')}                   Add all components
   npx stickjs ${cyan('add')} <name> ${dim('--force')}           Overwrite existing files
+  npx stickjs ${cyan('add')} <name> ${dim('--template')}        Add full-page template instead of snippet
 
 ${bold('Options:')}
   ${dim('--help, -h')}    Show this help message
   ${dim('--all')}         Add every component
   ${dim('--force')}       Overwrite existing files without warning
+  ${dim('--template')}    Copy full-page HTML template (ready to open in browser)
 
 ${bold('Examples:')}
   npx stickjs add dialog toast
+  npx stickjs add dialog --template
   npx stickjs add --all --force
+  npx stickjs add --all --template
 `);
 }
 
@@ -67,15 +71,17 @@ function listComponents() {
   const maxLen = Math.max(...NAMES.map(n => n.length));
   for (const name of NAMES) {
     const entry = COMPONENTS[name];
-    const plugin = entry.plugin ? yellow(' + plugin') : '';
-    console.log(`  ${cyan(name.padEnd(maxLen))}  ${dim(entry.html)}${plugin}`);
+    const plugin   = entry.plugin   ? yellow(' + plugin')   : '';
+    const tmpl     = entry.template ? green(' + template')  : '';
+    console.log(`  ${cyan(name.padEnd(maxLen))}  ${dim(entry.html)}${plugin}${tmpl}`);
   }
   console.log();
 }
 
 function addComponents(args) {
-  const force = args.includes('--force');
-  const all   = args.includes('--all');
+  const force    = args.includes('--force');
+  const all      = args.includes('--all');
+  const template = args.includes('--template');
   const names = all
     ? NAMES
     : args.filter(a => !a.startsWith('--'));
@@ -97,6 +103,38 @@ function addComponents(args) {
   let added = 0;
   let skipped = 0;
 
+  if (template) {
+    // --template mode: copy full-page HTML templates
+    const templateDest = path.resolve(process.cwd(), 'stick-ui', 'templates');
+
+    for (const name of names) {
+      const entry = COMPONENTS[name];
+
+      if (!entry.template) {
+        console.log(yellow('  ~ ') + name + dim(' (no template available)'));
+        skipped++;
+        continue;
+      }
+
+      const src  = path.join(PKG_ROOT, entry.template);
+      const dest = path.join(templateDest, name + '.html');
+
+      if (fs.existsSync(dest) && !force) {
+        console.log(yellow('  ~ ') + 'templates/' + name + '.html' + dim(' (exists, use --force to overwrite)'));
+        skipped++;
+        continue;
+      }
+
+      copyFile(src, dest);
+      console.log(green('  + ') + 'templates/' + name + '.html');
+      added++;
+    }
+
+    console.log(`\n${bold('Done:')} ${green(added + ' template(s) added')}, ${yellow(skipped + ' skipped')}\n`);
+    return;
+  }
+
+  // Default mode: copy component snippets
   // Copy CSS on first add (if not present)
   const cssSrc  = path.join(PKG_ROOT, registry.css);
   const cssDest = path.join(DEST, registry.css);
