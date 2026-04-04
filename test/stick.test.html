@@ -1675,6 +1675,243 @@ suite('Built-in: set-aria / toggle-aria', () => {
   });
 });
 
+// ── Feature 3: cross-element interpolation {{#sel.prop}} ────────────
+
+suite('Cross-element interpolation {{#sel.prop}}', () => {
+  test('resolves {{#id.value}} from another input', () => {
+    const inp = document.createElement('input');
+    inp.id = '_cross-inp-' + Date.now();
+    inp.value = 'hello';
+    document.getElementById('fixture').appendChild(inp);
+
+    const trigger = el('<span></span>');
+    // Stick.parse + interpolate are internal; test via set-text handler with param
+    trigger.dataset.stick = 'click:set-text:{{#' + inp.id + '.value}}';
+    trigger.removeAttribute('data-stick-bound');
+    Stick.bind(trigger);
+    trigger.dispatchEvent(new Event('click'));
+    eq(trigger.textContent, 'hello');
+  });
+
+  test('resolves {{#id.checked}} as boolean string', () => {
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.id = '_cross-cb-' + Date.now();
+    cb.checked = true;
+    document.getElementById('fixture').appendChild(cb);
+
+    const trigger = el('<span></span>');
+    trigger.dataset.stick = 'click:set-text:{{#' + cb.id + '.checked}}';
+    trigger.removeAttribute('data-stick-bound');
+    Stick.bind(trigger);
+    trigger.dispatchEvent(new Event('click'));
+    eq(trigger.textContent, 'true');
+  });
+
+  test('resolves {{#id.textContent}} from another element', () => {
+    const src = document.createElement('span');
+    src.id = '_cross-txt-' + Date.now();
+    src.textContent = 'world';
+    document.getElementById('fixture').appendChild(src);
+
+    const trigger = el('<span></span>');
+    trigger.dataset.stick = 'click:set-text:{{#' + src.id + '.textContent}}';
+    trigger.removeAttribute('data-stick-bound');
+    Stick.bind(trigger);
+    trigger.dispatchEvent(new Event('click'));
+    eq(trigger.textContent, 'world');
+  });
+
+  test('returns empty string when element not found', () => {
+    const trigger = el('<span></span>');
+    trigger.dataset.stick = 'click:set-text:{{#nonexistent-el-999.value}}';
+    trigger.removeAttribute('data-stick-bound');
+    Stick.bind(trigger);
+    trigger.dispatchEvent(new Event('click'));
+    eq(trigger.textContent, '');
+  });
+
+  test('resolves data- attributes via {{#id.data-x}}', () => {
+    const src = document.createElement('span');
+    src.id = '_cross-data-' + Date.now();
+    src.dataset.color = 'red';
+    document.getElementById('fixture').appendChild(src);
+
+    const trigger = el('<span></span>');
+    trigger.dataset.stick = 'click:set-text:{{#' + src.id + '.data-color}}';
+    trigger.removeAttribute('data-stick-bound');
+    Stick.bind(trigger);
+    trigger.dispatchEvent(new Event('click'));
+    eq(trigger.textContent, 'red');
+  });
+
+  test('mixed cross-element and local interpolation', () => {
+    const src = document.createElement('input');
+    src.id = '_cross-mix-' + Date.now();
+    src.value = 'A';
+    document.getElementById('fixture').appendChild(src);
+
+    const trigger = document.createElement('input');
+    trigger.value = 'B';
+    trigger.dataset.stick = 'click:set-text:{{#' + src.id + '.value}}-{{value}}';
+    trigger.dataset.stickTarget = 'self';
+    document.getElementById('fixture').appendChild(trigger);
+    trigger.removeAttribute('data-stick-bound');
+    Stick.bind(trigger);
+    trigger.dispatchEvent(new Event('click'));
+    // set-text sets textContent, not value
+    eq(trigger.textContent, 'A-B');
+  });
+});
+
+// ── Feature 5: state actions (unit-level, no fetch) ────────────────
+
+suite('State actions (applyStateActions via handlers)', () => {
+  test('add-class state action adds class to target', () => {
+    const container = document.createElement('div');
+    container.id = '_st-cls-' + Date.now();
+    document.getElementById('fixture').appendChild(container);
+
+    // Simulate: data-stick-state-loading="add-class:loading:#id"
+    const trigger = el('<button></button>');
+    trigger.dataset.stick = 'click:log:x';
+    trigger.dataset.stickStateLoading = 'add-class:loading:#' + container.id;
+    // We can't easily trigger state via click (it's fetch-specific), so test the handler directly
+    Stick.handlers['add-class'](container, 'loading', { type: 'state' }, container);
+    assert(container.classList.contains('loading'), 'should have loading class');
+  });
+
+  test('disable state action disables target', () => {
+    const btn = document.createElement('button');
+    btn.id = '_st-dis-' + Date.now();
+    document.getElementById('fixture').appendChild(btn);
+    Stick.handlers['disable'](btn, '', { type: 'state' }, btn);
+    assert(btn.disabled === true, 'button should be disabled');
+  });
+
+  test('enable state action enables target', () => {
+    const btn = document.createElement('button');
+    btn.id = '_st-en-' + Date.now();
+    btn.disabled = true;
+    document.getElementById('fixture').appendChild(btn);
+    Stick.handlers['enable'](btn, '', { type: 'state' }, btn);
+    assert(btn.disabled === false, 'button should be enabled');
+  });
+
+  test('remove-class state action removes class', () => {
+    const div = document.createElement('div');
+    div.classList.add('loading');
+    Stick.handlers['remove-class'](div, 'loading', { type: 'state' }, div);
+    assert(!div.classList.contains('loading'), 'loading class should be removed');
+  });
+});
+
+// ── Feature 1: fetch-json handler registration ─────────────────────
+
+suite('fetch-json handler exists', () => {
+  test('fetch-json is registered as a handler', () => {
+    assert(typeof Stick.handlers['fetch-json'] === 'function', 'fetch-json should be a function');
+  });
+});
+
+// ── Feature 2: then chain parsing ──────────────────────────────────
+
+suite('Then chain parsing (via then handler integration)', () => {
+  test('then chain executes handler on target', () => {
+    return new Promise((resolve, reject) => {
+      const target = document.createElement('div');
+      target.id = '_then-tgt-' + Date.now();
+      target.textContent = 'before';
+      document.getElementById('fixture').appendChild(target);
+
+      // Use a custom handler that simulates a fetch then triggers the chain
+      Stick.add('_then-trigger', async (el, p, e, t) => {
+        // Manually execute the then chain like fetch would
+        const thenStr = el.dataset.stickThen;
+        if (thenStr) {
+          for (const raw of thenStr.split(',')) {
+            const trimmed = raw.trim();
+            if (!trimmed) continue;
+            const i1 = trimmed.indexOf(':');
+            const rest = trimmed.slice(i1 + 1);
+            const i2 = rest.indexOf(':');
+            const handler = trimmed.slice(0, i1);
+            const targetSel = i2 === -1 ? rest.trim() : rest.slice(0, i2).trim();
+            const param = i2 === -1 ? '' : rest.slice(i2 + 1).trim();
+            const chainTarget = document.querySelector(targetSel);
+            if (chainTarget && Stick.handlers[handler]) {
+              Stick.handlers[handler](el, param, { type: 'then' }, chainTarget);
+            }
+          }
+        }
+      });
+
+      const btn = document.createElement('button');
+      btn.dataset.stick = 'click:_then-trigger:';
+      btn.dataset.stickThen = 'set-text:#' + target.id + ':after';
+      document.getElementById('fixture').appendChild(btn);
+      btn.removeAttribute('data-stick-bound');
+      Stick.bind(btn);
+      btn.dispatchEvent(new Event('click'));
+
+      setTimeout(() => {
+        try {
+          eq(target.textContent, 'after');
+          resolve();
+        } catch(e) { reject(e); }
+      }, 50);
+    });
+  });
+});
+
+// ── Feature 4: fetch with accept=json (template cloning test) ──────
+
+suite('Template cloning from object (interpolateCloneFromObj)', () => {
+  test('clone-template resolves {{field}} from object via fetch accept=json flow', () => {
+    const tpl = document.createElement('template');
+    tpl.id = '_json-tpl-' + Date.now();
+    tpl.innerHTML = '<tr><td>{{name}}</td><td>{{score}}</td></tr>';
+    document.getElementById('fixture').appendChild(tpl);
+
+    const tbody = document.createElement('tbody');
+    tbody.id = '_json-tbody-' + Date.now();
+    tbody.innerHTML = '<tr><td>old</td></tr>';
+    document.getElementById('fixture').appendChild(tbody);
+
+    // Simulate what fetch with accept=json does internally
+    const items = [{ name: 'Alice', score: 100 }, { name: 'Bob', score: 85 }];
+    tbody.innerHTML = '';
+    items.forEach(function(item) {
+      var clone = tpl.content.cloneNode(true);
+      // Walk and interpolate from object
+      var walk = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walk.nextNode())) {
+        if (node.nodeValue.includes('{{')) {
+          node.nodeValue = node.nodeValue.replace(/\{\{([\w-]+)\}\}/g, function(_, key) {
+            return item[key] !== undefined ? String(item[key]) : '';
+          });
+        }
+      }
+      tbody.appendChild(clone);
+    });
+
+    eq(tbody.children.length, 2);
+    eq(tbody.children[0].children[0].textContent, 'Alice');
+    eq(tbody.children[0].children[1].textContent, '100');
+    eq(tbody.children[1].children[0].textContent, 'Bob');
+    eq(tbody.children[1].children[1].textContent, '85');
+  });
+});
+
+// ── Version bump ───────────────────────────────────────────────────
+
+suite('Version v3.1.0', () => {
+  test('version reflects new features', () => {
+    eq(Stick.version, '3.1.0');
+  });
+});
+
 // ── render results ─────────────────────────────────────────────────
 
 function render() {

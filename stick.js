@@ -22,6 +22,13 @@
  *   data-stick-loading="Loading…"        button label while fetch is in-flight
  *   data-stick-headers='{"Authorization":"Bearer token"}' fetch headers (JSON)
  *   data-stick-json='{"key":"{{value}}"}' send JSON body instead of FormData
+ *   data-stick-map="#sel:Field, …"        JSON field → DOM mapping for fetch-json handler
+ *   data-stick-then="handler:tgt:p, …"    post-fetch action chain (sequential)
+ *   data-stick-accept="json"              parse fetch response as JSON array
+ *   data-stick-template="#tpl"            <template> for JSON array rendering (with accept=json)
+ *   data-stick-state-loading="…"          state actions when fetch starts
+ *   data-stick-state-done="…"             state actions when fetch succeeds
+ *   data-stick-state-error="…"            state actions when fetch fails
  *
  * Target selectors (data-stick-target):
  *   "#id"            querySelector (default)
@@ -45,6 +52,7 @@
  *   {{url:key}} URLSearchParams value from current page URL (e.g. {{url:q}} → ?q=value)
  *   {{data-*}}  any data attribute, e.g. {{data-id}}
  *   {{attr}}    any attribute, e.g. {{href}}, {{src}}
+ *   {{#sel.prop}} cross-element: querySelector(sel).prop  (e.g. {{#myInput.value}})
  *
  *   Example: data-stick="input:fetch:/api/search?q={{value}}"
  *            data-stick="click:dispatch:item-selected:{{data-id}}"
@@ -80,7 +88,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION     = '3.0.0';
+  const VERSION     = '3.1.0';
   const handlers    = {};
   const listenerMap = new WeakMap(); // el → [{event, fn, options}]
   let   _debug      = false;
@@ -135,9 +143,44 @@
     }
   }
 
-  // Resolve {{token}} placeholders using properties of el
+  // Resolve {{key}} tokens from a plain object (for JSON template rendering)
+  function interpolateFromObj(text, obj) {
+    return text.replace(/\{\{([\w-]+)\}\}/g, (_, key) => obj[key] !== undefined ? String(obj[key]) : '');
+  }
+
+  // Walk a cloned fragment and interpolate {{tokens}} from a plain object
+  function interpolateCloneFromObj(fragment, obj) {
+    var walk = document.createTreeWalker(fragment, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walk.nextNode())) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (node.nodeValue.includes('{{')) node.nodeValue = interpolateFromObj(node.nodeValue, obj);
+      } else {
+        [...node.attributes].forEach(function(attr) {
+          if (attr.value.includes('{{')) attr.value = interpolateFromObj(attr.value, obj);
+        });
+      }
+    }
+  }
+
+  // Resolve {{token}} placeholders — supports cross-element {{#selector.prop}}
   function interpolate(param, el) {
-    return param.replace(/\{\{([\w-]+)\}\}/g, (_, key) => {
+    // Cross-element interpolation: {{#selector.prop}} resolves from another DOM element
+    param = param.replace(/\{\{(#[^}]+)\}\}/g, function(_, ref) {
+      var lastDot = ref.lastIndexOf('.');
+      if (lastDot <= 0) return '';
+      var sel  = ref.slice(0, lastDot);
+      var prop = ref.slice(lastDot + 1);
+      var found = (typeof document !== 'undefined') ? document.querySelector(sel) : null;
+      if (!found) return '';
+      if (prop === 'value')       return found.value ?? '';
+      if (prop === 'text' || prop === 'textContent') return found.textContent?.trim() ?? '';
+      if (prop === 'checked')     return String(found.checked ?? false);
+      if (prop.startsWith('data-')) return found.dataset[toCamel(prop.slice(5))] ?? '';
+      return found[prop] !== undefined ? String(found[prop]) : (found.getAttribute(prop) ?? '');
+    });
+    // Local element interpolation
+    return param.replace(/\{\{([\w:-]+)\}\}/g, (_, key) => {
       if (key === 'value')   return el.value   ?? '';
       if (key === 'text')    return el.textContent.trim();
       if (key === 'id')      return el.id      ?? '';
@@ -222,6 +265,57 @@
         }
       });
     });
+  }
+
+  // ── state & then helpers ────────────────────────────────────────
+
+  // Parse state action: "handler:param:#target" or "handler:#target"
+  function parseStateAction(str) {
+    str = str.trim();
+    if (!str) return null;
+    var parts = str.split(':');
+    if (parts.length < 2) return null;
+    return { handler: parts[0], targetSel: parts[parts.length - 1].trim(), param: parts.length > 2 ? parts.slice(1, -1).join(':').trim() : '' };
+  }
+
+  // Apply state actions (Feature 5) — e.g. "add-class:loading:#container, disable:#btn"
+  function applyStateActions(actionsStr) {
+    if (!actionsStr) return;
+    actionsStr.split(',').forEach(function(raw) {
+      var parsed = parseStateAction(raw);
+      if (!parsed) return;
+      var target = document.querySelector(parsed.targetSel);
+      if (!target || typeof handlers[parsed.handler] !== 'function') return;
+      try { handlers[parsed.handler](target, parsed.param, { type: 'state' }, target); }
+      catch (err) { console.error('[Stick:state]', err); }
+    });
+  }
+
+  // Parse then action: "handler:target:param" or "handler:target"
+  function parseThenEntry(str) {
+    str = str.trim();
+    if (!str) return null;
+    var i1 = str.indexOf(':');
+    if (i1 === -1) return { handler: str, targetSel: null, param: '' };
+    var rest = str.slice(i1 + 1);
+    var i2 = rest.indexOf(':');
+    if (i2 === -1) return { handler: str.slice(0, i1), targetSel: rest.trim(), param: '' };
+    return { handler: str.slice(0, i1), targetSel: rest.slice(0, i2).trim(), param: rest.slice(i2 + 1).trim() };
+  }
+
+  // Execute post-fetch then chain (Feature 2) — "handler:target:param, …"
+  async function executeThenChain(actionsStr, sourceEl) {
+    if (!actionsStr) return;
+    var actions = actionsStr.split(',');
+    for (var i = 0; i < actions.length; i++) {
+      var parsed = parseThenEntry(actions[i]);
+      if (!parsed) continue;
+      var target = parsed.targetSel ? document.querySelector(parsed.targetSel) : sourceEl;
+      if (!target) { console.warn('[Stick:then] target not found:', parsed.targetSel); continue; }
+      if (typeof handlers[parsed.handler] !== 'function') { console.warn('[Stick:then] unknown handler:', parsed.handler); continue; }
+      try { await handlers[parsed.handler](sourceEl, parsed.param, { type: 'then' }, target); }
+      catch (err) { console.error('[Stick:then] handler "' + parsed.handler + '" threw:', err); }
+    }
   }
 
   // ── core ──────────────────────────────────────────────────────────
@@ -597,15 +691,17 @@
       const val = localStorage.getItem(p);
       if (val !== null) t.value !== undefined ? (t.value = val) : (t.textContent = val);
     })
-    // Network
+    // Network — supports accept=json (F4), state lifecycle (F5), then chain (F2)
     .add('fetch', async (el, param, e, target) => {
       e?.preventDefault?.();
-      const method   = (el.dataset.stickMethod  || 'GET').toUpperCase();
-      const swapMode =  el.dataset.stickSwap    || 'innerHTML';
-      const loading  =  el.dataset.stickLoading || '';
-      const errorSel =  el.dataset.stickError;
-      const errorEl  =  errorSel ? document.querySelector(errorSel) : null;
-      const prev     = el.textContent;
+      const method      = (el.dataset.stickMethod  || 'GET').toUpperCase();
+      const swapMode    =  el.dataset.stickSwap    || 'innerHTML';
+      const loading     =  el.dataset.stickLoading || '';
+      const errorSel    =  el.dataset.stickError;
+      const errorEl     =  errorSel ? document.querySelector(errorSel) : null;
+      const prev        = el.textContent;
+      const acceptJson  = el.dataset.stickAccept === 'json';
+      const templateSel = el.dataset.stickTemplate;
 
       let headers = {};
       try { headers = JSON.parse(el.dataset.stickHeaders || '{}'); } catch (_) {}
@@ -613,6 +709,7 @@
       if (loading) el.textContent = loading;
       el.setAttribute('aria-busy', 'true');
       if (errorEl) errorEl.hidden = true;
+      applyStateActions(el.dataset.stickStateLoading);
 
       try {
         let body;
@@ -625,17 +722,73 @@
             body = new FormData(el.closest('form') || el);
           }
         }
-        const res  = await fetch(param, { method, body, headers });
+        const res = await fetch(param, { method, body, headers });
         if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-        const text = await res.text();
-        swap(target, text, swapMode);
-        Stick.init(target);
+
+        if (acceptJson) {
+          // Feature 4: JSON response → clone template per item into target
+          const json = await res.json();
+          const tpl  = templateSel ? document.querySelector(templateSel) : null;
+          if (tpl && tpl.tagName === 'TEMPLATE') {
+            target.innerHTML = '';
+            var items = Array.isArray(json) ? json : [json];
+            items.forEach(function(item) {
+              var clone = tpl.content.cloneNode(true);
+              interpolateCloneFromObj(clone, item);
+              target.appendChild(clone);
+            });
+            Stick.init(target);
+          } else {
+            console.warn('[Stick:fetch] accept=json requires data-stick-template pointing to a <template>');
+          }
+        } else {
+          const text = await res.text();
+          swap(target, text, swapMode);
+          Stick.init(target);
+        }
+
+        applyStateActions(el.dataset.stickStateDone);
+        await executeThenChain(el.dataset.stickThen, el);
       } catch (err) {
         console.error('[Stick:fetch]', err);
+        applyStateActions(el.dataset.stickStateError);
         if (errorEl) { errorEl.textContent = err.message; errorEl.hidden = false; }
-        else target.textContent = `Error: ${err.message}`;
+        else if (!el.dataset.stickStateError) target.textContent = `Error: ${err.message}`;
       } finally {
         if (loading) el.textContent = prev;
+        el.removeAttribute('aria-busy');
+      }
+    })
+    // Feature 1: fetch-json — GET URL, map JSON fields to DOM elements via data-stick-map
+    .add('fetch-json', async (el, param, e, target) => {
+      var mapStr = el.dataset.stickMap;
+      el.setAttribute('aria-busy', 'true');
+      applyStateActions(el.dataset.stickStateLoading);
+
+      try {
+        var res = await fetch(param, { method: 'GET' });
+        if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+        var json = await res.json();
+
+        if (mapStr) {
+          mapStr.split(',').forEach(function(entry) {
+            entry = entry.trim();
+            if (!entry) return;
+            var idx = entry.indexOf(':');
+            if (idx === -1) return;
+            var sel   = entry.slice(0, idx).trim();
+            var field = entry.slice(idx + 1).trim();
+            var found = document.querySelector(sel);
+            if (found && json[field] !== undefined) found.textContent = String(json[field]);
+          });
+        }
+
+        applyStateActions(el.dataset.stickStateDone);
+        await executeThenChain(el.dataset.stickThen, el);
+      } catch (err) {
+        console.error('[Stick:fetch-json]', err);
+        applyStateActions(el.dataset.stickStateError);
+      } finally {
         el.removeAttribute('aria-busy');
       }
     });
