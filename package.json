@@ -1,6 +1,6 @@
 {
   "name": "@ktfth/stickjs",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Declarative behavior for HTML elements. Zero dependencies.",
   "main": "stick.js",
   "types": "stick.d.ts",
@@ -28,7 +28,18 @@
     "test": "echo 'Open test/stick.test.html in a browser to run tests'",
     "release": "npm run minify && npm publish --access=public && vercel --prod ./docs"
   },
-  "keywords": ["declarative", "html", "behavior", "htmx", "vanilla", "framework", "no-js", "components", "ui", "cli"],
+  "keywords": [
+    "declarative",
+    "html",
+    "behavior",
+    "htmx",
+    "vanilla",
+    "framework",
+    "no-js",
+    "components",
+    "ui",
+    "cli"
+  ],
   "author": "Kaique Silva <kaique.developer@gmail.com>",
   "license": "GPL-3.0",
   "repository": {
