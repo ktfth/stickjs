@@ -396,8 +396,8 @@ suite('Per-slot targets (data-stick-target-2)', () => {
     const btn = document.createElement('button');
     btn.dataset.stick        = 'click:_slot-a:';
     btn.dataset.stickTarget  = '#' + tgt1.id;
-    btn.dataset.stick2       = 'click:_slot-b:';
-    btn.dataset.stickTarget2 = '#' + tgt2.id;
+    btn.dataset['stick-2']       = 'click:_slot-b:';
+    btn.dataset['stickTarget-2'] = '#' + tgt2.id;
     wrap.appendChild(btn);
     document.getElementById('fixture').appendChild(wrap);
     Stick.bind(btn);
