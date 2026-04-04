@@ -2,7 +2,7 @@
 
 All notable changes to Stick.js will be documented here.
 
-## v3.1.0 — fetch-json, then chains, cross-element interpolation, dark mode
+## v3.0.4 — fetch-json, then chains, cross-element interpolation, dark mode
 
 ### New features (stick.js)
 - **`fetch-json` handler** — GET URL, parse JSON, map fields to DOM elements via `data-stick-map="#sel:Field, …"`
@@ -27,7 +27,7 @@ All notable changes to Stick.js will be documented here.
 - `.stk-btn-primary:hover` / `.stk-btn-destructive:hover` explicitly set color
 - Focus ring `box-shadow` uses `var(--sui-ring-shadow)` instead of hardcoded rgba
 
-### CLI & Infrastructure (from earlier in v3.1.0)
+### CLI & Infrastructure
 - **CLI** — `npx stickjs add <component>` copies component files to `./stick-ui/` (shadcn/ui-style)
 - **`npx stickjs list`** — list all 15 available components
 - **`npx stickjs add --all`** — add all components at once

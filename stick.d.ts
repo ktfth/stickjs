@@ -4,7 +4,7 @@
  */
 
 /**
- * Stick.js 3.0.0
+ * Stick.js 3.0.4
  *
  * New in 3.0: error boundary, fire(), on(), group, transition, set-aria, toggle-aria
  */
