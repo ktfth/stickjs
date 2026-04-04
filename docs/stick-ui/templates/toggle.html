@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toggle — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Toggle / Switch</h1>
+  <p>Accessible toggle switches with ARIA attributes.</p>
+
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <button class="stk-toggle" role="switch" aria-checked="false"
+            data-stick="click:toggle-aria:checked">
+      <span class="stk-toggle-track"></span>
+      <span class="stk-toggle-label">Notifications</span>
+    </button>
+
+    <button class="stk-toggle" role="switch" aria-checked="true"
+            data-stick="click:toggle-aria:checked">
+      <span class="stk-toggle-track"></span>
+      <span class="stk-toggle-label">Dark mode</span>
+    </button>
+
+    <button class="stk-toggle" role="switch" aria-checked="false"
+            data-stick="click:toggle-aria:checked">
+      <span class="stk-toggle-track"></span>
+      <span class="stk-toggle-label">Auto-save</span>
+    </button>
+  </div>
+
+</body>
+</html>

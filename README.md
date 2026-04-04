@@ -62,6 +62,13 @@ data-stick="event:handler:param"
 | `data-stick-headers='{"Authorization":"Bearer TOKEN"}'` | Fetch headers (JSON string) |
 | `data-stick-json='{"key":"{{value}}"}'` | JSON body for fetch POST (auto-sets Content-Type) |
 | `data-stick-error="#el"` | Element to display fetch errors |
+| `data-stick-map="#sel:Field, …"` | JSON field → DOM mapping for `fetch-json` handler |
+| `data-stick-then="handler:tgt:p, …"` | Post-fetch action chain — executes sequentially after success |
+| `data-stick-accept="json"` | Parse fetch response as JSON array (use with `data-stick-template`) |
+| `data-stick-template="#tpl"` | `<template>` for JSON array rendering (with `accept=json`) |
+| `data-stick-state-loading="…"` | State actions when fetch starts (e.g. `"add-class:loading:#el, disable:#btn"`) |
+| `data-stick-state-done="…"` | State actions when fetch succeeds |
+| `data-stick-state-error="…"` | State actions when fetch fails |
 
 ### Target selectors
 
@@ -95,6 +102,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 | `{{data-foo}}` | `el.dataset.foo` |
 | `{{url:key}}` | `URLSearchParams` value from the current page URL (e.g. `{{url:q}}` → `?q=value`) |
 | `{{href}}`, `{{src}}`, etc. | Any attribute via `el.getAttribute(name)` |
+| `{{#sel.prop}}` | Cross-element: `querySelector(sel).prop` — e.g. `{{#myInput.value}}` |
 
 ### Synthetic events
 
@@ -235,7 +243,8 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 
 | Handler | Notes |
 |---------|-------|
-| `fetch` | Fetch `param` URL, inject response HTML into `target`. Supports `data-stick-method`, `data-stick-swap`, `data-stick-loading`, `data-stick-headers`, `data-stick-json`, `data-stick-error`. |
+| `fetch` | Fetch `param` URL, inject response HTML into `target`. Supports `data-stick-method`, `data-stick-swap`, `data-stick-loading`, `data-stick-headers`, `data-stick-json`, `data-stick-error`, `data-stick-accept`, `data-stick-template`, `data-stick-then`, `data-stick-state-*`. |
+| `fetch-json` | GET `param` URL, parse JSON, map fields to DOM elements via `data-stick-map="#sel:Field, …"`. Supports `data-stick-then`, `data-stick-state-*`. |
 
 ### Debug
 
@@ -366,6 +375,45 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 
 <!-- Pre-fill search from URL ?q= param -->
 <input data-stick="ready:set-value:{{url:q}}" data-stick-target="self">
+
+<!-- fetch-json: map API fields to multiple elements -->
+<div data-stick="ready:fetch-json:/api/kpis"
+     data-stick-map="#total:Total, #pending:Pending, #pct:Percent">
+</div>
+<span id="total">–</span> | <span id="pending">–</span> | <span id="pct">–</span>
+
+<!-- Cross-element interpolation: combine filters from 2+ inputs -->
+<select id="region"><option>North</option><option>South</option></select>
+<select id="status"><option>active</option><option>closed</option></select>
+<button data-stick="click:fetch:/api/data?region={{#region.value}}&status={{#status.value}}"
+        data-stick-target="#results">Filter</button>
+
+<!-- Fetch JSON array → template cloning -->
+<template id="row-tpl">
+  <tr><td>{{name}}</td><td>{{score}}</td></tr>
+</template>
+<button data-stick="click:fetch:/api/users"
+        data-stick-accept="json"
+        data-stick-template="#row-tpl"
+        data-stick-target="#tbody">Load users</button>
+<table><tbody id="tbody"></tbody></table>
+
+<!-- Post-fetch then chain: close modal + refresh table -->
+<form data-stick="submit:fetch:/api/save"
+      data-stick-method="POST"
+      data-stick-target="#feedback"
+      data-stick-then="close-modal:#dialog, fetch:#table:/api/list">
+  <input name="name">
+  <button type="submit">Save</button>
+</form>
+
+<!-- Fetch lifecycle state management -->
+<button data-stick="click:fetch:/api/report"
+        data-stick-target="#output"
+        data-stick-state-loading="add-class:loading:#container, disable:#submit"
+        data-stick-state-done="remove-class:loading:#container, enable:#submit"
+        data-stick-state-error="add-class:error:#container"
+        id="submit">Generate</button>
 ```
 
 ---
@@ -373,7 +421,7 @@ Tokens in `param` are resolved at event time from the **trigger element**:
 ## JavaScript API
 
 ```js
-Stick.version          // "2.9.0"
+Stick.version          // "3.1.0"
 
 Stick.add(name, fn)    // register a handler — chainable
 Stick.remove(name)     // unregister a handler — chainable
@@ -425,7 +473,7 @@ Stick.bind(el);
 
 ## Testing
 
-Open `test/stick.test.html` in a browser. Covers 55+ assertions across all handlers, modifiers, and edge cases.
+Open `test/stick.test.html` in a browser. Covers 170+ assertions across all handlers, modifiers, and edge cases.
 
 ---
 

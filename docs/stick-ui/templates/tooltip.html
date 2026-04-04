@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tooltip — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+  <script src="https://unpkg.com/@ktfth/stickjs/stick-ui/plugins/tooltip.js"></script>
+</head>
+<body style="padding: 4rem 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Tooltip</h1>
+  <p>Hover or focus buttons to see tooltips in different positions.</p>
+
+  <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 2rem;">
+    <button class="stk-btn"
+            data-stick="mouseenter:tooltip:Tooltip on top"
+            data-stick-2="mouseleave:tooltip-hide:"
+            data-stick-3="focus:tooltip:Tooltip on top"
+            data-stick-4="blur:tooltip-hide:"
+            data-stk-tooltip-pos="top">
+      Top
+    </button>
+
+    <button class="stk-btn"
+            data-stick="mouseenter:tooltip:Tooltip on bottom"
+            data-stick-2="mouseleave:tooltip-hide:"
+            data-stick-3="focus:tooltip:Tooltip on bottom"
+            data-stick-4="blur:tooltip-hide:"
+            data-stk-tooltip-pos="bottom">
+      Bottom
+    </button>
+
+    <button class="stk-btn"
+            data-stick="mouseenter:tooltip:Tooltip on left"
+            data-stick-2="mouseleave:tooltip-hide:"
+            data-stick-3="focus:tooltip:Tooltip on left"
+            data-stick-4="blur:tooltip-hide:"
+            data-stk-tooltip-pos="left">
+      Left
+    </button>
+
+    <button class="stk-btn"
+            data-stick="mouseenter:tooltip:Tooltip on right"
+            data-stick-2="mouseleave:tooltip-hide:"
+            data-stick-3="focus:tooltip:Tooltip on right"
+            data-stick-4="blur:tooltip-hide:"
+            data-stk-tooltip-pos="right">
+      Right
+    </button>
+  </div>
+
+</body>
+</html>

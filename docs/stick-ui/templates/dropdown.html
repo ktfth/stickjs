@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dropdown — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+  <script src="https://unpkg.com/@ktfth/stickjs/stick-ui/plugins/dropdown.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Dropdown Menu</h1>
+  <p>Click the button to toggle a dropdown menu.</p>
+
+  <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+    <!-- Actions dropdown -->
+    <div class="stk-dropdown">
+      <button class="stk-btn stk-dropdown-trigger" aria-expanded="false" aria-haspopup="true"
+              data-stick="click:dropdown" data-stick-target="next">
+        Actions
+      </button>
+      <div class="stk-dropdown-menu" role="menu" hidden>
+        <button class="stk-dropdown-item" role="menuitem">Edit</button>
+        <button class="stk-dropdown-item" role="menuitem">Duplicate</button>
+        <button class="stk-dropdown-item" role="menuitem">Archive</button>
+        <div class="stk-dropdown-separator"></div>
+        <button class="stk-dropdown-item stk-dropdown-item-danger" role="menuitem">Delete</button>
+      </div>
+    </div>
+
+    <!-- Account dropdown -->
+    <div class="stk-dropdown">
+      <button class="stk-btn stk-dropdown-trigger" aria-expanded="false" aria-haspopup="true"
+              data-stick="click:dropdown" data-stick-target="next">
+        Account
+      </button>
+      <div class="stk-dropdown-menu" role="menu" hidden>
+        <button class="stk-dropdown-item" role="menuitem">Profile</button>
+        <button class="stk-dropdown-item" role="menuitem">Settings</button>
+        <button class="stk-dropdown-item" role="menuitem">Billing</button>
+        <div class="stk-dropdown-separator"></div>
+        <button class="stk-dropdown-item" role="menuitem">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

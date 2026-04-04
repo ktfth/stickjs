@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autocomplete — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+  <script src="https://unpkg.com/@ktfth/stickjs/stick-ui/plugins/autocomplete.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Autocomplete</h1>
+  <p>Type to search and select from suggestions.</p>
+
+  <!-- Static options (from a hidden list) -->
+  <h3>Programming Language</h3>
+  <div class="stk-autocomplete" style="width: 300px;">
+    <label class="stk-label" for="lang-input">Choose a language</label>
+    <input id="lang-input"
+           class="stk-autocomplete-input"
+           type="text"
+           placeholder="Search languages..."
+           data-stick="input:autocomplete:#language-list"
+           data-stk-autocomplete-min="1">
+    <ul id="language-list" hidden>
+      <li data-value="javascript">JavaScript</li>
+      <li data-value="typescript">TypeScript</li>
+      <li data-value="python">Python</li>
+      <li data-value="rust">Rust</li>
+      <li data-value="go">Go</li>
+      <li data-value="java">Java</li>
+      <li data-value="csharp">C#</li>
+      <li data-value="cpp">C++</li>
+      <li data-value="ruby">Ruby</li>
+      <li data-value="swift">Swift</li>
+      <li data-value="kotlin">Kotlin</li>
+      <li data-value="php">PHP</li>
+    </ul>
+  </div>
+
+  <!-- Programmatic options -->
+  <h3 style="margin-top: 2rem;">City</h3>
+  <div class="stk-autocomplete" style="width: 300px;">
+    <label class="stk-label" for="city-input">Choose a city</label>
+    <input id="city-input"
+           class="stk-autocomplete-input"
+           type="text"
+           placeholder="Type a city name..."
+           data-stick="input:autocomplete"
+           data-stk-autocomplete-min="1">
+  </div>
+
+  <script>
+    stkAutocomplete.setOptions(document.getElementById('city-input'), [
+      'New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix',
+      'San Francisco', 'Seattle', 'Denver', 'Boston', 'Miami',
+      'Austin', 'Portland'
+    ]);
+  </script>
+
+</body>
+</html>

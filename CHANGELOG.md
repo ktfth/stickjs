@@ -2,17 +2,38 @@
 
 All notable changes to Stick.js will be documented here.
 
-## v3.1.0 — CLI + CDN + Vercel docs
+## v3.1.0 — fetch-json, then chains, cross-element interpolation, dark mode
 
-### New features
+### New features (stick.js)
+- **`fetch-json` handler** — GET URL, parse JSON, map fields to DOM elements via `data-stick-map="#sel:Field, …"`
+- **`data-stick-then`** — post-fetch action chain: `"handler:target:param, …"` executes sequentially after fetch/fetch-json succeeds
+- **Cross-element interpolation `{{#sel.prop}}`** — resolve values from any element on the page (e.g. `{{#filtro.value}}`)
+- **`data-stick-accept="json"` + `data-stick-template`** — parse fetch response as JSON array, clone `<template>` per item with `{{field}}` interpolation
+- **`data-stick-state-loading/done/error`** — lifecycle state actions during fetch: `"add-class:loading:#container, disable:#btn"` etc.
+
+### New features (stick-ui.css)
+- **Dark mode** — `--sui-*` custom properties with `prefers-color-scheme` and `data-theme="dark"` support; `--stk-*` backward-compatible aliases
+- **Generic `.btn` / `.btn-primary` / `.btn-danger`** classes — non-prefixed aliases for quick prototyping
+- **Badge** (`.badge`, `.stk-badge`) — info/success/warning/danger variants
+- **Alert** (`.alert`, `.stk-alert`) — success/danger/warning/info with left-border accent
+- **Form group** (`.form-group`, `.stk-form-group`) — label + input layout with dark mode support
+- **Section header** (`.section-header`, `.stk-section-header`) — title + action bar with border
+- **Generic `dialog`** base styles — centering, backdrop, animation
+- **Generic form hover/focus** — dark-safe `input:hover`, `select:hover`, `textarea:hover`
+
+### Bug fixes (stick-ui.css)
+- Table row hover no longer darkens text in dark mode
+- Button hover states preserve text color
+- `.stk-btn-primary:hover` / `.stk-btn-destructive:hover` explicitly set color
+- Focus ring `box-shadow` uses `var(--sui-ring-shadow)` instead of hardcoded rgba
+
+### CLI & Infrastructure (from earlier in v3.1.0)
 - **CLI** — `npx stickjs add <component>` copies component files to `./stick-ui/` (shadcn/ui-style)
 - **`npx stickjs list`** — list all 15 available components
 - **`npx stickjs add --all`** — add all components at once
 - **`--force` flag** — overwrite existing files
 - **CDN** — all files available via jsdelivr and unpkg after npm publish
 - **Release script** — `npm run release` minifies, publishes to npm, and deploys docs to Vercel
-
-### Infrastructure
 - Vercel deployment for documentation site (`docs/vercel.json`)
 - `bin/registry.json` component manifest
 - `bin/stickjs.js` zero-dependency CLI (Node built-ins only)

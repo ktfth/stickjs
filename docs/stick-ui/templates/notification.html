@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Notification Banners</h1>
+  <p>Dismissible notification banners in four variants.</p>
+
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <div class="stk-notification stk-notification-info" data-stick-transition="fade">
+      <span class="stk-notification-content">This is an informational message.</span>
+      <button class="stk-notification-dismiss"
+              data-stick="click:hide:" data-stick-target="parent"
+              aria-label="Dismiss">&times;</button>
+    </div>
+
+    <div class="stk-notification stk-notification-success" data-stick-transition="fade">
+      <span class="stk-notification-content">Changes saved successfully!</span>
+      <button class="stk-notification-dismiss"
+              data-stick="click:hide:" data-stick-target="parent"
+              aria-label="Dismiss">&times;</button>
+    </div>
+
+    <div class="stk-notification stk-notification-warning" data-stick-transition="fade">
+      <span class="stk-notification-content">Please review your input before proceeding.</span>
+      <button class="stk-notification-dismiss"
+              data-stick="click:hide:" data-stick-target="parent"
+              aria-label="Dismiss">&times;</button>
+    </div>
+
+    <div class="stk-notification stk-notification-error" data-stick-transition="fade">
+      <span class="stk-notification-content">An error occurred. Please try again.</span>
+      <button class="stk-notification-dismiss"
+              data-stick="click:hide:" data-stick-target="parent"
+              aria-label="Dismiss">&times;</button>
+    </div>
+  </div>
+
+</body>
+</html>

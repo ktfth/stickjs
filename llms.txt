@@ -38,6 +38,13 @@ data-stick-loading="Loading…"      — button text while fetch is in-flight
 data-stick-headers='{"Authorization":"Bearer TOKEN"}' — fetch headers (JSON string)
 data-stick-json='{"key":"{{value}}"}' — JSON body for fetch POST
 data-stick-error="#error-el"       — element to show fetch errors in
+data-stick-map="#sel:Field, …"     — JSON field → DOM mapping for fetch-json handler
+data-stick-then="handler:tgt:p, …" — post-fetch action chain (sequential)
+data-stick-accept="json"            — parse fetch response as JSON array
+data-stick-template="#tpl"          — <template> for JSON array rendering (with accept=json)
+data-stick-state-loading="…"        — state actions when fetch starts (e.g. "add-class:loading:#el")
+data-stick-state-done="…"           — state actions when fetch succeeds
+data-stick-state-error="…"          — state actions when fetch fails
 data-stick-group="name"            — mutual exclusivity: show/toggle/show-modal hides others in same group
 data-stick-transition="name"       — CSS enter/leave transitions: adds name-enter-active / name-leave-active classes with automatic cleanup
 ```
@@ -69,6 +76,7 @@ data-stick-transition="name"       — CSS enter/leave transitions: adds name-en
 {{url:key}}  URLSearchParams value from current page URL (e.g. {{url:q}} for ?q=)
 {{data-foo}} el.dataset.foo
 {{href}}     el.getAttribute("href") — any attribute name works
+{{#sel.prop}} cross-element: querySelector(sel).prop (e.g. {{#myInput.value}})
 ```
 
 ## All built-in handlers
@@ -120,7 +128,8 @@ data-stick-transition="name"       — CSS enter/leave transitions: adds name-en
 | emit           | alias for dispatch                                   |
 | store          | localStorage.setItem(key, value) — param: "key:value"|
 | restore        | localStorage.getItem(param) → set target value/text  |
-| fetch          | fetch(param) → inject response into target           |
+| fetch          | fetch(param) → inject response into target; supports accept=json, then, state lifecycle |
+| fetch-json     | GET param URL, parse JSON, map fields to DOM via data-stick-map |
 | check          | target.checked = true                                |
 | uncheck        | target.checked = false                               |
 | toggle-check   | toggle target.checked                                |
@@ -146,7 +155,7 @@ intersect   — IntersectionObserver; fires when element enters viewport
 ## JavaScript API
 
 ```js
-Stick.version              // "3.0.0"
+Stick.version              // "3.1.0"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.remove(name)         // unregister handler
 Stick.use(plugin)          // register plugin: fn(stick) | { install } | { name: fn, … }

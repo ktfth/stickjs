@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toggle Group — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Toggle Group</h1>
+  <p>Radio-style button groups — clicking one deselects the others.</p>
+
+  <h3>View mode</h3>
+  <div class="stk-toggle-group" role="group" aria-label="View mode">
+    <button class="stk-toggle-group-item" role="radio" aria-pressed="true"
+            data-stick="click:set-aria:pressed:true"
+            data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">Grid</button>
+    <button class="stk-toggle-group-item" role="radio" aria-pressed="false"
+            data-stick="click:set-aria:pressed:true"
+            data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">List</button>
+    <button class="stk-toggle-group-item" role="radio" aria-pressed="false"
+            data-stick="click:set-aria:pressed:true"
+            data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">Table</button>
+  </div>
+
+  <h3 style="margin-top: 2rem;">Text alignment</h3>
+  <div class="stk-toggle-group" role="group" aria-label="Text alignment">
+    <button class="stk-toggle-group-item" role="radio" aria-pressed="true"
+            data-stick="click:set-aria:pressed:true"
+            data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">Left</button>
+    <button class="stk-toggle-group-item" role="radio" aria-pressed="false"
+            data-stick="click:set-aria:pressed:true"
+            data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">Center</button>
+    <button class="stk-toggle-group-item" role="radio" aria-pressed="false"
+            data-stick="click:set-aria:pressed:true"
+            data-stick-2="click:set-aria:pressed:false" data-stick-target-2="siblings">Right</button>
+  </div>
+
+</body>
+</html>

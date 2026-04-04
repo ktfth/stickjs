@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dialog — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Dialog (Modal)</h1>
+  <p>Uses the native <code>&lt;dialog&gt;</code> element. No plugin needed.</p>
+
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <button class="stk-btn stk-btn-primary"
+            data-stick="click:show-modal:" data-stick-target="#confirm-dialog">
+      Confirmation dialog
+    </button>
+
+    <button class="stk-btn"
+            data-stick="click:show-modal:" data-stick-target="#info-dialog">
+      Info dialog
+    </button>
+  </div>
+
+  <!-- Confirmation dialog -->
+  <dialog id="confirm-dialog" class="stk-dialog">
+    <div class="stk-dialog-header">
+      <h3 class="stk-dialog-title">Delete item?</h3>
+      <button class="stk-dialog-close"
+              data-stick="click:close-modal:" data-stick-target="closest:dialog"
+              aria-label="Close">&times;</button>
+    </div>
+    <div class="stk-dialog-body">
+      <p>This action cannot be undone. Are you sure you want to continue?</p>
+    </div>
+    <div class="stk-dialog-footer">
+      <button class="stk-btn"
+              data-stick="click:close-modal:" data-stick-target="closest:dialog">Cancel</button>
+      <button class="stk-btn stk-btn-primary"
+              data-stick="click:close-modal:confirmed" data-stick-target="closest:dialog">Delete</button>
+    </div>
+  </dialog>
+
+  <!-- Info dialog -->
+  <dialog id="info-dialog" class="stk-dialog">
+    <div class="stk-dialog-header">
+      <h3 class="stk-dialog-title">About Stick.js</h3>
+      <button class="stk-dialog-close"
+              data-stick="click:close-modal:" data-stick-target="closest:dialog"
+              aria-label="Close">&times;</button>
+    </div>
+    <div class="stk-dialog-body">
+      <p>Stick.js is a declarative behavior framework for HTML. Add interactivity
+         with data attributes — no build step, no dependencies.</p>
+    </div>
+    <div class="stk-dialog-footer">
+      <button class="stk-btn stk-btn-primary"
+              data-stick="click:close-modal:" data-stick-target="closest:dialog">Got it</button>
+    </div>
+  </dialog>
+
+</body>
+</html>

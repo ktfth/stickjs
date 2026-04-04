@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skeleton — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Loading Skeleton</h1>
+  <p>Placeholder loading states. Click the button to simulate loading.</p>
+
+  <button class="stk-btn stk-btn-primary"
+          data-stick="click:show:#skeleton-demo"
+          data-stick-2="click:hide:#content-demo"
+          data-stick-3="click:wait:2000"
+          data-stick-4="click:hide:#skeleton-demo"
+          data-stick-5="click:show:#content-demo">
+    Simulate loading
+  </button>
+
+  <div id="skeleton-demo" hidden style="margin-top: 1.5rem;">
+    <div class="stk-skeleton stk-skeleton-heading"></div>
+    <div class="stk-skeleton stk-skeleton-text" style="width:90%"></div>
+    <div class="stk-skeleton stk-skeleton-text" style="width:75%"></div>
+    <div class="stk-skeleton stk-skeleton-text" style="width:85%"></div>
+  </div>
+
+  <div id="content-demo" style="margin-top: 1.5rem;">
+    <h3>Content loaded</h3>
+    <p>This content appears after the skeleton loading animation completes.</p>
+    <p>Skeletons are CSS-only — no JavaScript needed for the animation.</p>
+  </div>
+
+</body>
+</html>

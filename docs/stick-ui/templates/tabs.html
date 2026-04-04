@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabs — Stick.js Template</title>
+  <link rel="stylesheet" href="https://unpkg.com/@ktfth/stickjs/stick-ui/stick-ui.css">
+  <script src="https://unpkg.com/@ktfth/stickjs/stick.js"></script>
+</head>
+<body style="padding: 2rem; max-width: 600px; margin: 0 auto;">
+
+  <h1>Tabs</h1>
+  <p>Click a tab to switch content panels.</p>
+
+  <div class="stk-tabs">
+    <div class="stk-tab-list" role="tablist">
+      <button class="stk-tab" role="tab" aria-selected="true"
+              data-stick="click:set-aria:selected:true"
+              data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+              data-stick-3="click:hide:" data-stick-target-3="all:.stk-tab-panel"
+              data-stick-4="click:show:" data-stick-target-4="#tab-overview">Overview</button>
+      <button class="stk-tab" role="tab" aria-selected="false"
+              data-stick="click:set-aria:selected:true"
+              data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+              data-stick-3="click:hide:" data-stick-target-3="all:.stk-tab-panel"
+              data-stick-4="click:show:" data-stick-target-4="#tab-features">Features</button>
+      <button class="stk-tab" role="tab" aria-selected="false"
+              data-stick="click:set-aria:selected:true"
+              data-stick-2="click:set-aria:selected:false" data-stick-target-2="siblings"
+              data-stick-3="click:hide:" data-stick-target-3="all:.stk-tab-panel"
+              data-stick-4="click:show:" data-stick-target-4="#tab-usage">Usage</button>
+    </div>
+    <div id="tab-overview" class="stk-tab-panel" role="tabpanel">
+      <h3>Overview</h3>
+      <p>Stick.js lets you add interactive behavior to HTML elements using data attributes alone.</p>
+    </div>
+    <div id="tab-features" class="stk-tab-panel" role="tabpanel" hidden>
+      <h3>Features</h3>
+      <ul>
+        <li>27 built-in handlers</li>
+        <li>Event modifiers (debounce, throttle, once)</li>
+        <li>Fetch support with swap modes</li>
+        <li>Stacked behaviors (up to 5 per element)</li>
+      </ul>
+    </div>
+    <div id="tab-usage" class="stk-tab-panel" role="tabpanel" hidden>
+      <h3>Usage</h3>
+      <p>Add <code>data-stick="event:handler:param"</code> to any element. That's it.</p>
+    </div>
+  </div>
+
+</body>
+</html>
