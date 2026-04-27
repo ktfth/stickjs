@@ -1,0 +1,392 @@
+{
+  "success": true,
+  "clones": [
+    {
+      "fileA": "docs\\stick-ui\\templates\\tabs.html",
+      "startA": 26,
+      "fileB": "docs\\stick-ui\\templates\\tabs.html",
+      "startB": 21,
+      "lines": 6,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick-ui\\plugins\\data-table.js",
+      "startA": 372,
+      "fileB": "docs\\stick-ui\\plugins\\data-table.js",
+      "startB": 342,
+      "lines": 11,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick-ui\\components\\tabs.html",
+      "startA": 16,
+      "fileB": "docs\\stick-ui\\components\\tabs.html",
+      "startB": 11,
+      "lines": 6,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick-ui\\components\\stepper.html",
+      "startA": 9,
+      "fileB": "docs\\stick-ui\\templates\\stepper.html",
+      "startB": 20,
+      "lines": 18,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick-ui\\components\\stepper.html",
+      "startA": 30,
+      "fileB": "docs\\stick-ui\\templates\\stepper.html",
+      "startB": 40,
+      "lines": 6,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick-ui\\components\\stepper.html",
+      "startA": 35,
+      "fileB": "docs\\stick-ui\\templates\\stepper.html",
+      "startB": 44,
+      "lines": 6,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick-ui\\components\\skeleton.html",
+      "startA": 6,
+      "fileB": "docs\\stick-ui\\templates\\skeleton.html",
+      "startB": 24,
+      "lines": 6,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick-ui\\components\\data-table.html",
+      "startA": 22,
+      "fileB": "docs\\stick-ui\\templates\\data-table.html",
+      "startB": 27,
+      "lines": 105,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick-ui\\components\\command-palette.html",
+      "startA": 23,
+      "fileB": "docs\\stick-ui\\templates\\command-palette.html",
+      "startB": 30,
+      "lines": 6,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick-ui\\components\\autocomplete.html",
+      "startA": 18,
+      "fileB": "docs\\stick-ui\\templates\\autocomplete.html",
+      "startB": 26,
+      "lines": 17,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\tooltip.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\tooltip.html",
+      "startB": 1,
+      "lines": 55,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\toggle.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\toggle.html",
+      "startB": 1,
+      "lines": 36,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\toggle-group.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\toggle-group.html",
+      "startB": 1,
+      "lines": 42,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\toast.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\toast.html",
+      "startB": 1,
+      "lines": 35,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\tabs.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\tabs.html",
+      "startB": 1,
+      "lines": 53,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\stepper.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\stepper.html",
+      "startB": 1,
+      "lines": 95,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\skeleton.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\skeleton.html",
+      "startB": 1,
+      "lines": 38,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\notification.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\notification.html",
+      "startB": 1,
+      "lines": 46,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\dropdown.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\dropdown.html",
+      "startB": 1,
+      "lines": 49,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\dialog.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\dialog.html",
+      "startB": 1,
+      "lines": 65,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\data-table.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\data-table.html",
+      "startB": 1,
+      "lines": 84,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\copy-button.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\copy-button.html",
+      "startB": 1,
+      "lines": 42,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\command-palette.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\command-palette.html",
+      "startB": 1,
+      "lines": 38,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\autocomplete.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\autocomplete.html",
+      "startB": 1,
+      "lines": 63,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\templates\\accordion.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\templates\\accordion.html",
+      "startB": 1,
+      "lines": 49,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\plugins\\tooltip.js",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\plugins\\tooltip.js",
+      "startB": 1,
+      "lines": 67,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\plugins\\toast.js",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\plugins\\toast.js",
+      "startB": 1,
+      "lines": 51,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\plugins\\stepper.js",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\plugins\\stepper.js",
+      "startB": 1,
+      "lines": 155,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\plugins\\dropdown.js",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\plugins\\dropdown.js",
+      "startB": 1,
+      "lines": 70,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\plugins\\data-table.js",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\plugins\\data-table.js",
+      "startB": 1,
+      "lines": 426,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\plugins\\command-palette.js",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\plugins\\command-palette.js",
+      "startB": 1,
+      "lines": 289,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\plugins\\autocomplete.js",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\plugins\\autocomplete.js",
+      "startB": 1,
+      "lines": 422,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\toggle.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\toggle.html",
+      "startB": 1,
+      "lines": 9,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\toggle-group.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\toggle-group.html",
+      "startB": 1,
+      "lines": 16,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\toast.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\toast.html",
+      "startB": 1,
+      "lines": 10,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\tabs.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\tabs.html",
+      "startB": 1,
+      "lines": 26,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\stepper.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\stepper.html",
+      "startB": 1,
+      "lines": 102,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\skeleton.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\skeleton.html",
+      "startB": 1,
+      "lines": 11,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\notification.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\notification.html",
+      "startB": 1,
+      "lines": 11,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\dropdown.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\dropdown.html",
+      "startB": 1,
+      "lines": 16,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\dialog.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\dialog.html",
+      "startB": 1,
+      "lines": 23,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\data-table.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\data-table.html",
+      "startB": 1,
+      "lines": 191,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\command-palette.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\command-palette.html",
+      "startB": 1,
+      "lines": 28,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\autocomplete.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\autocomplete.html",
+      "startB": 1,
+      "lines": 82,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick-ui\\components\\accordion.html",
+      "startA": 1,
+      "fileB": "docs\\stick-ui\\components\\accordion.html",
+      "startB": 1,
+      "lines": 25,
+      "tokens": 0
+    },
+    {
+      "fileA": "docs\\stick.js",
+      "startA": 261,
+      "fileB": "docs\\stick.js",
+      "startB": 236,
+      "lines": 10,
+      "tokens": 0
+    },
+    {
+      "fileA": "stick.js",
+      "startA": 1,
+      "fileB": "docs\\stick.js",
+      "startB": 1,
+      "lines": 808,
+      "tokens": 0
+    },
+    {
+      "fileA": "index.html",
+      "startA": 365,
+      "fileB": "index.html",
+      "startB": 353,
+      "lines": 10,
+      "tokens": 0
+    }
+  ],
+  "duplicatedLines": 3787,
+  "totalLines": 8634,
+  "percentage": 43.86
+}
