@@ -2,9 +2,14 @@
 
 All notable changes to Stick.js will be documented here.
 
+## v3.0.5
+
+- Improved documentation with a11y and minor version bump.
+
 ## v3.0.4 — fetch-json, then chains, cross-element interpolation, dark mode
 
 ### New features (stick.js)
+
 - **`fetch-json` handler** — GET URL, parse JSON, map fields to DOM elements via `data-stick-map="#sel:Field, …"`
 - **`data-stick-then`** — post-fetch action chain: `"handler:target:param, …"` executes sequentially after fetch/fetch-json succeeds
 - **Cross-element interpolation `{{#sel.prop}}`** — resolve values from any element on the page (e.g. `{{#filtro.value}}`)
@@ -12,6 +17,7 @@ All notable changes to Stick.js will be documented here.
 - **`data-stick-state-loading/done/error`** — lifecycle state actions during fetch: `"add-class:loading:#container, disable:#btn"` etc.
 
 ### New features (stick-ui.css)
+
 - **Dark mode** — `--sui-*` custom properties with `prefers-color-scheme` and `data-theme="dark"` support; `--stk-*` backward-compatible aliases
 - **Generic `.btn` / `.btn-primary` / `.btn-danger`** classes — non-prefixed aliases for quick prototyping
 - **Badge** (`.badge`, `.stk-badge`) — info/success/warning/danger variants
@@ -22,12 +28,14 @@ All notable changes to Stick.js will be documented here.
 - **Generic form hover/focus** — dark-safe `input:hover`, `select:hover`, `textarea:hover`
 
 ### Bug fixes (stick-ui.css)
+
 - Table row hover no longer darkens text in dark mode
 - Button hover states preserve text color
 - `.stk-btn-primary:hover` / `.stk-btn-destructive:hover` explicitly set color
 - Focus ring `box-shadow` uses `var(--sui-ring-shadow)` instead of hardcoded rgba
 
 ### CLI & Infrastructure
+
 - **CLI** — `npx stickjs add <component>` copies component files to `./stick-ui/` (shadcn/ui-style)
 - **`npx stickjs list`** — list all 15 available components
 - **`npx stickjs add --all`** — add all components at once
@@ -41,6 +49,7 @@ All notable changes to Stick.js will be documented here.
 ## v3.0.0 — core hardening + a11y + transitions
 
 ### New features
+
 - **Error boundary** — handler failures are caught and logged; one failing handler no longer breaks siblings on the same element
 - **`Stick.fire(el, handler, param?)`** — invoke any handler programmatically without events (chainable)
 - **`Stick.on(event, fn)`** — lifecycle hooks for `bind` and `unbind` events (chainable)
@@ -50,12 +59,14 @@ All notable changes to Stick.js will be documented here.
 - **`toggle-aria` handler** — flip ARIA boolean attributes (`true` ↔ `false`)
 
 ### Improvements
+
 - `show`/`hide`/`toggle` auto-manage `aria-expanded` on trigger element
 - All handler invocations wrapped in try/catch (error boundary)
 
 ## [2.9.0] — 2026-02-19
 
 ### Added (iter 20)
+
 - `clone-template` now resolves `{{tokens}}` from the trigger element inside cloned text nodes and attributes — dynamic list generation fully declarative
 - `sort` handler — sort `target.children` alphabetically by textContent (default) or any `data-*`/attribute key (numeric-aware)
 - `count` handler — set `target.textContent` to count of elements matching CSS selector param, or `target.children.length` when param is empty
@@ -65,6 +76,7 @@ All notable changes to Stick.js will be documented here.
 ## [2.8.0] — 2026-02-19
 
 ### Added (iter 19)
+
 - `data-stick-delegate="selector"` — event delegation: attach one listener to a container, fire for matching descendants. `el` in the handler is the matched child. Relative targets (`parent`, `next`, `closest:`) resolve from the matched child.
 - `{{url:key}}` interpolation — reads `URLSearchParams` from the current page URL at event time
 - `scroll-top` handler — `window.scrollTo({ top: 0, behavior: 'smooth' })` — back-to-top in one attribute
@@ -73,6 +85,7 @@ All notable changes to Stick.js will be documented here.
 ## [2.7.0] — 2026-02-19
 
 ### Added (iter 18)
+
 - `parse()` shorthand — `"event:handler"` (no trailing colon) now valid; trailing colon remains optional
 - `watch` synthetic event — fires immediately on bind, then on every attribute mutation of `el` (MutationObserver)
 - `select` handler — `target.select()` — focus and select all text in an input/textarea
@@ -82,6 +95,7 @@ All notable changes to Stick.js will be documented here.
 ## [2.6.0] — 2026-02-20
 
 ### Added (iter 17)
+
 - `{{chars}}` interpolation — `el.value.length` (character counter for inputs/textareas)
 - `Stick.debug(true?)` — enable verbose console logging (bind + fire events); chainable
 - Comprehensive demo rewrite (`index.html`) — 16 sections covering every major feature:
@@ -92,6 +106,7 @@ All notable changes to Stick.js will be documented here.
 ## [2.5.0] — 2026-02-20
 
 ### Added (iter 16)
+
 - `Stick.use(plugin)` — plugin system: fn(stick) | { install } | { name: fn, … }
 - `Stick.unbind(el)` — remove all listeners from el, clear data-stick-bound (enables clean SPA unmount)
 - `{{index}}` interpolation — element's position among parent's children (0-based)
@@ -104,6 +119,7 @@ All notable changes to Stick.js will be documented here.
 ## [2.4.0] — 2026-02-20
 
 ### Added (iter 15)
+
 - Multi-target support: `"siblings"` and `"all:sel"` target keywords — handler called once per matched element
 - `ready` synthetic event — fires immediately on `bind()`, before any user interaction
 - `animate` handler — adds CSS class, auto-removes after `animationend`
@@ -113,6 +129,7 @@ All notable changes to Stick.js will be documented here.
 ## [2.3.0] — 2026-02-20
 
 ### Added (iter 14)
+
 - `toggle-attr` handler — toggle attribute presence (great for `open`, `disabled`, `aria-expanded`)
 - `clone-template` handler — clone `<template>` content into target; auto-binds new elements
 - `data-stick-prevent` modifier — always call `event.preventDefault()` (saves a stacked slot on forms)
@@ -124,6 +141,7 @@ All notable changes to Stick.js will be documented here.
 ## [2.2.0] — 2026-02-20
 
 ### Added (iter 13)
+
 - `data-stick-key="Enter"` modifier — filter keyboard events by key name (comma-separated)
 - `open` handler — `window.open(param, '_blank', 'noopener')`
 - `back` / `forward` handlers — history navigation
@@ -133,6 +151,7 @@ All notable changes to Stick.js will be documented here.
 ## [2.1.0] — 2026-02-20
 
 ### Added (iter 12)
+
 - `check`, `uncheck`, `toggle-check` handlers — checkbox control
 - `increment`, `decrement` handlers — counter mutation on text/input targets (optional step param)
 - `set-data` handler — `target.dataset[key] = value` (param: `"key:value"`)
@@ -145,6 +164,7 @@ All notable changes to Stick.js will be documented here.
 Complete rewrite. Zero dependencies. Vanilla JS.
 
 ### Added
+
 - `data-stick="event:handler:param"` core syntax
 - `data-stick-target` — apply handler to another element
 - Relative targets: `"next"`, `"prev"`, `"parent"`, `"closest:sel"`
@@ -164,6 +184,7 @@ Complete rewrite. Zero dependencies. Vanilla JS.
 - `llms.txt` — machine-readable API reference for LLMs
 
 ### Built-in handlers (40)
+
 `show`, `hide`, `toggle`, `add-class`, `remove-class`, `toggle-class`,
 `set-text`, `set-html`, `set-value`, `clear`, `set-attr`, `remove-attr`,
 `set-style`, `focus`, `scroll-to`, `copy`, `navigate`, `reload`, `print`,
@@ -171,6 +192,7 @@ Complete rewrite. Zero dependencies. Vanilla JS.
 `disable`, `enable`, `store`, `restore`, `fetch`, `log`, `alert`, `wait`
 
 ### fetch handler options
+
 - `data-stick-method` — HTTP method (default: GET)
 - `data-stick-swap` — insertion mode (innerHTML, outerHTML, beforeend, …)
 - `data-stick-loading` — button label while in-flight
@@ -179,6 +201,7 @@ Complete rewrite. Zero dependencies. Vanilla JS.
 - `data-stick-error` — element to display fetch errors
 
 ### Removed
+
 - jQuery dependency
 - Old `$.handler:param` syntax
 - `build/` directory (Ant/Java build tools)

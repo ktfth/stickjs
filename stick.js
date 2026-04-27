@@ -88,7 +88,7 @@
 }(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  const VERSION     = '3.0.4';
+  const VERSION     = '3.0.5';
   const handlers    = {};
   const listenerMap = new WeakMap(); // el → [{event, fn, options}]
   let   _debug      = false;

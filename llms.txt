@@ -155,7 +155,7 @@ intersect   — IntersectionObserver; fires when element enters viewport
 ## JavaScript API
 
 ```js
-Stick.version              // "3.0.4"
+Stick.version              // "3.0.5"
 Stick.add(name, fn)        // register handler; fn(el, param, event, target) => void
 Stick.remove(name)         // unregister handler
 Stick.use(plugin)          // register plugin: fn(stick) | { install } | { name: fn, … }
